@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unidad 4 - Ciclos (Loops) | Java desde Cero</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header class="site-header">
+        <nav class="nav-container">
+            <a href="index.html" class="nav-brand">&#9749; Java desde Cero</a>
+            <ul class="nav-links">
+                <li><a href="index.html">Inicio</a></li>
+                <li><a href="unidad1.html">U1</a></li>
+                <li><a href="unidad2.html">U2</a></li>
+                <li><a href="unidad3.html">U3</a></li>
+                <li><a href="unidad4.html"><strong>U4</strong></a></li>
+                <li><a href="unidad5.html">U5</a></li>
+                <li><a href="unidad6.html">U6</a></li>
+                <li><a href="unidad7.html">U7</a></li>
+                <li><a href="evaluacion.html">Evaluaci&oacute;n</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="main-content">
+        <h1>Unidad 4: Ciclos (Loops)</h1>
+
+        <div class="toc">
+            <h4>&#128203; Contenido de esta unidad</h4>
+            <ol>
+                <li><a href="#que-son">&iquest;Qu&eacute; son los ciclos?</a></li>
+                <li><a href="#while">Ciclo while</a></li>
+                <li><a href="#do-while">Ciclo do-while</a></li>
+                <li><a href="#for">Ciclo for</a></li>
+                <li><a href="#break-continue">break y continue</a></li>
+                <li><a href="#ciclos-anidados">Ciclos anidados</a></li>
+                <li><a href="#errores-comunes">Errores comunes</a></li>
+                <li><a href="#ejercicio">Ejercicio integrador</a></li>
+            </ol>
+        </div>
+
+        <p>Hasta ahora, si quer&iacute;as imprimir un men&uacute; de 10 bebidas ten&iacute;as que escribir 10 l&iacute;neas de <code>System.out.println</code>. &iquest;Y si fueran 100? &iquest;O 1000? Los <strong>ciclos</strong> permiten repetir un bloque de c&oacute;digo tantas veces como necesites sin escribirlo m&uacute;ltiples veces.</p>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 1: ¿QUÉ SON LOS CICLOS? -->
+        <!-- ============================================ -->
+        <h2 id="que-son">4.1 &iquest;Qu&eacute; son los ciclos?</h2>
+
+        <div class="concept-box">
+            <h4>&#128196; Definici&oacute;n</h4>
+            <p>Un <strong>ciclo</strong> (loop) es una estructura que repite un bloque de c&oacute;digo mientras una condici&oacute;n sea verdadera. Cuando la condici&oacute;n deja de cumplirse, el ciclo termina y el programa contin&uacute;a con la siguiente l&iacute;nea.</p>
+        </div>
+
+        <div class="analogy-box">
+            <h4>&#128049; Analog&iacute;a: El turno del mesero</h4>
+            <p>Imagina que el mesero del Michi Caf&eacute; tiene una fila de 5 clientes esperando. Su trabajo es:</p>
+            <ol>
+                <li>Ir al siguiente cliente</li>
+                <li>Tomar su pedido</li>
+                <li>Entregar el pedido a la cocina</li>
+                <li>Repetir... <strong>mientras haya clientes en la fila</strong></li>
+            </ol>
+            <p>Eso es exactamente lo que hace un ciclo: repetir pasos mientras una condici&oacute;n se cumpla.</p>
+        </div>
+
+        <div class="diagram">
+            <h4>Flujo de un ciclo</h4>
+            <div class="diagram-row">
+                <div class="diagram-box secondary">&iquest;Condici&oacute;n verdadera?</div>
+            </div>
+            <div class="diagram-row">
+                <div class="diagram-box accent">S&Iacute; &rarr; Ejecutar bloque &rarr; Volver a evaluar</div>
+                <div class="diagram-box">NO &rarr; Salir del ciclo</div>
+            </div>
+        </div>
+
+        <h3>Los tres tipos de ciclo en Java</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Ciclo</th>
+                    <th>&iquest;Cu&aacute;ndo usarlo?</th>
+                    <th>Garant&iacute;a de ejecuci&oacute;n</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><code>while</code></td>
+                    <td>Cuando NO sabes cu&aacute;ntas veces repetir</td>
+                    <td>Puede no ejecutarse nunca (si la condici&oacute;n es falsa desde el inicio)</td>
+                </tr>
+                <tr>
+                    <td><code>do-while</code></td>
+                    <td>Cuando necesitas que se ejecute <strong>al menos una vez</strong></td>
+                    <td>Siempre se ejecuta m&iacute;nimo 1 vez</td>
+                </tr>
+                <tr>
+                    <td><code>for</code></td>
+                    <td>Cuando S&Iacute; sabes cu&aacute;ntas veces repetir</td>
+                    <td>Puede no ejecutarse nunca</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 2: WHILE -->
+        <!-- ============================================ -->
+        <h2 id="while">4.2 Ciclo while</h2>
+
+        <div class="concept-box">
+            <h4>&#128196; Sintaxis</h4>
+<pre><code><span class="keyword">while</span> (condicion) {
+    <span class="comment">// Este bloque se repite mientras condicion sea true</span>
+}</code></pre>
+            <p>Java eval&uacute;a la condici&oacute;n <strong>antes</strong> de cada repetici&oacute;n. Si desde el principio es <code>false</code>, el bloque nunca se ejecuta.</p>
+        </div>
+
+        <div class="analogy-box">
+            <h4>&#128049; Analog&iacute;a</h4>
+            <p><code>while</code> es como decirle al mesero: <em>"Mientras haya clientes en la fila, sigue atendiendo"</em>. Si llega y la fila est&aacute; vac&iacute;a, no atiende a nadie.</p>
+        </div>
+
+        <h3>Ejemplo 1: Contar clientes atendidos</h3>
+
+        <div class="example-box">
+            <h4>&#9989; Programa: Atender la fila del Michi Caf&eacute;</h4>
+<pre><code><span class="keyword">public class</span> <span class="type">FilaClientes</span> {
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) {
+        <span class="type">int</span> clientesEnFila = <span class="number">5</span>;    <span class="comment">// Hay 5 clientes esperando</span>
+        <span class="type">int</span> atendidos = <span class="number">0</span>;          <span class="comment">// Contador de atendidos</span>
+
+        <span class="keyword">while</span> (clientesEnFila &gt; <span class="number">0</span>) {
+            atendidos++;                <span class="comment">// Uno m&aacute;s atendido</span>
+            clientesEnFila--;           <span class="comment">// Uno menos en la fila</span>
+            System.out.println(<span class="string">"Cliente #"</span> + atendidos + <span class="string">" atendido. Quedan: "</span> + clientesEnFila);
+        }
+
+        System.out.println(<span class="string">"\n&iexcl;Fila vac&iacute;a! Total atendidos: "</span> + atendidos);
+    }
+}</code></pre>
+            <p><strong>Salida:</strong></p>
+<pre><code>Cliente #1 atendido. Quedan: 4
+Cliente #2 atendido. Quedan: 3
+Cliente #3 atendido. Quedan: 2
+Cliente #4 atendido. Quedan: 1
+Cliente #5 atendido. Quedan: 0
+
+&iexcl;Fila vac&iacute;a! Total atendidos: 5</code></pre>
+        </div>
+
+        <h3>Ejemplo 2: Acumular ventas hasta una meta</h3>
+
+        <div class="example-box">
+            <h4>&#9989; Programa: Meta de ventas diaria</h4>
+<pre><code><span class="keyword">import</span> java.util.Scanner;
+
+<span class="keyword">public class</span> <span class="type">MetaVentas</span> {
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) {
+        <span class="type">Scanner</span> teclado = <span class="keyword">new</span> <span class="type">Scanner</span>(System.in);
+        <span class="type">double</span> meta = <span class="number">500.0</span>;       <span class="comment">// Meta del d&iacute;a: $500</span>
+        <span class="type">double</span> totalVentas = <span class="number">0</span>;    <span class="comment">// Acumulador</span>
+        <span class="type">int</span> pedidos = <span class="number">0</span>;           <span class="comment">// Contador de pedidos</span>
+
+        System.out.println(<span class="string">"=== Meta del d&iacute;a: $"</span> + meta + <span class="string">" ==="</span>);
+
+        <span class="keyword">while</span> (totalVentas &lt; meta) {
+            System.out.print(<span class="string">"Monto del pedido: $"</span>);
+            <span class="type">double</span> monto = teclado.nextDouble();
+
+            totalVentas += monto;   <span class="comment">// Acumular</span>
+            pedidos++;
+
+            System.out.println(<span class="string">"  Acumulado: $"</span> + totalVentas + <span class="string">" / $"</span> + meta);
+        }
+
+        System.out.println(<span class="string">"\n&iexcl;Meta alcanzada con "</span> + pedidos + <span class="string">" pedidos!"</span>);
+        System.out.println(<span class="string">"Total del d&iacute;a: $"</span> + totalVentas);
+        teclado.close();
+    }
+}</code></pre>
+        </div>
+
+        <div class="info-box">
+            <h4>&#128161; Patr&oacute;n com&uacute;n: el acumulador</h4>
+            <p>Nota c&oacute;mo usamos <code>totalVentas += monto</code> para ir sumando dentro del ciclo. Este patr&oacute;n se llama <strong>acumulador</strong> y lo usar&aacute;s constantemente: sumar puntos, contar elementos, calcular promedios, etc.</p>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 3: DO-WHILE -->
+        <!-- ============================================ -->
+        <h2 id="do-while">4.3 Ciclo do-while</h2>
+
+        <div class="concept-box">
+            <h4>&#128196; Sintaxis</h4>
+<pre><code><span class="keyword">do</span> {
+    <span class="comment">// Este bloque se ejecuta AL MENOS una vez</span>
+} <span class="keyword">while</span> (condicion);</code></pre>
+            <p>La diferencia clave: <code>do-while</code> ejecuta el bloque <strong>primero</strong> y <strong>despu&eacute;s</strong> eval&uacute;a la condici&oacute;n. Esto garantiza que el c&oacute;digo se ejecute m&iacute;nimo una vez.</p>
+        </div>
+
+        <div class="analogy-box">
+            <h4>&#128049; Analog&iacute;a</h4>
+            <p><code>do-while</code> es como un men&uacute; de opciones: <em>"Muestra el men&uacute; al cliente. Despu&eacute;s pregunta si quiere algo m&aacute;s. Si dice que s&iacute;, mu&eacute;stralo de nuevo."</em> El men&uacute; siempre se muestra al menos una vez, incluso si el cliente dice que no quiere nada m&aacute;s.</p>
+        </div>
+
+        <h3>&iquest;Cu&aacute;ndo usar do-while en vez de while?</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Usa <code>while</code></th>
+                    <th>Usa <code>do-while</code></th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Puede que no necesites ejecutar el bloque</td>
+                    <td>Siempre necesitas ejecutar el bloque al menos 1 vez</td>
+                </tr>
+                <tr>
+                    <td>La condici&oacute;n existe antes de empezar</td>
+                    <td>La condici&oacute;n depende de algo que pasa DENTRO del bloque</td>
+                </tr>
+                <tr>
+                    <td>Ejemplo: procesar fila de clientes</td>
+                    <td>Ejemplo: mostrar un men&uacute;, validar entrada del usuario</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h3>Ejemplo 1: Men&uacute; interactivo</h3>
+
+        <div class="example-box">
+            <h4>&#9989; Programa: Men&uacute; del Michi Caf&eacute; (repetir hasta que elija salir)</h4>
+<pre><code><span class="keyword">import</span> java.util.Scanner;
+
+<span class="keyword">public class</span> <span class="type">MenuInteractivo</span> {
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) {
+        <span class="type">Scanner</span> teclado = <span class="keyword">new</span> <span class="type">Scanner</span>(System.in);
+        <span class="type">int</span> opcion;
+
+        <span class="keyword">do</span> {
+            System.out.println(<span class="string">"\n=== MICHI CAF&Eacute; ==="</span>);
+            System.out.println(<span class="string">"1. Ver men&uacute; de bebidas"</span>);
+            System.out.println(<span class="string">"2. Ver promociones"</span>);
+            System.out.println(<span class="string">"3. Consultar puntos"</span>);
+            System.out.println(<span class="string">"0. Salir"</span>);
+            System.out.print(<span class="string">"Opci&oacute;n: "</span>);
+            opcion = teclado.nextInt();
+
+            <span class="keyword">switch</span> (opcion) {
+                <span class="keyword">case</span> <span class="number">1</span>:
+                    System.out.println(<span class="string">"  Espresso $40 | Latte $55 | Capuccino $50"</span>);
+                    <span class="keyword">break</span>;
+                <span class="keyword">case</span> <span class="number">2</span>:
+                    System.out.println(<span class="string">"  Martes 2x1 en lattes | Viernes postre gratis"</span>);
+                    <span class="keyword">break</span>;
+                <span class="keyword">case</span> <span class="number">3</span>:
+                    System.out.println(<span class="string">"  Tienes 120 puntos acumulados"</span>);
+                    <span class="keyword">break</span>;
+                <span class="keyword">case</span> <span class="number">0</span>:
+                    System.out.println(<span class="string">"  &iexcl;Gracias por visitar Michi Caf&eacute;! &#128049;"</span>);
+                    <span class="keyword">break</span>;
+                <span class="keyword">default</span>:
+                    System.out.println(<span class="string">"  Opci&oacute;n no v&aacute;lida"</span>);
+            }
+        } <span class="keyword">while</span> (opcion != <span class="number">0</span>);
+
+        teclado.close();
+    }
+}</code></pre>
+        </div>
+
+        <h3>Ejemplo 2: Validar entrada del usuario</h3>
+
+        <div class="example-box">
+            <h4>&#9989; No dejar avanzar hasta que ingrese un dato v&aacute;lido</h4>
+<pre><code><span class="keyword">import</span> java.util.Scanner;
+
+<span class="keyword">public class</span> <span class="type">ValidarEntrada</span> {
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) {
+        <span class="type">Scanner</span> teclado = <span class="keyword">new</span> <span class="type">Scanner</span>(System.in);
+        <span class="type">int</span> cantidad;
+
+        <span class="keyword">do</span> {
+            System.out.print(<span class="string">"&iquest;Cu&aacute;ntas bebidas desea? (1-10): "</span>);
+            cantidad = teclado.nextInt();
+
+            <span class="keyword">if</span> (cantidad &lt; <span class="number">1</span> || cantidad &gt; <span class="number">10</span>) {
+                System.out.println(<span class="string">"  &iexcl;Error! Debe ser entre 1 y 10."</span>);
+            }
+        } <span class="keyword">while</span> (cantidad &lt; <span class="number">1</span> || cantidad &gt; <span class="number">10</span>);
+
+        System.out.println(<span class="string">"Perfecto, preparando "</span> + cantidad + <span class="string">" bebida(s)..."</span>);
+        teclado.close();
+    }
+}</code></pre>
+            <p><strong>Ejecuci&oacute;n:</strong></p>
+<pre><code>&iquest;Cu&aacute;ntas bebidas desea? (1-10): 15
+  &iexcl;Error! Debe ser entre 1 y 10.
+&iquest;Cu&aacute;ntas bebidas desea? (1-10): 0
+  &iexcl;Error! Debe ser entre 1 y 10.
+&iquest;Cu&aacute;ntas bebidas desea? (1-10): 3
+Perfecto, preparando 3 bebida(s)...</code></pre>
+        </div>
+
+        <div class="info-box">
+            <h4>&#128161; Patr&oacute;n cl&aacute;sico: validaci&oacute;n con do-while</h4>
+            <p>Siempre que necesites que el usuario ingrese un dato v&aacute;lido antes de continuar, <code>do-while</code> es tu mejor opci&oacute;n. Pide el dato, verifica, y si no es v&aacute;lido, vuelve a pedir.</p>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 4: FOR -->
+        <!-- ============================================ -->
+        <h2 id="for">4.4 Ciclo for</h2>
+
+        <div class="concept-box">
+            <h4>&#128196; Sintaxis</h4>
+<pre><code><span class="keyword">for</span> (inicializacion; condicion; actualizacion) {
+    <span class="comment">// Se repite mientras condicion sea true</span>
+}
+
+<span class="comment">// Ejemplo cl&aacute;sico: contar del 1 al 5</span>
+<span class="keyword">for</span> (<span class="type">int</span> i = <span class="number">1</span>; i &lt;= <span class="number">5</span>; i++) {
+    System.out.println(i);
+}</code></pre>
+            <p>El <code>for</code> tiene tres partes separadas por punto y coma:</p>
+            <ol>
+                <li><strong>Inicializaci&oacute;n:</strong> se ejecuta UNA vez al inicio (<code>int i = 1</code>)</li>
+                <li><strong>Condici&oacute;n:</strong> se eval&uacute;a ANTES de cada repetici&oacute;n (<code>i &lt;= 5</code>)</li>
+                <li><strong>Actualizaci&oacute;n:</strong> se ejecuta DESPU&Eacute;S de cada repetici&oacute;n (<code>i++</code>)</li>
+            </ol>
+        </div>
+
+        <div class="analogy-box">
+            <h4>&#128049; Analog&iacute;a</h4>
+            <p><code>for</code> es como cuando el gerente del Michi Caf&eacute; dice: <em>"Revisa las 8 mesas del local, de la mesa 1 a la mesa 8, una por una."</em> Sabes exactamente cu&aacute;ntas veces repetir.</p>
+        </div>
+
+        <h3>Paso a paso: &iquest;c&oacute;mo se ejecuta un for?</h3>
+
+        <div class="example-box">
+            <h4>&#9989; Rastreo l&iacute;nea por l&iacute;nea</h4>
+<pre><code><span class="keyword">for</span> (<span class="type">int</span> i = <span class="number">1</span>; i &lt;= <span class="number">3</span>; i++) {
+    System.out.println(<span class="string">"Mesa "</span> + i + <span class="string">" revisada"</span>);
+}</code></pre>
+            <table>
+                <thead>
+                    <tr><th>Paso</th><th>i</th><th>&iquest;i &lt;= 3?</th><th>Acci&oacute;n</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>1</td><td>1</td><td>true</td><td>Imprime "Mesa 1 revisada", luego i++ &rarr; i = 2</td></tr>
+                    <tr><td>2</td><td>2</td><td>true</td><td>Imprime "Mesa 2 revisada", luego i++ &rarr; i = 3</td></tr>
+                    <tr><td>3</td><td>3</td><td>true</td><td>Imprime "Mesa 3 revisada", luego i++ &rarr; i = 4</td></tr>
+                    <tr><td>4</td><td>4</td><td>false</td><td>Sale del ciclo</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <h3>Variaciones del for</h3>
+
+        <div class="example-box">
+            <h4>&#9989; Contar hacia atr&aacute;s (decrementar)</h4>
+<pre><code><span class="comment">// Cuenta regresiva para abrir el caf&eacute;</span>
+<span class="keyword">for</span> (<span class="type">int</span> i = <span class="number">5</span>; i &gt;= <span class="number">1</span>; i--) {
+    System.out.println(<span class="string">"Abrimos en "</span> + i + <span class="string">"..."</span>);
+}
+System.out.println(<span class="string">"&iexcl;Michi Caf&eacute; est&aacute; abierto! &#128049;"</span>);</code></pre>
+            <p><strong>Salida:</strong></p>
+<pre><code>Abrimos en 5...
+Abrimos en 4...
+Abrimos en 3...
+Abrimos en 2...
+Abrimos en 1...
+&iexcl;Michi Caf&eacute; est&aacute; abierto! &#128049;</code></pre>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; Saltar de 2 en 2 (o de n en n)</h4>
+<pre><code><span class="comment">// Imprimir las mesas pares (2, 4, 6, 8)</span>
+<span class="keyword">for</span> (<span class="type">int</span> mesa = <span class="number">2</span>; mesa &lt;= <span class="number">8</span>; mesa += <span class="number">2</span>) {
+    System.out.println(<span class="string">"Mesa par: "</span> + mesa);
+}</code></pre>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; Programa: Tabla de precios por cantidad</h4>
+<pre><code><span class="keyword">public class</span> <span class="type">TablaPrecio</span> {
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) {
+        <span class="type">double</span> precioLatte = <span class="number">55.0</span>;
+
+        System.out.println(<span class="string">"=== Tabla de precios: Latte ==="</span>);
+        System.out.println(<span class="string">"Cantidad | Subtotal"</span>);
+        System.out.println(<span class="string">"---------|----------"</span>);
+
+        <span class="keyword">for</span> (<span class="type">int</span> cantidad = <span class="number">1</span>; cantidad &lt;= <span class="number">5</span>; cantidad++) {
+            <span class="type">double</span> subtotal = precioLatte * cantidad;
+            System.out.println(<span class="string">"    "</span> + cantidad + <span class="string">"    |   $"</span> + subtotal);
+        }
+    }
+}</code></pre>
+            <p><strong>Salida:</strong></p>
+<pre><code>=== Tabla de precios: Latte ===
+Cantidad | Subtotal
+---------|----------
+    1    |   $55.0
+    2    |   $110.0
+    3    |   $165.0
+    4    |   $220.0
+    5    |   $275.0</code></pre>
+        </div>
+
+        <h3>Acumulador con for</h3>
+
+        <div class="example-box">
+            <h4>&#9989; Sumar las ventas del d&iacute;a</h4>
+<pre><code><span class="keyword">import</span> java.util.Scanner;
+
+<span class="keyword">public class</span> <span class="type">SumarVentas</span> {
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) {
+        <span class="type">Scanner</span> teclado = <span class="keyword">new</span> <span class="type">Scanner</span>(System.in);
+        <span class="type">int</span> numPedidos = <span class="number">4</span>;       <span class="comment">// Sabemos que hubo 4 pedidos</span>
+        <span class="type">double</span> total = <span class="number">0</span>;          <span class="comment">// Acumulador</span>
+
+        <span class="keyword">for</span> (<span class="type">int</span> i = <span class="number">1</span>; i &lt;= numPedidos; i++) {
+            System.out.print(<span class="string">"Monto del pedido #"</span> + i + <span class="string">": $"</span>);
+            <span class="type">double</span> monto = teclado.nextDouble();
+            total += monto;       <span class="comment">// Acumular</span>
+        }
+
+        System.out.println(<span class="string">"\nTotal del d&iacute;a: $"</span> + total);
+        System.out.println(<span class="string">"Promedio por pedido: $"</span> + (total / numPedidos));
+        teclado.close();
+    }
+}</code></pre>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 5: BREAK Y CONTINUE -->
+        <!-- ============================================ -->
+        <h2 id="break-continue">4.5 break y continue</h2>
+
+        <div class="concept-box">
+            <h4>&#128196; Definici&oacute;n</h4>
+            <ul>
+                <li><code><strong>break</strong></code> &mdash; Sale del ciclo inmediatamente (lo termina por completo)</li>
+                <li><code><strong>continue</strong></code> &mdash; Salta a la siguiente iteraci&oacute;n (se brinca lo que falta de esta vuelta)</li>
+            </ul>
+        </div>
+
+        <div class="analogy-box">
+            <h4>&#128049; Analog&iacute;a</h4>
+            <ul>
+                <li><strong>break:</strong> El mesero est&aacute; atendiendo la fila pero suena la alarma de incendio &rarr; deja de atender y se sale (<em>rompe el ciclo</em>).</li>
+                <li><strong>continue:</strong> El mesero llega a un cliente que dice "solo estoy esperando a alguien" &rarr; lo salta y pasa al siguiente (<em>contin&uacute;a a la siguiente iteraci&oacute;n</em>).</li>
+            </ul>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; break: Buscar un producto agotado</h4>
+<pre><code><span class="type">String</span>[] bebidas = {<span class="string">"Latte"</span>, <span class="string">"Espresso"</span>, <span class="string">"Mocha"</span>, <span class="string">"Capuccino"</span>, <span class="string">"Americano"</span>};
+<span class="type">String</span> buscar = <span class="string">"Mocha"</span>;
+
+<span class="keyword">for</span> (<span class="type">int</span> i = <span class="number">0</span>; i &lt; bebidas.length; i++) {
+    <span class="keyword">if</span> (bebidas[i].equals(buscar)) {
+        System.out.println(<span class="string">"&iexcl;Encontrado! "</span> + buscar + <span class="string">" est&aacute; en posici&oacute;n "</span> + i);
+        <span class="keyword">break</span>;  <span class="comment">// Ya lo encontr&eacute;, no necesito seguir buscando</span>
+    }
+    System.out.println(<span class="string">"Revisando: "</span> + bebidas[i] + <span class="string">"... no es"</span>);
+}</code></pre>
+            <p><strong>Salida:</strong></p>
+<pre><code>Revisando: Latte... no es
+Revisando: Espresso... no es
+&iexcl;Encontrado! Mocha est&aacute; en posici&oacute;n 2</code></pre>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; continue: Saltar pedidos cancelados</h4>
+<pre><code><span class="type">double</span>[] montos = {<span class="number">55.0</span>, <span class="number">0</span>, <span class="number">40.0</span>, <span class="number">0</span>, <span class="number">50.0</span>};  <span class="comment">// 0 = cancelado</span>
+<span class="type">double</span> total = <span class="number">0</span>;
+
+<span class="keyword">for</span> (<span class="type">int</span> i = <span class="number">0</span>; i &lt; montos.length; i++) {
+    <span class="keyword">if</span> (montos[i] == <span class="number">0</span>) {
+        System.out.println(<span class="string">"Pedido #"</span> + (i+<span class="number">1</span>) + <span class="string">": CANCELADO (saltado)"</span>);
+        <span class="keyword">continue</span>;  <span class="comment">// Saltar al siguiente, no sumar</span>
+    }
+    total += montos[i];
+    System.out.println(<span class="string">"Pedido #"</span> + (i+<span class="number">1</span>) + <span class="string">": $"</span> + montos[i]);
+}
+
+System.out.println(<span class="string">"Total (sin cancelados): $"</span> + total);</code></pre>
+            <p><strong>Salida:</strong></p>
+<pre><code>Pedido #1: $55.0
+Pedido #2: CANCELADO (saltado)
+Pedido #3: $40.0
+Pedido #4: CANCELADO (saltado)
+Pedido #5: $50.0
+Total (sin cancelados): $145.0</code></pre>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 6: CICLOS ANIDADOS -->
+        <!-- ============================================ -->
+        <h2 id="ciclos-anidados">4.6 Ciclos Anidados</h2>
+
+        <div class="concept-box">
+            <h4>&#128196; Definici&oacute;n</h4>
+            <p>Un <strong>ciclo anidado</strong> es un ciclo dentro de otro ciclo. El ciclo interno se ejecuta <strong>completamente</strong> por cada iteraci&oacute;n del ciclo externo.</p>
+        </div>
+
+        <div class="analogy-box">
+            <h4>&#128049; Analog&iacute;a</h4>
+            <p>El Michi Caf&eacute; tiene 3 pisos, y cada piso tiene 4 mesas. Para limpiar todas, el encargado hace:</p>
+            <ul>
+                <li><strong>Ciclo externo:</strong> Para cada piso (1, 2, 3)...</li>
+                <li><strong>Ciclo interno:</strong> ...limpia las 4 mesas de ese piso.</li>
+            </ul>
+            <p>Total de limpiezas: 3 &times; 4 = 12</p>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; Programa: Limpiar mesas por piso</h4>
+<pre><code><span class="keyword">public class</span> <span class="type">LimpiarMesas</span> {
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) {
+        <span class="type">int</span> pisos = <span class="number">3</span>;
+        <span class="type">int</span> mesasPorPiso = <span class="number">4</span>;
+
+        <span class="keyword">for</span> (<span class="type">int</span> piso = <span class="number">1</span>; piso &lt;= pisos; piso++) {
+            System.out.println(<span class="string">"\n--- Piso "</span> + piso + <span class="string">" ---"</span>);
+
+            <span class="keyword">for</span> (<span class="type">int</span> mesa = <span class="number">1</span>; mesa &lt;= mesasPorPiso; mesa++) {
+                System.out.println(<span class="string">"  Limpiando mesa "</span> + mesa + <span class="string">" del piso "</span> + piso);
+            }
+        }
+
+        System.out.println(<span class="string">"\n&iexcl;Todas las mesas listas!"</span>);
+    }
+}</code></pre>
+            <p><strong>Salida (resumida):</strong></p>
+<pre><code>--- Piso 1 ---
+  Limpiando mesa 1 del piso 1
+  Limpiando mesa 2 del piso 1
+  Limpiando mesa 3 del piso 1
+  Limpiando mesa 4 del piso 1
+
+--- Piso 2 ---
+  Limpiando mesa 1 del piso 2
+  ...
+
+&iexcl;Todas las mesas listas!</code></pre>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; Programa: Tabla de multiplicar</h4>
+<pre><code><span class="keyword">public class</span> <span class="type">TablaMultiplicar</span> {
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) {
+        System.out.println(<span class="string">"=== Tablas de multiplicar (1 al 5) ===\n"</span>);
+
+        <span class="keyword">for</span> (<span class="type">int</span> tabla = <span class="number">1</span>; tabla &lt;= <span class="number">5</span>; tabla++) {
+            System.out.println(<span class="string">"Tabla del "</span> + tabla + <span class="string">":"</span>);
+
+            <span class="keyword">for</span> (<span class="type">int</span> num = <span class="number">1</span>; num &lt;= <span class="number">10</span>; num++) {
+                System.out.println(<span class="string">"  "</span> + tabla + <span class="string">" x "</span> + num + <span class="string">" = "</span> + (tabla * num));
+            }
+            System.out.println();  <span class="comment">// L&iacute;nea en blanco entre tablas</span>
+        }
+    }
+}</code></pre>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 7: ERRORES COMUNES -->
+        <!-- ============================================ -->
+        <h2 id="errores-comunes">4.7 Errores Comunes</h2>
+
+        <div class="warning-box">
+            <h4>&#9888;&#65039; Error #1: Ciclo infinito</h4>
+            <p>Un ciclo infinito ocurre cuando la condici&oacute;n <strong>nunca se vuelve falsa</strong>. El programa se queda repitiendo para siempre (hay que forzar su cierre con Ctrl+C).</p>
+<pre><code><span class="comment">// MAL: clientesEnFila nunca cambia, siempre ser&aacute; &gt; 0</span>
+<span class="type">int</span> clientesEnFila = <span class="number">5</span>;
+<span class="keyword">while</span> (clientesEnFila &gt; <span class="number">0</span>) {
+    System.out.println(<span class="string">"Atendiendo..."</span>);
+    <span class="comment">// &iexcl;Falta: clientesEnFila--;</span>
+}
+
+<span class="comment">// BIEN: decrementar para que eventualmente sea 0</span>
+<span class="type">int</span> clientesEnFila2 = <span class="number">5</span>;
+<span class="keyword">while</span> (clientesEnFila2 &gt; <span class="number">0</span>) {
+    System.out.println(<span class="string">"Atendiendo..."</span>);
+    clientesEnFila2--;  <span class="comment">// &iexcl;Esto hace que el ciclo termine!</span>
+}</code></pre>
+        </div>
+
+        <div class="warning-box">
+            <h4>&#9888;&#65039; Error #2: Error de uno (Off-by-one)</h4>
+            <p>Usar <code>&lt;</code> cuando deber&iacute;as usar <code>&lt;=</code> (o viceversa), provocando una repetici&oacute;n de m&aacute;s o de menos.</p>
+<pre><code><span class="comment">// Quiero imprimir del 1 al 5...</span>
+
+<span class="comment">// MAL: imprime 1,2,3,4 (se detiene ANTES del 5)</span>
+<span class="keyword">for</span> (<span class="type">int</span> i = <span class="number">1</span>; i &lt; <span class="number">5</span>; i++) { ... }
+
+<span class="comment">// BIEN: imprime 1,2,3,4,5</span>
+<span class="keyword">for</span> (<span class="type">int</span> i = <span class="number">1</span>; i &lt;= <span class="number">5</span>; i++) { ... }</code></pre>
+        </div>
+
+        <div class="warning-box">
+            <h4>&#9888;&#65039; Error #3: Punto y coma despu&eacute;s del for</h4>
+<pre><code><span class="comment">// MAL: el ; hace que el for "no haga nada" en su cuerpo</span>
+<span class="keyword">for</span> (<span class="type">int</span> i = <span class="number">0</span>; i &lt; <span class="number">5</span>; i++)<span class="string">;</span>  <span class="comment">// &lt;-- este ; es el problema</span>
+{
+    System.out.println(i);  <span class="comment">// Esto se ejecuta UNA vez (fuera del for)</span>
+}
+
+<span class="comment">// BIEN: sin ; despu&eacute;s del par&eacute;ntesis</span>
+<span class="keyword">for</span> (<span class="type">int</span> i = <span class="number">0</span>; i &lt; <span class="number">5</span>; i++) {
+    System.out.println(i);  <span class="comment">// Esto se ejecuta 5 veces</span>
+}</code></pre>
+        </div>
+
+        <div class="warning-box">
+            <h4>&#9888;&#65039; Error #4: Modificar la variable del for manualmente</h4>
+<pre><code><span class="comment">// MAL: modificar i dentro del ciclo causa comportamiento confuso</span>
+<span class="keyword">for</span> (<span class="type">int</span> i = <span class="number">0</span>; i &lt; <span class="number">10</span>; i++) {
+    i = i + <span class="number">3</span>;  <span class="comment">// &iexcl;No hagas esto! Usa i += 3 en la actualizaci&oacute;n del for</span>
+}
+
+<span class="comment">// BIEN: toda la l&oacute;gica de incremento va en la cabecera</span>
+<span class="keyword">for</span> (<span class="type">int</span> i = <span class="number">0</span>; i &lt; <span class="number">10</span>; i += <span class="number">3</span>) {
+    System.out.println(i);
+}</code></pre>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 8: EJERCICIO INTEGRADOR -->
+        <!-- ============================================ -->
+        <h2 id="ejercicio">4.8 Ejercicio Integrador</h2>
+
+        <div class="example-box">
+            <h4>&#127919; Programa completo: Sistema de caja del Michi Caf&eacute; (m&uacute;ltiples pedidos)</h4>
+            <p>Este programa combina todo lo aprendido: variables, condicionales, switch, y los tres tipos de ciclo.</p>
+<pre><code><span class="keyword">import</span> java.util.Scanner;
+
+<span class="keyword">public class</span> <span class="type">CajaMichiCafe</span> {
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) {
+        <span class="type">Scanner</span> teclado = <span class="keyword">new</span> <span class="type">Scanner</span>(System.in);
+
+        <span class="type">double</span> totalDia = <span class="number">0</span>;          <span class="comment">// Acumulador del d&iacute;a</span>
+        <span class="type">int</span> totalPedidos = <span class="number">0</span>;         <span class="comment">// Contador de pedidos</span>
+        <span class="type">int</span> opcionPrincipal;
+
+        <span class="comment">// ---- CICLO PRINCIPAL (do-while): repetir hasta cerrar caja ----</span>
+        <span class="keyword">do</span> {
+            System.out.println(<span class="string">"\n========================================="</span>);
+            System.out.println(<span class="string">"    MICHI CAF&Eacute; - SISTEMA DE CAJA"</span>);
+            System.out.println(<span class="string">"========================================="</span>);
+            System.out.println(<span class="string">"1. Nuevo pedido"</span>);
+            System.out.println(<span class="string">"2. Ver resumen del d&iacute;a"</span>);
+            System.out.println(<span class="string">"0. Cerrar caja"</span>);
+            System.out.print(<span class="string">"Opci&oacute;n: "</span>);
+            opcionPrincipal = teclado.nextInt();
+
+            <span class="keyword">if</span> (opcionPrincipal == <span class="number">1</span>) {
+                <span class="comment">// ---- NUEVO PEDIDO ----</span>
+                <span class="type">double</span> totalPedido = <span class="number">0</span>;
+                <span class="type">int</span> seguirPidiendo;
+
+                <span class="comment">// Ciclo while: agregar bebidas al pedido</span>
+                <span class="keyword">do</span> {
+                    System.out.println(<span class="string">"\n  --- BEBIDAS ---"</span>);
+                    System.out.println(<span class="string">"  1. Espresso  $40"</span>);
+                    System.out.println(<span class="string">"  2. Latte     $55"</span>);
+                    System.out.println(<span class="string">"  3. Capuccino $50"</span>);
+                    System.out.println(<span class="string">"  4. Chocolate $45"</span>);
+                    System.out.print(<span class="string">"  Bebida (1-4): "</span>);
+                    <span class="type">int</span> bebida = teclado.nextInt();
+
+                    <span class="type">double</span> precio;
+                    <span class="keyword">switch</span> (bebida) {
+                        <span class="keyword">case</span> <span class="number">1</span>: precio = <span class="number">40</span>; <span class="keyword">break</span>;
+                        <span class="keyword">case</span> <span class="number">2</span>: precio = <span class="number">55</span>; <span class="keyword">break</span>;
+                        <span class="keyword">case</span> <span class="number">3</span>: precio = <span class="number">50</span>; <span class="keyword">break</span>;
+                        <span class="keyword">case</span> <span class="number">4</span>: precio = <span class="number">45</span>; <span class="keyword">break</span>;
+                        <span class="keyword">default</span>: precio = <span class="number">0</span>; System.out.println(<span class="string">"  No v&aacute;lida"</span>);
+                    }
+
+                    <span class="comment">// Validar cantidad con do-while</span>
+                    <span class="type">int</span> cantidad;
+                    <span class="keyword">do</span> {
+                        System.out.print(<span class="string">"  Cantidad (1-10): "</span>);
+                        cantidad = teclado.nextInt();
+                    } <span class="keyword">while</span> (cantidad &lt; <span class="number">1</span> || cantidad &gt; <span class="number">10</span>);
+
+                    totalPedido += precio * cantidad;
+
+                    System.out.print(<span class="string">"  &iquest;Agregar otra bebida? (1=S&iacute;, 0=No): "</span>);
+                    seguirPidiendo = teclado.nextInt();
+                } <span class="keyword">while</span> (seguirPidiendo == <span class="number">1</span>);
+
+                <span class="comment">// Aplicar descuento si el pedido es grande</span>
+                <span class="keyword">if</span> (totalPedido &gt;= <span class="number">200</span>) {
+                    System.out.println(<span class="string">"\n  &iexcl;Descuento 10% por pedido mayor a $200!"</span>);
+                    totalPedido *= <span class="number">0.90</span>;
+                }
+
+                System.out.println(<span class="string">"  Total del pedido: $"</span> + totalPedido);
+                totalDia += totalPedido;
+                totalPedidos++;
+
+            } <span class="keyword">else if</span> (opcionPrincipal == <span class="number">2</span>) {
+                <span class="comment">// ---- RESUMEN ----</span>
+                System.out.println(<span class="string">"\n  --- RESUMEN DEL D&Iacute;A ---"</span>);
+                System.out.println(<span class="string">"  Pedidos realizados: "</span> + totalPedidos);
+                System.out.println(<span class="string">"  Venta total: $"</span> + totalDia);
+                <span class="keyword">if</span> (totalPedidos &gt; <span class="number">0</span>) {
+                    System.out.println(<span class="string">"  Promedio por pedido: $"</span> + (totalDia / totalPedidos));
+                }
+            }
+
+        } <span class="keyword">while</span> (opcionPrincipal != <span class="number">0</span>);
+
+        <span class="comment">// ---- CIERRE DE CAJA ----</span>
+        System.out.println(<span class="string">"\n========================================="</span>);
+        System.out.println(<span class="string">"        CAJA CERRADA"</span>);
+        System.out.println(<span class="string">"========================================="</span>);
+        System.out.println(<span class="string">"Pedidos del d&iacute;a: "</span> + totalPedidos);
+        System.out.println(<span class="string">"Venta total: $"</span> + totalDia);
+        System.out.println(<span class="string">"&iexcl;Hasta ma&ntilde;ana! &#128049;"</span>);
+
+        teclado.close();
+    }
+}</code></pre>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- MINI QUIZ -->
+        <!-- ============================================ -->
+        <h2>&#128221; Mini Quiz - Unidad 4</h2>
+        <p>Comprueba tu comprensi&oacute;n antes de avanzar.</p>
+
+        <div id="quiz4" class="quiz-mini">
+            <div class="question" data-correct="b">
+                <h4><span class="q-number">1</span>&iquest;Cu&aacute;l es la diferencia principal entre <code>while</code> y <code>do-while</code>?</h4>
+                <label><input type="radio" name="u4q1" value="a"> <code>while</code> es m&aacute;s r&aacute;pido que <code>do-while</code></label>
+                <label><input type="radio" name="u4q1" value="b"> <code>do-while</code> siempre se ejecuta al menos una vez, <code>while</code> puede no ejecutarse nunca</label>
+                <label><input type="radio" name="u4q1" value="c"> <code>do-while</code> no puede usar variables, solo constantes</label>
+                <div class="feedback"></div>
+            </div>
+
+            <div class="question" data-correct="c">
+                <h4><span class="q-number">2</span>&iquest;Cu&aacute;ntas veces se ejecuta este ciclo? <code>for (int i = 0; i &lt; 3; i++)</code></h4>
+                <label><input type="radio" name="u4q2" value="a"> 4 veces (0, 1, 2, 3)</label>
+                <label><input type="radio" name="u4q2" value="b"> 2 veces (0, 1)</label>
+                <label><input type="radio" name="u4q2" value="c"> 3 veces (0, 1, 2)</label>
+                <div class="feedback"></div>
+            </div>
+
+            <div class="question" data-correct="a">
+                <h4><span class="q-number">3</span>&iquest;Qu&eacute; hace <code>break</code> dentro de un ciclo?</h4>
+                <label><input type="radio" name="u4q3" value="a"> Sale del ciclo inmediatamente (lo termina)</label>
+                <label><input type="radio" name="u4q3" value="b"> Salta a la siguiente iteraci&oacute;n</label>
+                <label><input type="radio" name="u4q3" value="c"> Pausa el ciclo por 1 segundo</label>
+                <div class="feedback"></div>
+            </div>
+
+            <div class="question" data-correct="b">
+                <h4><span class="q-number">4</span>&iquest;Cu&aacute;l es la causa m&aacute;s com&uacute;n de un ciclo infinito?</h4>
+                <label><input type="radio" name="u4q4" value="a"> Usar <code>for</code> en vez de <code>while</code></label>
+                <label><input type="radio" name="u4q4" value="b"> No actualizar la variable que controla la condici&oacute;n del ciclo</label>
+                <label><input type="radio" name="u4q4" value="c"> Usar <code>break</code> dentro del ciclo</label>
+                <div class="feedback"></div>
+            </div>
+
+            <div style="text-align: center; margin: 1.5rem 0;">
+                <button onclick="checkMiniQuiz('quiz4')" style="padding: 0.7rem 1.5rem; background: #e65100; color: white; border: none; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer;">&#128203; Ver Resultados</button>
+                <button onclick="resetMiniQuiz('quiz4')" style="padding: 0.7rem 1.5rem; background: #616161; color: white; border: none; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; margin-left: 0.5rem;">&#128260; Reintentar</button>
+            </div>
+            <div class="mini-quiz-result" id="quiz4-result" style="display:none; text-align:center; padding:1rem; background:#fff3e0; border-radius:8px; font-weight:600; margin-bottom:1rem;"></div>
+        </div>
+
+        <!-- Navegación -->
+        <div class="page-nav">
+            <a href="unidad3.html">&larr; Unidad 3: Condicionales</a>
+            <a href="unidad5.html">Unidad 5: M&eacute;todos y Arrays &rarr;</a>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <p>Unidad 4 &mdash; Ciclos (Loops) | <a href="index.html">Volver al &iacute;ndice</a></p>
+    </footer>
+
+    <script>
+    function checkMiniQuiz(quizId) {
+        const container = document.getElementById(quizId);
+        const questions = container.querySelectorAll('.question');
+        let correct = 0;
+        const total = questions.length;
+
+        questions.forEach((q, i) => {
+            const correctAnswer = q.dataset.correct;
+            const name = q.querySelector('input[type="radio"]').name;
+            const selected = document.querySelector(`input[name="${name}"]:checked`);
+            const feedback = q.querySelector('.feedback');
+
+            q.style.borderLeft = '';
+            feedback.style.display = 'none';
+
+            if (selected && selected.value === correctAnswer) {
+                correct++;
+                q.style.borderLeft = '4px solid #2e7d32';
+                feedback.textContent = '\u2713 \u00a1Correcto!';
+                feedback.style.display = 'block';
+                feedback.style.color = '#1b5e20';
+                feedback.style.background = '#e8f5e9';
+                feedback.style.padding = '0.5rem 1rem';
+                feedback.style.borderRadius = '6px';
+                feedback.style.marginTop = '0.5rem';
+            } else {
+                q.style.borderLeft = '4px solid #c62828';
+                feedback.textContent = '\u2717 Incorrecto. Revisa el tema arriba.';
+                feedback.style.display = 'block';
+                feedback.style.color = '#b71c1c';
+                feedback.style.background = '#ffebee';
+                feedback.style.padding = '0.5rem 1rem';
+                feedback.style.borderRadius = '6px';
+                feedback.style.marginTop = '0.5rem';
+            }
+        });
+
+        const resultEl = document.getElementById(quizId + '-result');
+        resultEl.style.display = 'block';
+        resultEl.textContent = `Resultado: ${correct} de ${total} correctas`;
+        if (correct === total) {
+            resultEl.style.background = '#e8f5e9';
+            resultEl.textContent += ' \uD83C\uDF89 \u00a1Perfecto!';
+        } else if (correct >= total / 2) {
+            resultEl.style.background = '#fff3e0';
+            resultEl.textContent += ' \uD83D\uDC4D \u00a1Buen intento!';
+        } else {
+            resultEl.style.background = '#fffde7';
+            resultEl.textContent += ' \uD83D\uDCD6 Repasa el material e intenta de nuevo.';
+        }
+    }
+
+    function resetMiniQuiz(quizId) {
+        const container = document.getElementById(quizId);
+        container.querySelectorAll('input[type="radio"]').forEach(r => r.checked = false);
+        container.querySelectorAll('.question').forEach(q => {
+            q.style.borderLeft = '';
+            q.querySelector('.feedback').style.display = 'none';
+        });
+        document.getElementById(quizId + '-result').style.display = 'none';
+    }
+    </script>
+</body>
+</html>

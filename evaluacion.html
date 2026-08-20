@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Evaluación Final | Java desde Cero</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .quiz-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .question {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: var(--shadow);
+            transition: border-color 0.3s;
+        }
+        .question h4 {
+            margin-top: 0;
+            margin-bottom: 1rem;
+            color: var(--text);
+            font-size: 1rem;
+        }
+        .question h4 .q-number {
+            display: inline-block;
+            background: var(--primary-light);
+            color: var(--primary-dark);
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 28px;
+            font-size: 0.85rem;
+            margin-right: 0.5rem;
+        }
+        .question label {
+            display: block;
+            padding: 0.6rem 1rem;
+            margin: 0.4rem 0;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.2s;
+            font-size: 0.95rem;
+        }
+        .question label:hover {
+            background: var(--primary-light);
+        }
+        .question input[type="radio"] {
+            margin-right: 0.5rem;
+        }
+        .quiz-results {
+            display: none;
+            text-align: center;
+            background: var(--white);
+            border: 2px solid var(--primary);
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+            margin: 2rem 0;
+            box-shadow: var(--shadow-lg);
+        }
+        .quiz-results.show {
+            display: block;
+        }
+        .quiz-results .score {
+            font-size: 3rem;
+            font-weight: 800;
+            color: var(--primary);
+            margin: 0.5rem 0;
+        }
+        .quiz-results .score-label {
+            font-size: 1.1rem;
+            color: var(--text-light);
+            margin-bottom: 0.5rem;
+        }
+        .quiz-results .grade {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin: 1rem 0;
+            padding: 0.5rem 1.5rem;
+            border-radius: 30px;
+            display: inline-block;
+        }
+        .quiz-results .grade.excellent {
+            background: #d1fae5;
+            color: #065f46;
+        }
+        .quiz-results .grade.good {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+        .quiz-results .grade.regular {
+            background: #fef3c7;
+            color: #92400e;
+        }
+        .quiz-results .grade.needs-work {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+        .quiz-results .message {
+            font-size: 1rem;
+            color: var(--text-light);
+            margin-top: 1rem;
+        }
+        .quiz-btn {
+            display: inline-block;
+            padding: 0.85rem 2rem;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: var(--radius);
+            font-size: 1.05rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+            margin: 0.5rem;
+        }
+        .quiz-btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-1px);
+        }
+        .quiz-btn.secondary {
+            background: var(--text-light);
+        }
+        .quiz-btn.secondary:hover {
+            background: var(--text);
+        }
+        .section-divider {
+            text-align: center;
+            margin: 2rem 0 1.5rem;
+            padding: 0.75rem;
+            background: var(--primary-light);
+            border-radius: var(--radius);
+            font-weight: 600;
+            color: var(--primary-dark);
+        }
+    </style>
+</head>
+<body>
+    <header class="site-header">
+        <nav class="nav-container">
+            <a href="index.html" class="nav-brand">&#9749; Java desde Cero</a>
+            <ul class="nav-links">
+                <li><a href="index.html">Inicio</a></li>
+                <li><a href="unidad1.html">U1</a></li>
+                <li><a href="unidad2.html">U2</a></li>
+                <li><a href="unidad3.html">U3</a></li>
+                <li><a href="unidad4.html">U4</a></li>
+                <li><a href="unidad5.html">U5</a></li>
+                <li><a href="unidad6.html">U6</a></li>
+                <li><a href="unidad7.html">U7</a></li>
+                <li><a href="evaluacion.html"><strong>Evaluaci&oacute;n</strong></a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="main-content">
+        <h1>&#127919; Evaluaci&oacute;n Final</h1>
+        <p>Esta evaluaci&oacute;n cubre los temas de las 7 unidades del curso (4 preguntas por unidad = 28 preguntas totales). Selecciona la respuesta correcta para cada pregunta y da clic en "Ver resultados". Ver&aacute;s tu puntaje y calificaci&oacute;n, pero <strong>no se revelan las respuestas correctas</strong> (como en un examen real). Puedes reintentar las veces que quieras para mejorar tu calificaci&oacute;n.</p>
+
+        <div class="quiz-container" id="quizContainer">
+
+            <!-- UNIDAD 1 -->
+            <div class="section-divider">&#9749; Unidad 1: &iquest;Qu&eacute; es programar? + Instalaci&oacute;n</div>
+
+            <div class="question" data-correct="c">
+                <h4><span class="q-number">1</span>&iquest;Qu&eacute; es programar?</h4>
+                <label><input type="radio" name="q1" value="a"> Dise&ntilde;ar p&aacute;ginas web con colores bonitos</label>
+                <label><input type="radio" name="q1" value="b"> Instalar programas en la computadora</label>
+                <label><input type="radio" name="q1" value="c"> Escribir instrucciones precisas y ordenadas que una computadora puede ejecutar</label>
+                <label><input type="radio" name="q1" value="d"> Usar una computadora para navegar en internet</label>
+            </div>
+
+            <div class="question" data-correct="b">
+                <h4><span class="q-number">2</span>&iquest;Qu&eacute; es el JDK?</h4>
+                <label><input type="radio" name="q2" value="a"> Un editor de texto para escribir c&oacute;digo</label>
+                <label><input type="radio" name="q2" value="b"> El kit de desarrollo de Java que incluye el compilador y las herramientas para crear programas</label>
+                <label><input type="radio" name="q2" value="c"> Un navegador web especial para programadores</label>
+                <label><input type="radio" name="q2" value="d"> Un sistema operativo basado en Java</label>
+            </div>
+
+            <div class="question" data-correct="a">
+                <h4><span class="q-number">3</span>&iquest;Cu&aacute;l es la funci&oacute;n del m&eacute;todo <code>main</code> en Java?</h4>
+                <label><input type="radio" name="q3" value="a"> Es el punto de entrada del programa: donde Java empieza a ejecutar</label>
+                <label><input type="radio" name="q3" value="b"> Es un m&eacute;todo para imprimir texto en pantalla</label>
+                <label><input type="radio" name="q3" value="c"> Sirve para importar librer&iacute;as externas</label>
+                <label><input type="radio" name="q3" value="d"> Declara las variables globales del programa</label>
+            </div>
+
+            <div class="question" data-correct="d">
+                <h4><span class="q-number">4</span>&iquest;Qu&eacute; hace <code>System.out.println()</code>?</h4>
+                <label><input type="radio" name="q4" value="a"> Lee datos del teclado</label>
+                <label><input type="radio" name="q4" value="b"> Crea una variable nueva</label>
+                <label><input type="radio" name="q4" value="c"> Compila el programa</label>
+                <label><input type="radio" name="q4" value="d"> Imprime texto en la consola y salta a la siguiente l&iacute;nea</label>
+            </div>
+
+            <!-- UNIDAD 2 -->
+            <div class="section-divider">&#9749; Unidad 2: Variables, Tipos de Datos y Operadores</div>
+
+            <div class="question" data-correct="b">
+                <h4><span class="q-number">5</span>&iquest;Qu&eacute; tipo de dato usas para guardar un n&uacute;mero con decimales?</h4>
+                <label><input type="radio" name="q5" value="a"> <code>int</code></label>
+                <label><input type="radio" name="q5" value="b"> <code>double</code></label>
+                <label><input type="radio" name="q5" value="c"> <code>String</code></label>
+                <label><input type="radio" name="q5" value="d"> <code>boolean</code></label>
+            </div>
+
+            <div class="question" data-correct="c">
+                <h4><span class="q-number">6</span>&iquest;Qu&eacute; valor almacena un <code>boolean</code>?</h4>
+                <label><input type="radio" name="q6" value="a"> N&uacute;meros enteros</label>
+                <label><input type="radio" name="q6" value="b"> Texto entre comillas</label>
+                <label><input type="radio" name="q6" value="c"> Solo <code>true</code> o <code>false</code></label>
+                <label><input type="radio" name="q6" value="d"> N&uacute;meros decimales muy grandes</label>
+            </div>
+
+            <div class="question" data-correct="a">
+                <h4><span class="q-number">7</span>&iquest;Qu&eacute; hace la palabra clave <code>final</code> al declarar una variable?</h4>
+                <label><input type="radio" name="q7" value="a"> La convierte en constante: su valor no puede cambiar despu&eacute;s de asignarse</label>
+                <label><input type="radio" name="q7" value="b"> La elimina de la memoria al terminar el programa</label>
+                <label><input type="radio" name="q7" value="c"> La hace visible en todas las clases</label>
+                <label><input type="radio" name="q7" value="d"> Permite que almacene cualquier tipo de dato</label>
+            </div>
+
+            <div class="question" data-correct="d">
+                <h4><span class="q-number">8</span>&iquest;Qu&eacute; resultado da <code>10 / 3</code> si ambos son <code>int</code>?</h4>
+                <label><input type="radio" name="q8" value="a"> 3.33</label>
+                <label><input type="radio" name="q8" value="b"> 3.0</label>
+                <label><input type="radio" name="q8" value="c"> Error de compilaci&oacute;n</label>
+                <label><input type="radio" name="q8" value="d"> 3 (divisi&oacute;n entera, sin decimales)</label>
+            </div>
+
+            <!-- UNIDAD 3 -->
+            <div class="section-divider">&#9749; Unidad 3: Condicionales</div>
+
+            <div class="question" data-correct="b">
+                <h4><span class="q-number">9</span>&iquest;C&oacute;mo se comparan dos Strings correctamente en Java?</h4>
+                <label><input type="radio" name="q9" value="a"> Con el operador <code>==</code></label>
+                <label><input type="radio" name="q9" value="b"> Con el m&eacute;todo <code>.equals()</code></label>
+                <label><input type="radio" name="q9" value="c"> Con el operador <code>&gt;</code></label>
+                <label><input type="radio" name="q9" value="d"> Con el m&eacute;todo <code>.compare()</code></label>
+            </div>
+
+            <div class="question" data-correct="a">
+                <h4><span class="q-number">10</span>&iquest;Qu&eacute; significa el operador <code>||</code> (OR)?</h4>
+                <label><input type="radio" name="q10" value="a"> Al menos UNA de las condiciones debe ser verdadera para que el resultado sea true</label>
+                <label><input type="radio" name="q10" value="b"> AMBAS condiciones deben ser verdaderas</label>
+                <label><input type="radio" name="q10" value="c"> Ninguna condici&oacute;n debe ser verdadera</label>
+                <label><input type="radio" name="q10" value="d"> Invierte el valor de la condici&oacute;n</label>
+            </div>
+
+            <div class="question" data-correct="c">
+                <h4><span class="q-number">11</span>&iquest;Qu&eacute; pasa si olvidas el <code>break</code> en un <code>switch</code>?</h4>
+                <label><input type="radio" name="q11" value="a"> El programa se detiene con error</label>
+                <label><input type="radio" name="q11" value="b"> Solo ejecuta el primer case</label>
+                <label><input type="radio" name="q11" value="c"> Sigue ejecutando los siguientes case aunque no coincidan (fall-through)</label>
+                <label><input type="radio" name="q11" value="d"> El switch se reinicia desde el principio</label>
+            </div>
+
+            <div class="question" data-correct="d">
+                <h4><span class="q-number">12</span>&iquest;Cu&aacute;l es la sintaxis correcta del operador ternario?</h4>
+                <label><input type="radio" name="q12" value="a"> <code>condicion : valorTrue ? valorFalse</code></label>
+                <label><input type="radio" name="q12" value="b"> <code>if condicion then valorTrue else valorFalse</code></label>
+                <label><input type="radio" name="q12" value="c"> <code>condicion ?? valorTrue :: valorFalse</code></label>
+                <label><input type="radio" name="q12" value="d"> <code>(condicion) ? valorSiTrue : valorSiFalse</code></label>
+            </div>
+
+            <!-- UNIDAD 4 -->
+            <div class="section-divider">&#9749; Unidad 4: Ciclos (Loops)</div>
+
+            <div class="question" data-correct="b">
+                <h4><span class="q-number">13</span>&iquest;Cu&aacute;l es la diferencia principal entre <code>while</code> y <code>do-while</code>?</h4>
+                <label><input type="radio" name="q13" value="a"> <code>while</code> es para n&uacute;meros y <code>do-while</code> para texto</label>
+                <label><input type="radio" name="q13" value="b"> <code>do-while</code> siempre ejecuta el bloque al menos una vez; <code>while</code> puede no ejecutarse nunca</label>
+                <label><input type="radio" name="q13" value="c"> <code>do-while</code> no puede usar variables</label>
+                <label><input type="radio" name="q13" value="d"> No hay diferencia, son equivalentes</label>
+            </div>
+
+            <div class="question" data-correct="a">
+                <h4><span class="q-number">14</span>&iquest;Cu&aacute;ntas veces se ejecuta? <code>for (int i = 0; i &lt; 5; i++)</code></h4>
+                <label><input type="radio" name="q14" value="a"> 5 veces (i = 0, 1, 2, 3, 4)</label>
+                <label><input type="radio" name="q14" value="b"> 6 veces (i = 0, 1, 2, 3, 4, 5)</label>
+                <label><input type="radio" name="q14" value="c"> 4 veces (i = 1, 2, 3, 4)</label>
+                <label><input type="radio" name="q14" value="d"> Infinitas veces</label>
+            </div>
+
+            <div class="question" data-correct="c">
+                <h4><span class="q-number">15</span>&iquest;Qu&eacute; hace <code>continue</code> dentro de un ciclo?</h4>
+                <label><input type="radio" name="q15" value="a"> Termina el ciclo por completo</label>
+                <label><input type="radio" name="q15" value="b"> Pausa el programa por un segundo</label>
+                <label><input type="radio" name="q15" value="c"> Salta el resto de la iteraci&oacute;n actual y pasa a la siguiente</label>
+                <label><input type="radio" name="q15" value="d"> Reinicia el ciclo desde cero</label>
+            </div>
+
+            <div class="question" data-correct="d">
+                <h4><span class="q-number">16</span>&iquest;Cu&aacute;l es la causa m&aacute;s com&uacute;n de un ciclo infinito?</h4>
+                <label><input type="radio" name="q16" value="a"> Usar <code>break</code> dentro del ciclo</label>
+                <label><input type="radio" name="q16" value="b"> Declarar la variable del ciclo como <code>double</code></label>
+                <label><input type="radio" name="q16" value="c"> Escribir el ciclo dentro de <code>main</code></label>
+                <label><input type="radio" name="q16" value="d"> No actualizar la variable que controla la condici&oacute;n (la condici&oacute;n nunca se vuelve falsa)</label>
+            </div>
+
+            <!-- UNIDAD 5 -->
+            <div class="section-divider">&#9749; Unidad 5: M&eacute;todos y Arrays</div>
+
+            <div class="question" data-correct="b">
+                <h4><span class="q-number">17</span>&iquest;Qu&eacute; significa que un m&eacute;todo sea <code>void</code>?</h4>
+                <label><input type="radio" name="q17" value="a"> Que no puede recibir par&aacute;metros</label>
+                <label><input type="radio" name="q17" value="b"> Que no devuelve ning&uacute;n valor de retorno</label>
+                <label><input type="radio" name="q17" value="c"> Que est&aacute; vac&iacute;o y no ejecuta c&oacute;digo</label>
+                <label><input type="radio" name="q17" value="d"> Que solo se puede llamar una vez</label>
+            </div>
+
+            <div class="question" data-correct="a">
+                <h4><span class="q-number">18</span>Si un array tiene 8 elementos, &iquest;cu&aacute;l es el &iacute;ndice del &uacute;ltimo?</h4>
+                <label><input type="radio" name="q18" value="a"> 7</label>
+                <label><input type="radio" name="q18" value="b"> 8</label>
+                <label><input type="radio" name="q18" value="c"> 9</label>
+                <label><input type="radio" name="q18" value="d"> 6</label>
+            </div>
+
+            <div class="question" data-correct="c">
+                <h4><span class="q-number">19</span>&iquest;Qu&eacute; es la sobrecarga de m&eacute;todos (overloading)?</h4>
+                <label><input type="radio" name="q19" value="a"> Un m&eacute;todo que se ejecuta demasiadas veces</label>
+                <label><input type="radio" name="q19" value="b"> Un error de memoria por llamar m&eacute;todos recursivos</label>
+                <label><input type="radio" name="q19" value="c"> Tener varios m&eacute;todos con el mismo nombre pero diferentes par&aacute;metros</label>
+                <label><input type="radio" name="q19" value="d"> Cambiar el nombre de un m&eacute;todo despu&eacute;s de crearlo</label>
+            </div>
+
+            <div class="question" data-correct="d">
+                <h4><span class="q-number">20</span>&iquest;Qu&eacute; pasa si intentas acceder a <code>array[10]</code> en un array de 10 elementos?</h4>
+                <label><input type="radio" name="q20" value="a"> Devuelve 0 por defecto</label>
+                <label><input type="radio" name="q20" value="b"> Devuelve null</label>
+                <label><input type="radio" name="q20" value="c"> Crea una nueva posici&oacute;n autom&aacute;ticamente</label>
+                <label><input type="radio" name="q20" value="d"> Lanza un error ArrayIndexOutOfBoundsException</label>
+            </div>
+
+            <!-- UNIDAD 6 -->
+            <div class="section-divider">&#9749; Unidad 6: POO &mdash; Clases y Objetos</div>
+
+            <div class="question" data-correct="a">
+                <h4><span class="q-number">21</span>&iquest;Cu&aacute;l es la diferencia entre una clase y un objeto?</h4>
+                <label><input type="radio" name="q21" value="a"> La clase es el molde (plano); el objeto es una instancia concreta creada con <code>new</code></label>
+                <label><input type="radio" name="q21" value="b"> Un objeto es un archivo .java y una clase es un archivo .class</label>
+                <label><input type="radio" name="q21" value="c"> La clase se ejecuta y el objeto se compila</label>
+                <label><input type="radio" name="q21" value="d"> Son lo mismo, solo cambia el contexto</label>
+            </div>
+
+            <div class="question" data-correct="b">
+                <h4><span class="q-number">22</span>&iquest;Qu&eacute; caracter&iacute;stica tiene un constructor?</h4>
+                <label><input type="radio" name="q22" value="a"> Se llama con <code>run()</code> despu&eacute;s de crear el objeto</label>
+                <label><input type="radio" name="q22" value="b"> Tiene el mismo nombre que la clase y no tiene tipo de retorno</label>
+                <label><input type="radio" name="q22" value="c"> Devuelve siempre un valor <code>boolean</code></label>
+                <label><input type="radio" name="q22" value="d"> Solo puede existir uno por clase</label>
+            </div>
+
+            <div class="question" data-correct="c">
+                <h4><span class="q-number">23</span>&iquest;Para qu&eacute; se usa <code>this</code> dentro de una clase?</h4>
+                <label><input type="radio" name="q23" value="a"> Para referirse a la clase padre</label>
+                <label><input type="radio" name="q23" value="b"> Para importar librer&iacute;as externas</label>
+                <label><input type="radio" name="q23" value="c"> Para referirse al objeto actual y distinguir atributos de par&aacute;metros con el mismo nombre</label>
+                <label><input type="radio" name="q23" value="d"> Para crear un nuevo objeto</label>
+            </div>
+
+            <div class="question" data-correct="a">
+                <h4><span class="q-number">24</span>&iquest;Cu&aacute;l es el prop&oacute;sito del encapsulamiento (private + getters/setters)?</h4>
+                <label><input type="radio" name="q24" value="a"> Proteger los datos del objeto para que solo se modifiquen de forma controlada</label>
+                <label><input type="radio" name="q24" value="b"> Hacer que el programa se ejecute m&aacute;s r&aacute;pido</label>
+                <label><input type="radio" name="q24" value="c"> Ocultar todo el c&oacute;digo para que nadie lo lea</label>
+                <label><input type="radio" name="q24" value="d"> Permitir que otras clases accedan directamente a los atributos</label>
+            </div>
+
+            <!-- UNIDAD 7 -->
+            <div class="section-divider">&#9749; Unidad 7: Herencia, Interfaces y Polimorfismo</div>
+
+            <div class="question" data-correct="b">
+                <h4><span class="q-number">25</span>&iquest;Qu&eacute; palabra clave se usa para heredar de otra clase?</h4>
+                <label><input type="radio" name="q25" value="a"> <code>implements</code></label>
+                <label><input type="radio" name="q25" value="b"> <code>extends</code></label>
+                <label><input type="radio" name="q25" value="c"> <code>inherits</code></label>
+                <label><input type="radio" name="q25" value="d"> <code>super</code></label>
+            </div>
+
+            <div class="question" data-correct="d">
+                <h4><span class="q-number">26</span>&iquest;Qu&eacute; es una clase abstracta?</h4>
+                <label><input type="radio" name="q26" value="a"> Una clase que solo tiene m&eacute;todos privados</label>
+                <label><input type="radio" name="q26" value="b"> Una clase que no puede tener m&eacute;todos</label>
+                <label><input type="radio" name="q26" value="c"> Una clase que solo existe dentro de otra clase</label>
+                <label><input type="radio" name="q26" value="d"> Una clase que no puede instanciarse directamente y puede tener m&eacute;todos sin implementaci&oacute;n</label>
+            </div>
+
+            <div class="question" data-correct="c">
+                <h4><span class="q-number">27</span>&iquest;Cu&aacute;l es la diferencia entre una interfaz y una clase abstracta?</h4>
+                <label><input type="radio" name="q27" value="a"> No hay diferencia</label>
+                <label><input type="radio" name="q27" value="b"> La interfaz puede tener constructores y la clase abstracta no</label>
+                <label><input type="radio" name="q27" value="c"> Puedes implementar m&uacute;ltiples interfaces pero solo heredar de una clase abstracta</label>
+                <label><input type="radio" name="q27" value="d"> La clase abstracta usa <code>implements</code> y la interfaz usa <code>extends</code></label>
+            </div>
+
+            <div class="question" data-correct="a">
+                <h4><span class="q-number">28</span>&iquest;Qu&eacute; es el polimorfismo?</h4>
+                <label><input type="radio" name="q28" value="a"> Tratar objetos de diferentes clases hijas como si fueran del mismo tipo padre, y que cada uno responda a su manera</label>
+                <label><input type="radio" name="q28" value="b"> Tener muchas clases en el mismo archivo</label>
+                <label><input type="radio" name="q28" value="c"> Crear m&uacute;ltiples constructores en una clase</label>
+                <label><input type="radio" name="q28" value="d"> Un m&eacute;todo que se llama a s&iacute; mismo recursivamente</label>
+            </div>
+
+            <!-- Botones -->
+            <div style="text-align: center; margin: 2rem 0;">
+                <button class="quiz-btn" onclick="checkQuiz()">&#128203; Ver Resultados</button>
+                <button class="quiz-btn secondary" onclick="resetQuiz()">&#128260; Reintentar</button>
+            </div>
+
+            <!-- Resultados -->
+            <div class="quiz-results" id="quizResults">
+                <p class="score-label">Tu resultado:</p>
+                <p class="score" id="scoreText">0 de 28</p>
+                <p class="grade" id="gradeText"></p>
+                <p class="message" id="messageText"></p>
+                <div style="margin-top: 1.5rem;">
+                    <button class="quiz-btn secondary" onclick="resetQuiz()">&#128260; Reintentar Evaluaci&oacute;n</button>
+                    <button class="quiz-btn" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">&#11014;&#65039; Ir arriba</button>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Navegación -->
+        <div class="page-nav">
+            <a href="unidad7.html">&larr; Unidad 7: Herencia e Interfaces</a>
+            <a href="index.html">Volver al inicio &rarr;</a>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <p>Evaluaci&oacute;n Final | <a href="index.html">Volver al &iacute;ndice</a></p>
+    </footer>
+
+    <script>
+        const answers = {
+            q1: 'c', q2: 'b', q3: 'a', q4: 'd',
+            q5: 'b', q6: 'c', q7: 'a', q8: 'd',
+            q9: 'b', q10: 'a', q11: 'c', q12: 'd',
+            q13: 'b', q14: 'a', q15: 'c', q16: 'd',
+            q17: 'b', q18: 'a', q19: 'c', q20: 'd',
+            q21: 'a', q22: 'b', q23: 'c', q24: 'a',
+            q25: 'b', q26: 'd', q27: 'c', q28: 'a'
+        };
+
+        function checkQuiz() {
+            let correct = 0;
+            const total = Object.keys(answers).length;
+
+            for (let i = 1; i <= total; i++) {
+                const qName = 'q' + i;
+                const selected = document.querySelector(`input[name="${qName}"]:checked`);
+                if (selected && selected.value === answers[qName]) {
+                    correct++;
+                }
+            }
+
+            // Show results
+            const percentage = Math.round((correct / total) * 100);
+            const grade = (correct / total) * 10;
+
+            document.getElementById('scoreText').textContent = `${correct} de ${total}`;
+            
+            const gradeEl = document.getElementById('gradeText');
+            const messageEl = document.getElementById('messageText');
+
+            gradeEl.textContent = `Calificaci\u00f3n: ${grade.toFixed(1)} / 10`;
+            gradeEl.className = 'grade';
+
+            if (percentage >= 90) {
+                gradeEl.classList.add('excellent');
+                messageEl.textContent = '\u00a1Excelente! Dominas los fundamentos de Java. Est\u00e1s listo para el Curso 2: Spring Boot y APIs REST.';
+            } else if (percentage >= 70) {
+                gradeEl.classList.add('good');
+                messageEl.textContent = '\u00a1Buen trabajo! Tienes buena base. Revisa las unidades donde tuviste m\u00e1s dificultad antes de avanzar.';
+            } else if (percentage >= 50) {
+                gradeEl.classList.add('regular');
+                messageEl.textContent = 'Vas por buen camino. Te recomiendo repasar las unidades donde tuviste m\u00e1s errores antes de continuar.';
+            } else {
+                gradeEl.classList.add('needs-work');
+                messageEl.textContent = 'Necesitas repasar el material. Relee las unidades y practica los ejercicios. \u00a1No te desanimes, la pr\u00e1ctica hace al maestro!';
+            }
+
+            const resultsEl = document.getElementById('quizResults');
+            resultsEl.classList.add('show');
+            resultsEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        function resetQuiz() {
+            // Clear all radio buttons
+            document.querySelectorAll('input[type="radio"]').forEach(r => r.checked = false);
+
+            // Hide results
+            document.getElementById('quizResults').classList.remove('show');
+
+            // Scroll to top
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>

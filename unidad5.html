@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unidad 5 - Métodos y Arrays | Java desde Cero</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header class="site-header">
+        <nav class="nav-container">
+            <a href="index.html" class="nav-brand">&#9749; Java desde Cero</a>
+            <ul class="nav-links">
+                <li><a href="index.html">Inicio</a></li>
+                <li><a href="unidad1.html">U1</a></li>
+                <li><a href="unidad2.html">U2</a></li>
+                <li><a href="unidad3.html">U3</a></li>
+                <li><a href="unidad4.html">U4</a></li>
+                <li><a href="unidad5.html"><strong>U5</strong></a></li>
+                <li><a href="unidad6.html">U6</a></li>
+                <li><a href="unidad7.html">U7</a></li>
+                <li><a href="evaluacion.html">Evaluaci&oacute;n</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="main-content">
+        <h1>Unidad 5: M&eacute;todos y Arrays</h1>
+
+        <div class="toc">
+            <h4>&#128203; Contenido de esta unidad</h4>
+            <ol>
+                <li><a href="#que-son-metodos">&iquest;Qu&eacute; son los m&eacute;todos?</a></li>
+                <li><a href="#crear-metodos">Crear y llamar m&eacute;todos</a></li>
+                <li><a href="#parametros">Par&aacute;metros y retorno</a></li>
+                <li><a href="#sobrecarga">Sobrecarga de m&eacute;todos</a></li>
+                <li><a href="#que-son-arrays">&iquest;Qu&eacute; son los arrays?</a></li>
+                <li><a href="#recorrer-arrays">Recorrer arrays con ciclos</a></li>
+                <li><a href="#metodos-arrays">M&eacute;todos que trabajan con arrays</a></li>
+                <li><a href="#ejercicio">Ejercicio integrador</a></li>
+            </ol>
+        </div>
+
+        <p>Hasta ahora todo tu c&oacute;digo vive dentro de <code>main</code>. Pero a medida que los programas crecen, necesitas <strong>organizar</strong> el c&oacute;digo en bloques reutilizables (m&eacute;todos) y manejar <strong>colecciones de datos</strong> (arrays). Esta unidad te da ambas herramientas.</p>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 1: ¿QUÉ SON LOS MÉTODOS? -->
+        <!-- ============================================ -->
+        <h2 id="que-son-metodos">5.1 &iquest;Qu&eacute; son los m&eacute;todos?</h2>
+
+        <div class="concept-box">
+            <h4>&#128196; Definici&oacute;n</h4>
+            <p>Un <strong>m&eacute;todo</strong> (tambi&eacute;n llamado funci&oacute;n) es un bloque de c&oacute;digo con nombre propio que realiza una tarea espec&iacute;fica. Lo defines una vez y lo puedes <strong>llamar</strong> (ejecutar) las veces que quieras desde cualquier parte del programa.</p>
+        </div>
+
+        <div class="analogy-box">
+            <h4>&#128049; Analog&iacute;a: Las recetas del Michi Caf&eacute;</h4>
+            <p>En el Michi Caf&eacute;, cada bebida tiene una <strong>receta</strong> escrita. Cuando un cliente pide un Latte, el barista no inventa los pasos cada vez: sigue la receta. La receta es el <strong>m&eacute;todo</strong>, y cada vez que prepara un Latte est&aacute; <strong>llamando</strong> a ese m&eacute;todo.</p>
+            <ul>
+                <li><strong>Receta = M&eacute;todo</strong> (instrucciones definidas una vez)</li>
+                <li><strong>Preparar un Latte = Llamar al m&eacute;todo</strong> (ejecutar esas instrucciones)</li>
+                <li><strong>Ingredientes = Par&aacute;metros</strong> (datos que necesita la receta)</li>
+                <li><strong>Bebida lista = Valor de retorno</strong> (resultado que entrega)</li>
+            </ul>
+        </div>
+
+        <h3>&iquest;Por qu&eacute; usar m&eacute;todos?</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Sin m&eacute;todos</th>
+                    <th>Con m&eacute;todos</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>C&oacute;digo repetido en muchos lugares</td>
+                    <td>Escribes la l&oacute;gica una sola vez</td>
+                </tr>
+                <tr>
+                    <td>Dif&iacute;cil de leer (todo en main)</td>
+                    <td>F&aacute;cil de leer (cada m&eacute;todo tiene un nombre claro)</td>
+                </tr>
+                <tr>
+                    <td>Si hay un error, lo corriges en muchos lados</td>
+                    <td>Corriges en un solo lugar</td>
+                </tr>
+                <tr>
+                    <td>Imposible reutilizar l&oacute;gica</td>
+                    <td>Reutilizas llamando al m&eacute;todo</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 2: CREAR Y LLAMAR MÉTODOS -->
+        <!-- ============================================ -->
+        <h2 id="crear-metodos">5.2 Crear y Llamar M&eacute;todos</h2>
+
+        <div class="concept-box">
+            <h4>&#128196; Sintaxis b&aacute;sica</h4>
+<pre><code><span class="comment">// DEFINIR un m&eacute;todo (la receta)</span>
+<span class="keyword">public static void</span> <span class="method">nombreDelMetodo</span>() {
+    <span class="comment">// Instrucciones que ejecuta</span>
+}
+
+<span class="comment">// LLAMAR al m&eacute;todo (preparar la bebida)</span>
+nombreDelMetodo();</code></pre>
+            <p>Por ahora todos nuestros m&eacute;todos llevan <code>public static</code> (en la Unidad 6 entender&aacute;s por qu&eacute;). <code>void</code> significa que el m&eacute;todo no devuelve ning&uacute;n resultado.</p>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; Ejemplo: M&eacute;todo que saluda al cliente</h4>
+<pre><code><span class="keyword">public class</span> <span class="type">Saludos</span> {
+
+    <span class="comment">// Definici&oacute;n del m&eacute;todo</span>
+    <span class="keyword">public static void</span> <span class="method">saludarCliente</span>() {
+        System.out.println(<span class="string">"================================"</span>);
+        System.out.println(<span class="string">"  &iexcl;Bienvenido al Michi Caf&eacute;! &#128049;"</span>);
+        System.out.println(<span class="string">"================================"</span>);
+    }
+
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) {
+        <span class="comment">// Llamar al m&eacute;todo 3 veces (3 clientes)</span>
+        saludarCliente();
+        saludarCliente();
+        saludarCliente();
+    }
+}</code></pre>
+            <p><strong>Salida:</strong></p>
+<pre><code>================================
+  &iexcl;Bienvenido al Michi Caf&eacute;! &#128049;
+================================
+================================
+  &iexcl;Bienvenido al Michi Caf&eacute;! &#128049;
+================================
+================================
+  &iexcl;Bienvenido al Michi Caf&eacute;! &#128049;
+================================</code></pre>
+        </div>
+
+        <div class="info-box">
+            <h4>&#128161; Convenci&oacute;n de nombres</h4>
+            <p>Los m&eacute;todos en Java se nombran en <strong>camelCase</strong>: empiezan con min&uacute;scula y cada palabra nueva inicia con may&uacute;scula. El nombre debe describir qu&eacute; hace:</p>
+            <ul>
+                <li><code>calcularTotal()</code> &#9989;</li>
+                <li><code>mostrarMenu()</code> &#9989;</li>
+                <li><code>CalcularTotal()</code> &#10060; (empieza con may&uacute;scula, eso es para clases)</li>
+                <li><code>x()</code> &#10060; (nombre sin significado)</li>
+            </ul>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 3: PARÁMETROS Y RETORNO -->
+        <!-- ============================================ -->
+        <h2 id="parametros">5.3 Par&aacute;metros y Retorno</h2>
+
+        <h3>M&eacute;todos con par&aacute;metros</h3>
+
+        <div class="concept-box">
+            <h4>&#128196; Definici&oacute;n</h4>
+            <p>Los <strong>par&aacute;metros</strong> son datos que le pasas al m&eacute;todo para que trabaje con ellos. Se definen entre los par&eacute;ntesis, indicando el tipo y un nombre.</p>
+<pre><code><span class="keyword">public static void</span> <span class="method">saludar</span>(<span class="type">String</span> nombre) {
+    System.out.println(<span class="string">"Hola, "</span> + nombre + <span class="string">"! Bienvenido al Michi Caf&eacute;"</span>);
+}
+
+<span class="comment">// Llamada:</span>
+saludar(<span class="string">"Daniel"</span>);   <span class="comment">// Hola, Daniel! Bienvenido al Michi Caf&eacute;</span>
+saludar(<span class="string">"Sof&iacute;a"</span>);   <span class="comment">// Hola, Sof&iacute;a! Bienvenido al Michi Caf&eacute;</span></code></pre>
+        </div>
+
+        <div class="analogy-box">
+            <h4>&#128049; Analog&iacute;a</h4>
+            <p>Los par&aacute;metros son como los <strong>ingredientes</strong> de una receta. La receta del Latte necesita: tipo de leche y n&uacute;mero de shots de espresso. Sin esos datos, no puede prepararse.</p>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; M&eacute;todo con m&uacute;ltiples par&aacute;metros</h4>
+<pre><code><span class="keyword">public static void</span> <span class="method">imprimirTicket</span>(<span class="type">String</span> bebida, <span class="type">int</span> cantidad, <span class="type">double</span> precio) {
+    <span class="type">double</span> total = precio * cantidad;
+    System.out.println(<span class="string">"Bebida: "</span> + bebida);
+    System.out.println(<span class="string">"Cantidad: "</span> + cantidad);
+    System.out.println(<span class="string">"Total: $"</span> + total);
+    System.out.println(<span class="string">"---"</span>);
+}
+
+<span class="comment">// Llamadas:</span>
+imprimirTicket(<span class="string">"Latte"</span>, <span class="number">2</span>, <span class="number">55.0</span>);
+imprimirTicket(<span class="string">"Espresso"</span>, <span class="number">1</span>, <span class="number">40.0</span>);</code></pre>
+        </div>
+
+        <h3>M&eacute;todos que retornan un valor</h3>
+
+        <div class="concept-box">
+            <h4>&#128196; Definici&oacute;n</h4>
+            <p>Un m&eacute;todo puede <strong>devolver</strong> (retornar) un resultado usando <code>return</code>. En vez de <code>void</code>, especificas el <strong>tipo</strong> del valor que devuelve.</p>
+<pre><code><span class="comment">// void = no devuelve nada</span>
+<span class="keyword">public static void</span> <span class="method">saludar</span>() { ... }
+
+<span class="comment">// double = devuelve un n&uacute;mero decimal</span>
+<span class="keyword">public static double</span> <span class="method">calcularTotal</span>(<span class="type">double</span> precio, <span class="type">int</span> cantidad) {
+    <span class="type">double</span> total = precio * cantidad;
+    <span class="keyword">return</span> total;  <span class="comment">// Entrega el resultado</span>
+}
+
+<span class="comment">// Uso: guardar el resultado en una variable</span>
+<span class="type">double</span> miTotal = calcularTotal(<span class="number">55.0</span>, <span class="number">3</span>);  <span class="comment">// miTotal = 165.0</span></code></pre>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; Programa completo: Calcular precio con descuento</h4>
+<pre><code><span class="keyword">public class</span> <span class="type">Calculadora</span> {
+
+    <span class="comment">// M&eacute;todo que calcula el subtotal</span>
+    <span class="keyword">public static double</span> <span class="method">calcularSubtotal</span>(<span class="type">double</span> precio, <span class="type">int</span> cantidad) {
+        <span class="keyword">return</span> precio * cantidad;
+    }
+
+    <span class="comment">// M&eacute;todo que aplica descuento</span>
+    <span class="keyword">public static double</span> <span class="method">aplicarDescuento</span>(<span class="type">double</span> monto, <span class="type">double</span> porcentaje) {
+        <span class="type">double</span> descuento = monto * (porcentaje / <span class="number">100</span>);
+        <span class="keyword">return</span> monto - descuento;
+    }
+
+    <span class="comment">// M&eacute;todo que determina el porcentaje de descuento seg&uacute;n puntos</span>
+    <span class="keyword">public static double</span> <span class="method">obtenerDescuento</span>(<span class="type">int</span> puntos) {
+        <span class="keyword">if</span> (puntos &gt;= <span class="number">300</span>) {
+            <span class="keyword">return</span> <span class="number">20.0</span>;
+        } <span class="keyword">else if</span> (puntos &gt;= <span class="number">150</span>) {
+            <span class="keyword">return</span> <span class="number">10.0</span>;
+        } <span class="keyword">else</span> {
+            <span class="keyword">return</span> <span class="number">0.0</span>;
+        }
+    }
+
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) {
+        <span class="type">double</span> precioLatte = <span class="number">55.0</span>;
+        <span class="type">int</span> cantidad = <span class="number">3</span>;
+        <span class="type">int</span> puntosCliente = <span class="number">200</span>;
+
+        <span class="comment">// Usar los m&eacute;todos</span>
+        <span class="type">double</span> subtotal = calcularSubtotal(precioLatte, cantidad);
+        <span class="type">double</span> descuento = obtenerDescuento(puntosCliente);
+        <span class="type">double</span> total = aplicarDescuento(subtotal, descuento);
+
+        System.out.println(<span class="string">"Subtotal: $"</span> + subtotal);
+        System.out.println(<span class="string">"Descuento: "</span> + descuento + <span class="string">"%"</span>);
+        System.out.println(<span class="string">"Total: $"</span> + total);
+    }
+}</code></pre>
+            <p><strong>Salida:</strong></p>
+<pre><code>Subtotal: $165.0
+Descuento: 10.0%
+Total: $148.5</code></pre>
+        </div>
+
+        <div class="warning-box">
+            <h4>&#9888;&#65039; Reglas del return</h4>
+            <ul>
+                <li>Despu&eacute;s de <code>return</code>, el m&eacute;todo termina inmediatamente (no se ejecuta nada m&aacute;s abajo).</li>
+                <li>El tipo del valor retornado debe coincidir con el tipo declarado (<code>double</code> retorna <code>double</code>, <code>String</code> retorna <code>String</code>, etc.).</li>
+                <li>Un m&eacute;todo <code>void</code> no puede tener <code>return</code> con valor (pero puede tener <code>return;</code> solo para salir antes).</li>
+            </ul>
+        </div>
+
+        <h3>Tabla resumen: tipos de m&eacute;todos</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Tipo</th>
+                    <th>Par&aacute;metros</th>
+                    <th>Retorno</th>
+                    <th>Ejemplo real</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><code>void</code> sin par&aacute;metros</td>
+                    <td>No</td>
+                    <td>No</td>
+                    <td>Mostrar bienvenida</td>
+                </tr>
+                <tr>
+                    <td><code>void</code> con par&aacute;metros</td>
+                    <td>S&iacute;</td>
+                    <td>No</td>
+                    <td>Imprimir ticket (recibe datos)</td>
+                </tr>
+                <tr>
+                    <td>Con retorno sin par&aacute;metros</td>
+                    <td>No</td>
+                    <td>S&iacute;</td>
+                    <td>Obtener hora actual</td>
+                </tr>
+                <tr>
+                    <td>Con retorno y par&aacute;metros</td>
+                    <td>S&iacute;</td>
+                    <td>S&iacute;</td>
+                    <td>Calcular total (recibe precio, devuelve resultado)</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 4: SOBRECARGA -->
+        <!-- ============================================ -->
+        <h2 id="sobrecarga">5.4 Sobrecarga de M&eacute;todos</h2>
+
+        <div class="concept-box">
+            <h4>&#128196; Definici&oacute;n</h4>
+            <p><strong>Sobrecarga</strong> (overloading) es tener varios m&eacute;todos con el <strong>mismo nombre</strong> pero <strong>diferentes par&aacute;metros</strong> (diferente n&uacute;mero o tipo). Java decide cu&aacute;l usar seg&uacute;n los argumentos que le pases.</p>
+        </div>
+
+        <div class="analogy-box">
+            <h4>&#128049; Analog&iacute;a</h4>
+            <p>En el Michi Caf&eacute;, "preparar bebida" puede significar:</p>
+            <ul>
+                <li><code>preparar("Latte")</code> &mdash; con configuraci&oacute;n por defecto</li>
+                <li><code>preparar("Latte", "grande")</code> &mdash; especificando talla</li>
+                <li><code>preparar("Latte", "grande", "leche de almendras")</code> &mdash; con personalizaci&oacute;n completa</li>
+            </ul>
+            <p>Es la misma acci&oacute;n (preparar), pero con diferente nivel de detalle.</p>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; Ejemplo de sobrecarga</h4>
+<pre><code><span class="keyword">public class</span> <span class="type">Preparar</span> {
+
+    <span class="comment">// Versi&oacute;n 1: solo nombre de bebida</span>
+    <span class="keyword">public static void</span> <span class="method">prepararBebida</span>(<span class="type">String</span> bebida) {
+        System.out.println(<span class="string">"Preparando "</span> + bebida + <span class="string">" (talla mediana, leche normal)"</span>);
+    }
+
+    <span class="comment">// Versi&oacute;n 2: bebida + talla</span>
+    <span class="keyword">public static void</span> <span class="method">prepararBebida</span>(<span class="type">String</span> bebida, <span class="type">String</span> talla) {
+        System.out.println(<span class="string">"Preparando "</span> + bebida + <span class="string">" talla "</span> + talla);
+    }
+
+    <span class="comment">// Versi&oacute;n 3: bebida + talla + tipo de leche</span>
+    <span class="keyword">public static void</span> <span class="method">prepararBebida</span>(<span class="type">String</span> bebida, <span class="type">String</span> talla, <span class="type">String</span> leche) {
+        System.out.println(<span class="string">"Preparando "</span> + bebida + <span class="string">" "</span> + talla + <span class="string">" con "</span> + leche);
+    }
+
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) {
+        prepararBebida(<span class="string">"Latte"</span>);
+        prepararBebida(<span class="string">"Capuccino"</span>, <span class="string">"grande"</span>);
+        prepararBebida(<span class="string">"Mocha"</span>, <span class="string">"chico"</span>, <span class="string">"leche de almendras"</span>);
+    }
+}</code></pre>
+            <p><strong>Salida:</strong></p>
+<pre><code>Preparando Latte (talla mediana, leche normal)
+Preparando Capuccino talla grande
+Preparando Mocha chico con leche de almendras</code></pre>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 5: ¿QUÉ SON LOS ARRAYS? -->
+        <!-- ============================================ -->
+        <h2 id="que-son-arrays">5.5 &iquest;Qu&eacute; son los Arrays?</h2>
+
+        <div class="concept-box">
+            <h4>&#128196; Definici&oacute;n</h4>
+            <p>Un <strong>array</strong> (arreglo) es una estructura que almacena m&uacute;ltiples valores del <strong>mismo tipo</strong> en una sola variable. Cada valor tiene una <strong>posici&oacute;n</strong> (llamada &iacute;ndice) que empieza en <strong>0</strong>.</p>
+        </div>
+
+        <div class="analogy-box">
+            <h4>&#128049; Analog&iacute;a: La barra de bebidas</h4>
+            <p>El Michi Caf&eacute; tiene una barra con espacios numerados donde coloca los pedidos listos:</p>
+            <table>
+                <thead>
+                    <tr><th>Posici&oacute;n 0</th><th>Posici&oacute;n 1</th><th>Posici&oacute;n 2</th><th>Posici&oacute;n 3</th><th>Posici&oacute;n 4</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>Latte</td><td>Espresso</td><td>Mocha</td><td>Capuccino</td><td>Americano</td></tr>
+                </tbody>
+            </table>
+            <p>La barra es el <strong>array</strong>. Cada espacio es una <strong>posici&oacute;n</strong> (index). El tama&ntilde;o es fijo (5 espacios). Para pedir el tercer pedido, dices "posici&oacute;n 2" (porque empieza en 0).</p>
+        </div>
+
+        <div class="concept-box">
+            <h4>&#128196; Sintaxis</h4>
+<pre><code><span class="comment">// Forma 1: Declarar con tama&ntilde;o (valores por defecto: 0, null, false)</span>
+<span class="type">int</span>[] puntos = <span class="keyword">new</span> <span class="type">int</span>[<span class="number">5</span>];  <span class="comment">// Array de 5 enteros (todos inician en 0)</span>
+
+<span class="comment">// Forma 2: Declarar con valores iniciales</span>
+<span class="type">String</span>[] bebidas = {<span class="string">"Latte"</span>, <span class="string">"Espresso"</span>, <span class="string">"Mocha"</span>, <span class="string">"Capuccino"</span>};
+<span class="type">double</span>[] precios = {<span class="number">55.0</span>, <span class="number">40.0</span>, <span class="number">60.0</span>, <span class="number">50.0</span>};
+
+<span class="comment">// Acceder a un elemento (por &iacute;ndice, empieza en 0)</span>
+System.out.println(bebidas[<span class="number">0</span>]);  <span class="comment">// "Latte"</span>
+System.out.println(bebidas[<span class="number">2</span>]);  <span class="comment">// "Mocha"</span>
+
+<span class="comment">// Modificar un elemento</span>
+precios[<span class="number">1</span>] = <span class="number">45.0</span>;  <span class="comment">// Cambiar precio del Espresso</span>
+
+<span class="comment">// Saber cu&aacute;ntos elementos tiene</span>
+System.out.println(bebidas.length);  <span class="comment">// 4</span></code></pre>
+        </div>
+
+        <div class="warning-box">
+            <h4>&#9888;&#65039; Error cl&aacute;sico: &Iacute;ndice fuera de rango</h4>
+            <p>Si un array tiene 4 elementos, los &iacute;ndices v&aacute;lidos son 0, 1, 2, 3. Si intentas acceder a <code>bebidas[4]</code> o <code>bebidas[-1]</code>, Java lanza un error:</p>
+<pre><code><span class="comment">// ArrayIndexOutOfBoundsException</span>
+<span class="type">String</span>[] bebidas = {<span class="string">"Latte"</span>, <span class="string">"Espresso"</span>, <span class="string">"Mocha"</span>};
+System.out.println(bebidas[<span class="number">3</span>]);  <span class="comment">// ERROR: solo hay &iacute;ndices 0, 1, 2</span></code></pre>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; Programa: Men&uacute; con arrays</h4>
+<pre><code><span class="keyword">public class</span> <span class="type">MenuArray</span> {
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) {
+        <span class="type">String</span>[] bebidas = {<span class="string">"Espresso"</span>, <span class="string">"Latte"</span>, <span class="string">"Capuccino"</span>, <span class="string">"Mocha"</span>, <span class="string">"Americano"</span>};
+        <span class="type">double</span>[] precios  = {<span class="number">40</span>, <span class="number">55</span>, <span class="number">50</span>, <span class="number">60</span>, <span class="number">35</span>};
+
+        System.out.println(<span class="string">"=== MEN&Uacute; MICHI CAF&Eacute; ==="</span>);
+        System.out.println(<span class="string">"Tenemos "</span> + bebidas.length + <span class="string">" bebidas:\n"</span>);
+
+        System.out.println(<span class="string">"Primera bebida: "</span> + bebidas[<span class="number">0</span>] + <span class="string">" ($"</span> + precios[<span class="number">0</span>] + <span class="string">")"</span>);
+        System.out.println(<span class="string">"&Uacute;ltima bebida:  "</span> + bebidas[bebidas.length - <span class="number">1</span>]
+                         + <span class="string">" ($"</span> + precios[precios.length - <span class="number">1</span>] + <span class="string">")"</span>);
+    }
+}</code></pre>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 6: RECORRER ARRAYS -->
+        <!-- ============================================ -->
+        <h2 id="recorrer-arrays">5.6 Recorrer Arrays con Ciclos</h2>
+
+        <p>La combinaci&oacute;n de <strong>arrays + ciclos</strong> es una de las herramientas m&aacute;s poderosas en programaci&oacute;n. Permite procesar colecciones completas de datos sin importar cu&aacute;ntos elementos tengan.</p>
+
+        <h3>Con for cl&aacute;sico</h3>
+
+        <div class="example-box">
+            <h4>&#9989; Imprimir todo el men&uacute;</h4>
+<pre><code><span class="type">String</span>[] bebidas = {<span class="string">"Espresso"</span>, <span class="string">"Latte"</span>, <span class="string">"Capuccino"</span>, <span class="string">"Mocha"</span>, <span class="string">"Americano"</span>};
+<span class="type">double</span>[] precios  = {<span class="number">40</span>, <span class="number">55</span>, <span class="number">50</span>, <span class="number">60</span>, <span class="number">35</span>};
+
+System.out.println(<span class="string">"=== MEN&Uacute; ==="</span>);
+<span class="keyword">for</span> (<span class="type">int</span> i = <span class="number">0</span>; i &lt; bebidas.length; i++) {
+    System.out.println((i + <span class="number">1</span>) + <span class="string">". "</span> + bebidas[i] + <span class="string">" - $"</span> + precios[i]);
+}</code></pre>
+            <p><strong>Salida:</strong></p>
+<pre><code>=== MEN&Uacute; ===
+1. Espresso - $40.0
+2. Latte - $55.0
+3. Capuccino - $50.0
+4. Mocha - $60.0
+5. Americano - $35.0</code></pre>
+        </div>
+
+        <h3>Con for-each (for mejorado)</h3>
+
+        <div class="concept-box">
+            <h4>&#128196; Sintaxis del for-each</h4>
+<pre><code><span class="keyword">for</span> (<span class="type">tipo</span> variable : array) {
+    <span class="comment">// variable toma el valor de cada elemento, uno por uno</span>
+}</code></pre>
+            <p>Es m&aacute;s simple cuando solo necesitas leer los valores y <strong>no necesitas el &iacute;ndice</strong>.</p>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; for-each en acci&oacute;n</h4>
+<pre><code><span class="type">String</span>[] bebidas = {<span class="string">"Espresso"</span>, <span class="string">"Latte"</span>, <span class="string">"Capuccino"</span>, <span class="string">"Mocha"</span>};
+
+<span class="comment">// Leer cada bebida sin preocuparse por el &iacute;ndice</span>
+<span class="keyword">for</span> (<span class="type">String</span> bebida : bebidas) {
+    System.out.println(<span class="string">"Tenemos: "</span> + bebida);
+}
+
+<span class="comment">// Sumar todos los precios</span>
+<span class="type">double</span>[] precios = {<span class="number">40</span>, <span class="number">55</span>, <span class="number">50</span>, <span class="number">60</span>, <span class="number">35</span>};
+<span class="type">double</span> suma = <span class="number">0</span>;
+<span class="keyword">for</span> (<span class="type">double</span> precio : precios) {
+    suma += precio;
+}
+System.out.println(<span class="string">"Suma total: $"</span> + suma);  <span class="comment">// $240.0</span></code></pre>
+        </div>
+
+        <h3>&iquest;Cu&aacute;ndo usar for cl&aacute;sico vs for-each?</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Usa <code>for</code> cl&aacute;sico</th>
+                    <th>Usa <code>for-each</code></th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Necesitas el &iacute;ndice (posici&oacute;n)</td>
+                    <td>Solo necesitas el valor</td>
+                </tr>
+                <tr>
+                    <td>Quieres modificar elementos</td>
+                    <td>Solo quieres leer/recorrer</td>
+                </tr>
+                <tr>
+                    <td>Recorrer dos arrays en paralelo</td>
+                    <td>Un solo array, lectura simple</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h3>Patrones comunes con arrays</h3>
+
+        <div class="example-box">
+            <h4>&#9989; Buscar el precio m&aacute;s alto</h4>
+<pre><code><span class="type">double</span>[] precios = {<span class="number">40</span>, <span class="number">55</span>, <span class="number">50</span>, <span class="number">60</span>, <span class="number">35</span>};
+<span class="type">double</span> mayor = precios[<span class="number">0</span>];  <span class="comment">// Asumimos que el primero es el mayor</span>
+
+<span class="keyword">for</span> (<span class="type">int</span> i = <span class="number">1</span>; i &lt; precios.length; i++) {
+    <span class="keyword">if</span> (precios[i] &gt; mayor) {
+        mayor = precios[i];
+    }
+}
+
+System.out.println(<span class="string">"Bebida m&aacute;s cara: $"</span> + mayor);  <span class="comment">// $60.0</span></code></pre>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; Contar elementos que cumplen una condici&oacute;n</h4>
+<pre><code><span class="type">int</span>[] puntosClientes = {<span class="number">50</span>, <span class="number">200</span>, <span class="number">80</span>, <span class="number">310</span>, <span class="number">150</span>, <span class="number">90</span>, <span class="number">400</span>};
+<span class="type">int</span> clientesVIP = <span class="number">0</span>;
+
+<span class="keyword">for</span> (<span class="type">int</span> puntos : puntosClientes) {
+    <span class="keyword">if</span> (puntos &gt;= <span class="number">150</span>) {
+        clientesVIP++;
+    }
+}
+
+System.out.println(<span class="string">"Clientes VIP (150+ puntos): "</span> + clientesVIP);  <span class="comment">// 4</span></code></pre>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 7: MÉTODOS QUE TRABAJAN CON ARRAYS -->
+        <!-- ============================================ -->
+        <h2 id="metodos-arrays">5.7 M&eacute;todos que Trabajan con Arrays</h2>
+
+        <p>Puedes pasar arrays como par&aacute;metros y retornarlos desde m&eacute;todos. Esto te permite crear funciones reutilizables para procesar datos.</p>
+
+        <div class="example-box">
+            <h4>&#9989; M&eacute;todo que recibe un array y devuelve el promedio</h4>
+<pre><code><span class="keyword">public class</span> <span class="type">EstadisticasVentas</span> {
+
+    <span class="comment">// Recibe un array de doubles, devuelve el promedio</span>
+    <span class="keyword">public static double</span> <span class="method">calcularPromedio</span>(<span class="type">double</span>[] valores) {
+        <span class="type">double</span> suma = <span class="number">0</span>;
+        <span class="keyword">for</span> (<span class="type">double</span> valor : valores) {
+            suma += valor;
+        }
+        <span class="keyword">return</span> suma / valores.length;
+    }
+
+    <span class="comment">// Recibe un array, devuelve el mayor</span>
+    <span class="keyword">public static double</span> <span class="method">encontrarMayor</span>(<span class="type">double</span>[] valores) {
+        <span class="type">double</span> mayor = valores[<span class="number">0</span>];
+        <span class="keyword">for</span> (<span class="type">int</span> i = <span class="number">1</span>; i &lt; valores.length; i++) {
+            <span class="keyword">if</span> (valores[i] &gt; mayor) {
+                mayor = valores[i];
+            }
+        }
+        <span class="keyword">return</span> mayor;
+    }
+
+    <span class="comment">// Recibe un array, devuelve el menor</span>
+    <span class="keyword">public static double</span> <span class="method">encontrarMenor</span>(<span class="type">double</span>[] valores) {
+        <span class="type">double</span> menor = valores[<span class="number">0</span>];
+        <span class="keyword">for</span> (<span class="type">int</span> i = <span class="number">1</span>; i &lt; valores.length; i++) {
+            <span class="keyword">if</span> (valores[i] &lt; menor) {
+                menor = valores[i];
+            }
+        }
+        <span class="keyword">return</span> menor;
+    }
+
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) {
+        <span class="type">double</span>[] ventasSemana = {<span class="number">1200</span>, <span class="number">980</span>, <span class="number">1500</span>, <span class="number">870</span>, <span class="number">2100</span>, <span class="number">1800</span>, <span class="number">950</span>};
+
+        System.out.println(<span class="string">"=== Estad&iacute;sticas de Ventas Semanales ==="</span>);
+        System.out.println(<span class="string">"Promedio: $"</span> + calcularPromedio(ventasSemana));
+        System.out.println(<span class="string">"Mejor d&iacute;a: $"</span> + encontrarMayor(ventasSemana));
+        System.out.println(<span class="string">"Peor d&iacute;a: $"</span> + encontrarMenor(ventasSemana));
+    }
+}</code></pre>
+            <p><strong>Salida:</strong></p>
+<pre><code>=== Estad&iacute;sticas de Ventas Semanales ===
+Promedio: $1342.857142857143
+Mejor d&iacute;a: $2100.0
+Peor d&iacute;a: $870.0</code></pre>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; M&eacute;todo que modifica un array (aplicar descuento a todos)</h4>
+<pre><code><span class="keyword">public static void</span> <span class="method">aplicarDescuentoATodos</span>(<span class="type">double</span>[] precios, <span class="type">double</span> porcentaje) {
+    <span class="keyword">for</span> (<span class="type">int</span> i = <span class="number">0</span>; i &lt; precios.length; i++) {
+        precios[i] = precios[i] * (<span class="number">1</span> - porcentaje / <span class="number">100</span>);
+    }
+}
+
+<span class="comment">// Uso:</span>
+<span class="type">double</span>[] precios = {<span class="number">40</span>, <span class="number">55</span>, <span class="number">50</span>, <span class="number">60</span>};
+aplicarDescuentoATodos(precios, <span class="number">10</span>);  <span class="comment">// Aplicar 10% de descuento</span>
+<span class="comment">// precios ahora es: {36.0, 49.5, 45.0, 54.0}</span></code></pre>
+        </div>
+
+        <div class="info-box">
+            <h4>&#128161; Arrays se pasan por referencia</h4>
+            <p>Cuando pasas un array a un m&eacute;todo, <strong>no se copia</strong>: el m&eacute;todo trabaja con el array original. Si lo modificas dentro del m&eacute;todo, los cambios se reflejan afuera. Esto es diferente a los tipos primitivos (<code>int</code>, <code>double</code>) que s&iacute; se copian.</p>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 8: EJERCICIO INTEGRADOR -->
+        <!-- ============================================ -->
+        <h2 id="ejercicio">5.8 Ejercicio Integrador</h2>
+
+        <div class="example-box">
+            <h4>&#127919; Programa completo: Reporte de ventas del Michi Caf&eacute;</h4>
+            <p>Combina m&eacute;todos y arrays para crear un peque&ntilde;o sistema de reportes.</p>
+<pre><code><span class="keyword">import</span> java.util.Scanner;
+
+<span class="keyword">public class</span> <span class="type">ReporteVentas</span> {
+
+    <span class="comment">// ---------- M&Eacute;TODOS ----------</span>
+
+    <span class="keyword">public static void</span> <span class="method">mostrarMenu</span>(<span class="type">String</span>[] bebidas, <span class="type">double</span>[] precios) {
+        System.out.println(<span class="string">"\n=== MEN&Uacute; MICHI CAF&Eacute; ==="</span>);
+        <span class="keyword">for</span> (<span class="type">int</span> i = <span class="number">0</span>; i &lt; bebidas.length; i++) {
+            System.out.println((i + <span class="number">1</span>) + <span class="string">". "</span> + bebidas[i] + <span class="string">" - $"</span> + precios[i]);
+        }
+    }
+
+    <span class="keyword">public static double</span> <span class="method">sumarArray</span>(<span class="type">double</span>[] valores) {
+        <span class="type">double</span> suma = <span class="number">0</span>;
+        <span class="keyword">for</span> (<span class="type">double</span> v : valores) {
+            suma += v;
+        }
+        <span class="keyword">return</span> suma;
+    }
+
+    <span class="keyword">public static double</span> <span class="method">promedioArray</span>(<span class="type">double</span>[] valores) {
+        <span class="keyword">return</span> sumarArray(valores) / valores.length;
+    }
+
+    <span class="keyword">public static int</span> <span class="method">contarMayoresA</span>(<span class="type">double</span>[] valores, <span class="type">double</span> umbral) {
+        <span class="type">int</span> contador = <span class="number">0</span>;
+        <span class="keyword">for</span> (<span class="type">double</span> v : valores) {
+            <span class="keyword">if</span> (v &gt; umbral) {
+                contador++;
+            }
+        }
+        <span class="keyword">return</span> contador;
+    }
+
+    <span class="keyword">public static void</span> <span class="method">mostrarReporte</span>(<span class="type">double</span>[] ventas, <span class="type">String</span>[] dias) {
+        System.out.println(<span class="string">"\n=== REPORTE SEMANAL ==="</span>);
+        <span class="keyword">for</span> (<span class="type">int</span> i = <span class="number">0</span>; i &lt; dias.length; i++) {
+            <span class="type">String</span> barra = <span class="string">""</span>;
+            <span class="type">int</span> bloques = (<span class="type">int</span>) (ventas[i] / <span class="number">200</span>);  <span class="comment">// 1 bloque = $200</span>
+            <span class="keyword">for</span> (<span class="type">int</span> j = <span class="number">0</span>; j &lt; bloques; j++) {
+                barra += <span class="string">"&#9608;"</span>;
+            }
+            System.out.println(dias[i] + <span class="string">"\t$"</span> + ventas[i] + <span class="string">"\t"</span> + barra);
+        }
+        System.out.println(<span class="string">"\nTotal semana: $"</span> + sumarArray(ventas));
+        System.out.println(<span class="string">"Promedio diario: $"</span> + String.format(<span class="string">"%.2f"</span>, promedioArray(ventas)));
+        System.out.println(<span class="string">"D&iacute;as con ventas &gt; $1000: "</span> + contarMayoresA(ventas, <span class="number">1000</span>));
+    }
+
+    <span class="comment">// ---------- MAIN ----------</span>
+
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) {
+        <span class="type">String</span>[] bebidas = {<span class="string">"Espresso"</span>, <span class="string">"Latte"</span>, <span class="string">"Capuccino"</span>, <span class="string">"Mocha"</span>, <span class="string">"Americano"</span>};
+        <span class="type">double</span>[] precios  = {<span class="number">40</span>, <span class="number">55</span>, <span class="number">50</span>, <span class="number">60</span>, <span class="number">35</span>};
+
+        <span class="type">String</span>[] dias = {<span class="string">"Lun"</span>, <span class="string">"Mar"</span>, <span class="string">"Mi&eacute;"</span>, <span class="string">"Jue"</span>, <span class="string">"Vie"</span>, <span class="string">"S&aacute;b"</span>, <span class="string">"Dom"</span>};
+        <span class="type">double</span>[] ventas = {<span class="number">800</span>, <span class="number">950</span>, <span class="number">1100</span>, <span class="number">1300</span>, <span class="number">1800</span>, <span class="number">2200</span>, <span class="number">1500</span>};
+
+        <span class="comment">// Mostrar men&uacute;</span>
+        mostrarMenu(bebidas, precios);
+
+        <span class="comment">// Mostrar reporte semanal</span>
+        mostrarReporte(ventas, dias);
+    }
+}</code></pre>
+            <p><strong>Salida:</strong></p>
+<pre><code>=== MEN&Uacute; MICHI CAF&Eacute; ===
+1. Espresso - $40.0
+2. Latte - $55.0
+3. Capuccino - $50.0
+4. Mocha - $60.0
+5. Americano - $35.0
+
+=== REPORTE SEMANAL ===
+Lun	$800.0	&#9608;&#9608;&#9608;&#9608;
+Mar	$950.0	&#9608;&#9608;&#9608;&#9608;
+Mi&eacute;	$1100.0	&#9608;&#9608;&#9608;&#9608;&#9608;
+Jue	$1300.0	&#9608;&#9608;&#9608;&#9608;&#9608;&#9608;
+Vie	$1800.0	&#9608;&#9608;&#9608;&#9608;&#9608;&#9608;&#9608;&#9608;&#9608;
+S&aacute;b	$2200.0	&#9608;&#9608;&#9608;&#9608;&#9608;&#9608;&#9608;&#9608;&#9608;&#9608;&#9608;
+Dom	$1500.0	&#9608;&#9608;&#9608;&#9608;&#9608;&#9608;&#9608;
+
+Total semana: $9650.0
+Promedio diario: $1378.57
+D&iacute;as con ventas &gt; $1000: 5</code></pre>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- MINI QUIZ -->
+        <!-- ============================================ -->
+        <h2>&#128221; Mini Quiz - Unidad 5</h2>
+        <p>Comprueba tu comprensi&oacute;n antes de avanzar.</p>
+
+        <div id="quiz5" class="quiz-mini">
+            <div class="question" data-correct="b">
+                <h4><span class="q-number">1</span>&iquest;Qu&eacute; significa que un m&eacute;todo sea <code>void</code>?</h4>
+                <label><input type="radio" name="u5q1" value="a"> Que no recibe par&aacute;metros</label>
+                <label><input type="radio" name="u5q1" value="b"> Que no devuelve ning&uacute;n valor (no tiene return con dato)</label>
+                <label><input type="radio" name="u5q1" value="c"> Que est&aacute; vac&iacute;o y no hace nada</label>
+                <div class="feedback"></div>
+            </div>
+
+            <div class="question" data-correct="a">
+                <h4><span class="q-number">2</span>Si un array tiene 6 elementos, &iquest;cu&aacute;l es el &iacute;ndice del &uacute;ltimo elemento?</h4>
+                <label><input type="radio" name="u5q2" value="a"> 5 (porque el primero es 0)</label>
+                <label><input type="radio" name="u5q2" value="b"> 6 (el mismo n&uacute;mero que el tama&ntilde;o)</label>
+                <label><input type="radio" name="u5q2" value="c"> 7 (tama&ntilde;o + 1)</label>
+                <div class="feedback"></div>
+            </div>
+
+            <div class="question" data-correct="c">
+                <h4><span class="q-number">3</span>&iquest;Qu&eacute; es la sobrecarga de m&eacute;todos (overloading)?</h4>
+                <label><input type="radio" name="u5q3" value="a"> Llamar a un m&eacute;todo demasiadas veces hasta que falle</label>
+                <label><input type="radio" name="u5q3" value="b"> Un m&eacute;todo que llama a otro m&eacute;todo</label>
+                <label><input type="radio" name="u5q3" value="c"> Tener varios m&eacute;todos con el mismo nombre pero diferentes par&aacute;metros</label>
+                <div class="feedback"></div>
+            </div>
+
+            <div class="question" data-correct="b">
+                <h4><span class="q-number">4</span>&iquest;Qu&eacute; propiedad usas para saber cu&aacute;ntos elementos tiene un array?</h4>
+                <label><input type="radio" name="u5q4" value="a"> <code>array.size()</code></label>
+                <label><input type="radio" name="u5q4" value="b"> <code>array.length</code></label>
+                <label><input type="radio" name="u5q4" value="c"> <code>array.count()</code></label>
+                <div class="feedback"></div>
+            </div>
+
+            <div style="text-align: center; margin: 1.5rem 0;">
+                <button onclick="checkMiniQuiz('quiz5')" style="padding: 0.7rem 1.5rem; background: #e65100; color: white; border: none; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer;">&#128203; Ver Resultados</button>
+                <button onclick="resetMiniQuiz('quiz5')" style="padding: 0.7rem 1.5rem; background: #616161; color: white; border: none; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; margin-left: 0.5rem;">&#128260; Reintentar</button>
+            </div>
+            <div class="mini-quiz-result" id="quiz5-result" style="display:none; text-align:center; padding:1rem; background:#fff3e0; border-radius:8px; font-weight:600; margin-bottom:1rem;"></div>
+        </div>
+
+        <!-- Navegación -->
+        <div class="page-nav">
+            <a href="unidad4.html">&larr; Unidad 4: Ciclos (Loops)</a>
+            <a href="unidad6.html">Unidad 6: POO - Clases y Objetos &rarr;</a>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <p>Unidad 5 &mdash; M&eacute;todos y Arrays | <a href="index.html">Volver al &iacute;ndice</a></p>
+    </footer>
+
+    <script>
+    function checkMiniQuiz(quizId) {
+        const container = document.getElementById(quizId);
+        const questions = container.querySelectorAll('.question');
+        let correct = 0;
+        const total = questions.length;
+
+        questions.forEach((q, i) => {
+            const correctAnswer = q.dataset.correct;
+            const name = q.querySelector('input[type="radio"]').name;
+            const selected = document.querySelector(`input[name="${name}"]:checked`);
+            const feedback = q.querySelector('.feedback');
+
+            q.style.borderLeft = '';
+            feedback.style.display = 'none';
+
+            if (selected && selected.value === correctAnswer) {
+                correct++;
+                q.style.borderLeft = '4px solid #2e7d32';
+                feedback.textContent = '\u2713 \u00a1Correcto!';
+                feedback.style.display = 'block';
+                feedback.style.color = '#1b5e20';
+                feedback.style.background = '#e8f5e9';
+                feedback.style.padding = '0.5rem 1rem';
+                feedback.style.borderRadius = '6px';
+                feedback.style.marginTop = '0.5rem';
+            } else {
+                q.style.borderLeft = '4px solid #c62828';
+                feedback.textContent = '\u2717 Incorrecto. Revisa el tema arriba.';
+                feedback.style.display = 'block';
+                feedback.style.color = '#b71c1c';
+                feedback.style.background = '#ffebee';
+                feedback.style.padding = '0.5rem 1rem';
+                feedback.style.borderRadius = '6px';
+                feedback.style.marginTop = '0.5rem';
+            }
+        });
+
+        const resultEl = document.getElementById(quizId + '-result');
+        resultEl.style.display = 'block';
+        resultEl.textContent = `Resultado: ${correct} de ${total} correctas`;
+        if (correct === total) {
+            resultEl.style.background = '#e8f5e9';
+            resultEl.textContent += ' \uD83C\uDF89 \u00a1Perfecto!';
+        } else if (correct >= total / 2) {
+            resultEl.style.background = '#fff3e0';
+            resultEl.textContent += ' \uD83D\uDC4D \u00a1Buen intento!';
+        } else {
+            resultEl.style.background = '#fffde7';
+            resultEl.textContent += ' \uD83D\uDCD6 Repasa el material e intenta de nuevo.';
+        }
+    }
+
+    function resetMiniQuiz(quizId) {
+        const container = document.getElementById(quizId);
+        container.querySelectorAll('input[type="radio"]').forEach(r => r.checked = false);
+        container.querySelectorAll('.question').forEach(q => {
+            q.style.borderLeft = '';
+            q.querySelector('.feedback').style.display = 'none';
+        });
+        document.getElementById(quizId + '-result').style.display = 'none';
+    }
+    </script>
+</body>
+</html>

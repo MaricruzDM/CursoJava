@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unidad 6 - POO: Clases y Objetos | Java desde Cero</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header class="site-header">
+        <nav class="nav-container">
+            <a href="index.html" class="nav-brand">&#9749; Java desde Cero</a>
+            <ul class="nav-links">
+                <li><a href="index.html">Inicio</a></li>
+                <li><a href="unidad1.html">U1</a></li>
+                <li><a href="unidad2.html">U2</a></li>
+                <li><a href="unidad3.html">U3</a></li>
+                <li><a href="unidad4.html">U4</a></li>
+                <li><a href="unidad5.html">U5</a></li>
+                <li><a href="unidad6.html"><strong>U6</strong></a></li>
+                <li><a href="unidad7.html">U7</a></li>
+                <li><a href="evaluacion.html">Evaluaci&oacute;n</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="main-content">
+        <h1>Unidad 6: Programaci&oacute;n Orientada a Objetos (Clases y Objetos)</h1>
+
+        <div class="toc">
+            <h4>&#128203; Contenido de esta unidad</h4>
+            <ol>
+                <li><a href="#que-es-poo">&iquest;Qu&eacute; es la POO?</a></li>
+                <li><a href="#clases-objetos">Clases y Objetos</a></li>
+                <li><a href="#atributos">Atributos (variables de instancia)</a></li>
+                <li><a href="#metodos-instancia">M&eacute;todos de instancia</a></li>
+                <li><a href="#constructores">Constructores</a></li>
+                <li><a href="#encapsulamiento">Encapsulamiento (private, getters y setters)</a></li>
+                <li><a href="#this">La palabra clave this</a></li>
+                <li><a href="#ejercicio">Ejercicio integrador</a></li>
+            </ol>
+        </div>
+
+        <p>Hasta ahora has programado de forma <strong>procedural</strong>: una secuencia de instrucciones con variables sueltas. Pero los programas reales modelan <strong>entidades del mundo real</strong> (clientes, bebidas, pedidos). La Programaci&oacute;n Orientada a Objetos (POO) te permite organizar tu c&oacute;digo alrededor de esas entidades. Es el <strong>coraz&oacute;n de Java</strong>.</p>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 1: ¿QUÉ ES LA POO? -->
+        <!-- ============================================ -->
+        <h2 id="que-es-poo">6.1 &iquest;Qu&eacute; es la POO?</h2>
+
+        <div class="concept-box">
+            <h4>&#128196; Definici&oacute;n</h4>
+            <p>La <strong>Programaci&oacute;n Orientada a Objetos</strong> (POO) es un paradigma que organiza el c&oacute;digo en <strong>objetos</strong>: entidades que combinan <strong>datos</strong> (lo que saben) y <strong>comportamiento</strong> (lo que hacen) en una sola unidad.</p>
+        </div>
+
+        <div class="analogy-box">
+            <h4>&#128049; Analog&iacute;a: El Michi Caf&eacute; como sistema de objetos</h4>
+            <p>Piensa en el Michi Caf&eacute;. No es solo una lista de variables sueltas. Es un conjunto de <strong>entidades</strong> que interact&uacute;an:</p>
+            <ul>
+                <li><strong>Bebida</strong> &mdash; tiene nombre, precio, talla. Puede mostrarse en el men&uacute;.</li>
+                <li><strong>Cliente</strong> &mdash; tiene nombre, puntos, nivel. Puede acumular puntos.</li>
+                <li><strong>Pedido</strong> &mdash; tiene cliente, lista de bebidas, total. Puede calcular su costo.</li>
+                <li><strong>Caja</strong> &mdash; tiene ventas del d&iacute;a. Puede generar reportes.</li>
+            </ul>
+            <p>Cada una de estas es un <strong>objeto</strong> con sus propios datos y acciones. La POO te permite modelarlas exactamente as&iacute;.</p>
+        </div>
+
+        <h3>&iquest;Por qu&eacute; POO?</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Programaci&oacute;n Procedural</th>
+                    <th>Programaci&oacute;n Orientada a Objetos</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Datos y funciones van separados</td>
+                    <td>Datos y funciones van juntos (en el objeto)</td>
+                </tr>
+                <tr>
+                    <td>Dif&iacute;cil de escalar a programas grandes</td>
+                    <td>Se escala bien: cada objeto es independiente</td>
+                </tr>
+                <tr>
+                    <td>Variables sueltas por todas partes</td>
+                    <td>Cada objeto gestiona sus propios datos</td>
+                </tr>
+                <tr>
+                    <td>C&oacute;digo dif&iacute;cil de reutilizar</td>
+                    <td>Los objetos se reutilizan f&aacute;cilmente</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 2: CLASES Y OBJETOS -->
+        <!-- ============================================ -->
+        <h2 id="clases-objetos">6.2 Clases y Objetos</h2>
+
+        <div class="concept-box">
+            <h4>&#128196; Definiciones clave</h4>
+            <ul>
+                <li><strong>Clase:</strong> Es el <strong>plano</strong> o <strong>molde</strong> que define c&oacute;mo ser&aacute; un objeto. Describe qu&eacute; datos tendr&aacute; (atributos) y qu&eacute; podr&aacute; hacer (m&eacute;todos).</li>
+                <li><strong>Objeto:</strong> Es una <strong>instancia</strong> concreta creada a partir de una clase. Cada objeto tiene sus propios valores.</li>
+            </ul>
+        </div>
+
+        <div class="analogy-box">
+            <h4>&#128049; Analog&iacute;a</h4>
+            <ul>
+                <li><strong>Clase = Receta del Latte</strong> &mdash; Define los ingredientes y pasos. Existe una sola receta.</li>
+                <li><strong>Objeto = Cada Latte preparado</strong> &mdash; Cada uno es una instancia real de esa receta. Puedes preparar 50 Lattes distintos a partir de la misma receta.</li>
+            </ul>
+            <p>O m&aacute;s simple: la <strong>clase</strong> es el molde de galletas, el <strong>objeto</strong> es cada galleta que haces con ese molde.</p>
+        </div>
+
+        <div class="diagram">
+            <h4>Clase vs Objetos</h4>
+            <div class="diagram-row">
+                <div class="diagram-box secondary"><strong>Clase: Bebida</strong><br>(el molde)</div>
+            </div>
+            <div class="diagram-row">
+                <div class="diagram-box accent">Objeto 1:<br>Latte, $55</div>
+                <div class="diagram-box accent">Objeto 2:<br>Mocha, $60</div>
+                <div class="diagram-box accent">Objeto 3:<br>Espresso, $40</div>
+            </div>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; Tu primera clase</h4>
+<pre><code><span class="comment">// Archivo: Bebida.java</span>
+<span class="keyword">public class</span> <span class="type">Bebida</span> {
+    <span class="comment">// ATRIBUTOS (datos que tiene cada bebida)</span>
+    <span class="type">String</span> nombre;
+    <span class="type">double</span> precio;
+    <span class="type">String</span> talla;
+}
+
+<span class="comment">// Archivo: Main.java</span>
+<span class="keyword">public class</span> <span class="type">Main</span> {
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) {
+        <span class="comment">// CREAR objetos (instanciar la clase)</span>
+        <span class="type">Bebida</span> latte = <span class="keyword">new</span> <span class="type">Bebida</span>();
+        latte.nombre = <span class="string">"Latte"</span>;
+        latte.precio = <span class="number">55.0</span>;
+        latte.talla = <span class="string">"mediano"</span>;
+
+        <span class="type">Bebida</span> espresso = <span class="keyword">new</span> <span class="type">Bebida</span>();
+        espresso.nombre = <span class="string">"Espresso"</span>;
+        espresso.precio = <span class="number">40.0</span>;
+        espresso.talla = <span class="string">"chico"</span>;
+
+        <span class="comment">// USAR los objetos</span>
+        System.out.println(latte.nombre + <span class="string">" - $"</span> + latte.precio);
+        System.out.println(espresso.nombre + <span class="string">" - $"</span> + espresso.precio);
+    }
+}</code></pre>
+            <p><strong>Salida:</strong></p>
+<pre><code>Latte - $55.0
+Espresso - $40.0</code></pre>
+        </div>
+
+        <div class="info-box">
+            <h4>&#128161; La palabra clave <code>new</code></h4>
+            <p><code>new Bebida()</code> crea un objeto nuevo en memoria a partir de la clase Bebida. Sin <code>new</code>, solo tienes una variable vac&iacute;a (null). Piensa en <code>new</code> como "preparar uno nuevo seg&uacute;n la receta".</p>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 3: ATRIBUTOS -->
+        <!-- ============================================ -->
+        <h2 id="atributos">6.3 Atributos (Variables de Instancia)</h2>
+
+        <div class="concept-box">
+            <h4>&#128196; Definici&oacute;n</h4>
+            <p>Los <strong>atributos</strong> son las variables que pertenecen a cada objeto. Definen las <strong>caracter&iacute;sticas</strong> o <strong>datos</strong> que ese objeto almacena. Cada objeto tiene su propia copia de los atributos.</p>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; Clase Cliente con atributos</h4>
+<pre><code><span class="keyword">public class</span> <span class="type">Cliente</span> {
+    <span class="comment">// Atributos: lo que cada cliente "sabe" sobre s&iacute; mismo</span>
+    <span class="type">String</span> nombre;
+    <span class="type">int</span> puntos;
+    <span class="type">String</span> nivel;       <span class="comment">// "NUEVO", "PLATA", "ORO"</span>
+    <span class="type">boolean</span> activo;
+}</code></pre>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; Cada objeto tiene sus propios valores</h4>
+<pre><code><span class="type">Cliente</span> daniel = <span class="keyword">new</span> <span class="type">Cliente</span>();
+daniel.nombre = <span class="string">"Daniel"</span>;
+daniel.puntos = <span class="number">250</span>;
+daniel.nivel = <span class="string">"PLATA"</span>;
+daniel.activo = <span class="keyword">true</span>;
+
+<span class="type">Cliente</span> sofia = <span class="keyword">new</span> <span class="type">Cliente</span>();
+sofia.nombre = <span class="string">"Sof&iacute;a"</span>;
+sofia.puntos = <span class="number">400</span>;
+sofia.nivel = <span class="string">"ORO"</span>;
+sofia.activo = <span class="keyword">true</span>;
+
+<span class="comment">// Cada objeto es independiente</span>
+System.out.println(daniel.nombre + <span class="string">": "</span> + daniel.puntos + <span class="string">" pts"</span>);  <span class="comment">// Daniel: 250 pts</span>
+System.out.println(sofia.nombre + <span class="string">": "</span> + sofia.puntos + <span class="string">" pts"</span>);    <span class="comment">// Sof&iacute;a: 400 pts</span></code></pre>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 4: MÉTODOS DE INSTANCIA -->
+        <!-- ============================================ -->
+        <h2 id="metodos-instancia">6.4 M&eacute;todos de Instancia</h2>
+
+        <div class="concept-box">
+            <h4>&#128196; Definici&oacute;n</h4>
+            <p>Los <strong>m&eacute;todos de instancia</strong> son las acciones que un objeto puede realizar. A diferencia de los m&eacute;todos <code>static</code> de la unidad anterior, estos pertenecen a cada objeto y pueden acceder a sus atributos directamente.</p>
+<pre><code><span class="comment">// NO llevan "static" &mdash; pertenecen al objeto, no a la clase</span>
+<span class="keyword">public void</span> <span class="method">nombreMetodo</span>() {
+    <span class="comment">// puede usar los atributos del objeto</span>
+}</code></pre>
+        </div>
+
+        <div class="analogy-box">
+            <h4>&#128049; Analog&iacute;a</h4>
+            <ul>
+                <li><strong>Atributos = lo que el objeto SABE</strong> (nombre, puntos, precio)</li>
+                <li><strong>M&eacute;todos = lo que el objeto HACE</strong> (mostrar info, calcular descuento, acumular puntos)</li>
+            </ul>
+            <p>Un cliente no solo <em>tiene</em> puntos, sino que tambi&eacute;n puede <em>acumular</em> puntos, <em>canjear</em> puntos, <em>consultar</em> su nivel.</p>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; Clase Cliente con m&eacute;todos</h4>
+<pre><code><span class="keyword">public class</span> <span class="type">Cliente</span> {
+    <span class="type">String</span> nombre;
+    <span class="type">int</span> puntos;
+    <span class="type">String</span> nivel;
+
+    <span class="comment">// M&eacute;todo: mostrar informaci&oacute;n del cliente</span>
+    <span class="keyword">public void</span> <span class="method">mostrarInfo</span>() {
+        System.out.println(<span class="string">"Cliente: "</span> + nombre);
+        System.out.println(<span class="string">"Puntos: "</span> + puntos);
+        System.out.println(<span class="string">"Nivel: "</span> + nivel);
+    }
+
+    <span class="comment">// M&eacute;todo: agregar puntos</span>
+    <span class="keyword">public void</span> <span class="method">agregarPuntos</span>(<span class="type">int</span> nuevos) {
+        puntos += nuevos;
+        System.out.println(nombre + <span class="string">" recibi&oacute; +"</span> + nuevos + <span class="string">" puntos. Total: "</span> + puntos);
+        actualizarNivel();
+    }
+
+    <span class="comment">// M&eacute;todo: actualizar nivel seg&uacute;n puntos</span>
+    <span class="keyword">public void</span> <span class="method">actualizarNivel</span>() {
+        <span class="keyword">if</span> (puntos &gt;= <span class="number">300</span>) {
+            nivel = <span class="string">"ORO"</span>;
+        } <span class="keyword">else if</span> (puntos &gt;= <span class="number">150</span>) {
+            nivel = <span class="string">"PLATA"</span>;
+        } <span class="keyword">else</span> {
+            nivel = <span class="string">"NUEVO"</span>;
+        }
+    }
+
+    <span class="comment">// M&eacute;todo que retorna un valor</span>
+    <span class="keyword">public double</span> <span class="method">obtenerDescuento</span>() {
+        <span class="keyword">if</span> (nivel.equals(<span class="string">"ORO"</span>)) <span class="keyword">return</span> <span class="number">0.20</span>;
+        <span class="keyword">if</span> (nivel.equals(<span class="string">"PLATA"</span>)) <span class="keyword">return</span> <span class="number">0.10</span>;
+        <span class="keyword">return</span> <span class="number">0.0</span>;
+    }
+}</code></pre>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; Usando los m&eacute;todos del objeto</h4>
+<pre><code><span class="keyword">public class</span> <span class="type">Main</span> {
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) {
+        <span class="type">Cliente</span> daniel = <span class="keyword">new</span> <span class="type">Cliente</span>();
+        daniel.nombre = <span class="string">"Daniel"</span>;
+        daniel.puntos = <span class="number">140</span>;
+        daniel.nivel = <span class="string">"NUEVO"</span>;
+
+        daniel.mostrarInfo();
+        System.out.println();
+
+        <span class="comment">// Agregar puntos y ver c&oacute;mo cambia el nivel</span>
+        daniel.agregarPuntos(<span class="number">20</span>);   <span class="comment">// 160 puntos &rarr; sube a PLATA</span>
+        System.out.println(<span class="string">"Nivel actual: "</span> + daniel.nivel);
+        System.out.println(<span class="string">"Descuento: "</span> + (daniel.obtenerDescuento() * <span class="number">100</span>) + <span class="string">"%"</span>);
+    }
+}</code></pre>
+            <p><strong>Salida:</strong></p>
+<pre><code>Cliente: Daniel
+Puntos: 140
+Nivel: NUEVO
+
+Daniel recibi&oacute; +20 puntos. Total: 160
+Nivel actual: PLATA
+Descuento: 10.0%</code></pre>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 5: CONSTRUCTORES -->
+        <!-- ============================================ -->
+        <h2 id="constructores">6.5 Constructores</h2>
+
+        <div class="concept-box">
+            <h4>&#128196; Definici&oacute;n</h4>
+            <p>Un <strong>constructor</strong> es un m&eacute;todo especial que se ejecuta autom&aacute;ticamente al crear un objeto con <code>new</code>. Sirve para <strong>inicializar</strong> los atributos del objeto desde el momento en que nace.</p>
+            <p>Reglas del constructor:</p>
+            <ul>
+                <li>Tiene el <strong>mismo nombre</strong> que la clase</li>
+                <li><strong>No tiene tipo de retorno</strong> (ni siquiera void)</li>
+                <li>Se ejecuta <strong>autom&aacute;ticamente</strong> con <code>new</code></li>
+            </ul>
+        </div>
+
+        <div class="analogy-box">
+            <h4>&#128049; Analog&iacute;a</h4>
+            <p>Cuando un cliente nuevo se registra en el Michi Caf&eacute;, se le pide su nombre y se le asignan 0 puntos con nivel "NUEVO". Esa configuraci&oacute;n inicial es el <strong>constructor</strong>: cada cliente nace ya configurado con sus datos b&aacute;sicos.</p>
+        </div>
+
+        <h3>Sin constructor vs con constructor</h3>
+
+        <div class="example-box">
+            <h4>&#9989; Comparaci&oacute;n</h4>
+<pre><code><span class="comment">// SIN constructor: tienes que asignar todo manualmente</span>
+<span class="type">Cliente</span> c = <span class="keyword">new</span> <span class="type">Cliente</span>();
+c.nombre = <span class="string">"Daniel"</span>;
+c.puntos = <span class="number">0</span>;
+c.nivel = <span class="string">"NUEVO"</span>;
+
+<span class="comment">// CON constructor: todo se inicializa al crear</span>
+<span class="type">Cliente</span> c = <span class="keyword">new</span> <span class="type">Cliente</span>(<span class="string">"Daniel"</span>);  <span class="comment">// Listo, ya est&aacute; configurado</span></code></pre>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; Clase con constructor</h4>
+<pre><code><span class="keyword">public class</span> <span class="type">Cliente</span> {
+    <span class="type">String</span> nombre;
+    <span class="type">int</span> puntos;
+    <span class="type">String</span> nivel;
+
+    <span class="comment">// CONSTRUCTOR: se ejecuta al hacer new Cliente("nombre")</span>
+    <span class="keyword">public</span> <span class="method">Cliente</span>(<span class="type">String</span> nombreCliente) {
+        nombre = nombreCliente;
+        puntos = <span class="number">0</span>;
+        nivel = <span class="string">"NUEVO"</span>;
+        System.out.println(<span class="string">"&iexcl;Cliente registrado: "</span> + nombre + <span class="string">"!"</span>);
+    }
+
+    <span class="keyword">public void</span> <span class="method">mostrarInfo</span>() {
+        System.out.println(nombre + <span class="string">" | "</span> + puntos + <span class="string">" pts | "</span> + nivel);
+    }
+}</code></pre>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; Usando el constructor</h4>
+<pre><code><span class="keyword">public class</span> <span class="type">Main</span> {
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) {
+        <span class="comment">// Al hacer new, se ejecuta el constructor autom&aacute;ticamente</span>
+        <span class="type">Cliente</span> daniel = <span class="keyword">new</span> <span class="type">Cliente</span>(<span class="string">"Daniel"</span>);
+        <span class="type">Cliente</span> sofia = <span class="keyword">new</span> <span class="type">Cliente</span>(<span class="string">"Sof&iacute;a"</span>);
+        <span class="type">Cliente</span> carlos = <span class="keyword">new</span> <span class="type">Cliente</span>(<span class="string">"Carlos"</span>);
+
+        daniel.mostrarInfo();
+        sofia.mostrarInfo();
+        carlos.mostrarInfo();
+    }
+}</code></pre>
+            <p><strong>Salida:</strong></p>
+<pre><code>&iexcl;Cliente registrado: Daniel!
+&iexcl;Cliente registrado: Sof&iacute;a!
+&iexcl;Cliente registrado: Carlos!
+Daniel | 0 pts | NUEVO
+Sof&iacute;a | 0 pts | NUEVO
+Carlos | 0 pts | NUEVO</code></pre>
+        </div>
+
+        <h3>M&uacute;ltiples constructores (sobrecarga)</h3>
+
+        <div class="example-box">
+            <h4>&#9989; Puedes tener varios constructores con diferentes par&aacute;metros</h4>
+<pre><code><span class="keyword">public class</span> <span class="type">Bebida</span> {
+    <span class="type">String</span> nombre;
+    <span class="type">double</span> precio;
+    <span class="type">String</span> talla;
+
+    <span class="comment">// Constructor 1: solo nombre y precio (talla por defecto)</span>
+    <span class="keyword">public</span> <span class="method">Bebida</span>(<span class="type">String</span> nombre, <span class="type">double</span> precio) {
+        <span class="keyword">this</span>.nombre = nombre;
+        <span class="keyword">this</span>.precio = precio;
+        <span class="keyword">this</span>.talla = <span class="string">"mediano"</span>;  <span class="comment">// Valor por defecto</span>
+    }
+
+    <span class="comment">// Constructor 2: todo personalizado</span>
+    <span class="keyword">public</span> <span class="method">Bebida</span>(<span class="type">String</span> nombre, <span class="type">double</span> precio, <span class="type">String</span> talla) {
+        <span class="keyword">this</span>.nombre = nombre;
+        <span class="keyword">this</span>.precio = precio;
+        <span class="keyword">this</span>.talla = talla;
+    }
+}
+
+<span class="comment">// Uso:</span>
+<span class="type">Bebida</span> latte = <span class="keyword">new</span> <span class="type">Bebida</span>(<span class="string">"Latte"</span>, <span class="number">55.0</span>);               <span class="comment">// usa constructor 1</span>
+<span class="type">Bebida</span> mocha = <span class="keyword">new</span> <span class="type">Bebida</span>(<span class="string">"Mocha"</span>, <span class="number">60.0</span>, <span class="string">"grande"</span>);  <span class="comment">// usa constructor 2</span></code></pre>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 6: ENCAPSULAMIENTO -->
+        <!-- ============================================ -->
+        <h2 id="encapsulamiento">6.6 Encapsulamiento (private, getters y setters)</h2>
+
+        <div class="concept-box">
+            <h4>&#128196; Definici&oacute;n</h4>
+            <p><strong>Encapsulamiento</strong> es el principio de <strong>proteger</strong> los datos internos de un objeto. Los atributos se declaran como <code>private</code> (solo accesibles dentro de la clase) y se accede a ellos a trav&eacute;s de m&eacute;todos p&uacute;blicos controlados (<strong>getters</strong> y <strong>setters</strong>).</p>
+        </div>
+
+        <div class="analogy-box">
+            <h4>&#128049; Analog&iacute;a</h4>
+            <p>Los puntos de un cliente no deber&iacute;an poder cambiarse libremente desde cualquier parte del sistema. Imagina que un empleado malintencionado escribe <code>cliente.puntos = 99999</code>. Con encapsulamiento, los puntos solo se pueden modificar a trav&eacute;s de m&eacute;todos controlados como <code>agregarPuntos()</code>, que puede validar que el n&uacute;mero sea positivo y registrar la transacci&oacute;n.</p>
+        </div>
+
+        <h3>&iquest;Por qu&eacute; private?</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Sin encapsulamiento (todo p&uacute;blico)</th>
+                    <th>Con encapsulamiento (private + getters/setters)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Cualquiera modifica los datos directamente</td>
+                    <td>Solo se modifican a trav&eacute;s de m&eacute;todos controlados</td>
+                </tr>
+                <tr>
+                    <td>No puedes validar valores antes de asignarlos</td>
+                    <td>Puedes validar (ej: puntos no pueden ser negativos)</td>
+                </tr>
+                <tr>
+                    <td><code>cliente.puntos = -500</code> &mdash; nadie lo impide</td>
+                    <td><code>cliente.setPuntos(-500)</code> &mdash; el setter lo rechaza</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="example-box">
+            <h4>&#9989; Clase con encapsulamiento completo</h4>
+<pre><code><span class="keyword">public class</span> <span class="type">Cliente</span> {
+    <span class="comment">// Atributos PRIVADOS (no accesibles desde fuera)</span>
+    <span class="keyword">private</span> <span class="type">String</span> nombre;
+    <span class="keyword">private</span> <span class="type">int</span> puntos;
+    <span class="keyword">private</span> <span class="type">String</span> nivel;
+
+    <span class="comment">// Constructor</span>
+    <span class="keyword">public</span> <span class="method">Cliente</span>(<span class="type">String</span> nombre) {
+        <span class="keyword">this</span>.nombre = nombre;
+        <span class="keyword">this</span>.puntos = <span class="number">0</span>;
+        <span class="keyword">this</span>.nivel = <span class="string">"NUEVO"</span>;
+    }
+
+    <span class="comment">// GETTER: permite LEER el valor desde fuera</span>
+    <span class="keyword">public</span> <span class="type">String</span> <span class="method">getNombre</span>() {
+        <span class="keyword">return</span> nombre;
+    }
+
+    <span class="keyword">public</span> <span class="type">int</span> <span class="method">getPuntos</span>() {
+        <span class="keyword">return</span> puntos;
+    }
+
+    <span class="keyword">public</span> <span class="type">String</span> <span class="method">getNivel</span>() {
+        <span class="keyword">return</span> nivel;
+    }
+
+    <span class="comment">// SETTER con validaci&oacute;n: permite MODIFICAR de forma controlada</span>
+    <span class="keyword">public void</span> <span class="method">agregarPuntos</span>(<span class="type">int</span> nuevos) {
+        <span class="keyword">if</span> (nuevos &gt; <span class="number">0</span>) {
+            puntos += nuevos;
+            actualizarNivel();
+        } <span class="keyword">else</span> {
+            System.out.println(<span class="string">"Error: los puntos deben ser positivos"</span>);
+        }
+    }
+
+    <span class="comment">// M&eacute;todo privado (solo se usa internamente)</span>
+    <span class="keyword">private void</span> <span class="method">actualizarNivel</span>() {
+        <span class="keyword">if</span> (puntos &gt;= <span class="number">300</span>) nivel = <span class="string">"ORO"</span>;
+        <span class="keyword">else if</span> (puntos &gt;= <span class="number">150</span>) nivel = <span class="string">"PLATA"</span>;
+        <span class="keyword">else</span> nivel = <span class="string">"NUEVO"</span>;
+    }
+}</code></pre>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; Usando la clase encapsulada</h4>
+<pre><code><span class="keyword">public class</span> <span class="type">Main</span> {
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) {
+        <span class="type">Cliente</span> daniel = <span class="keyword">new</span> <span class="type">Cliente</span>(<span class="string">"Daniel"</span>);
+
+        <span class="comment">// Leer datos con getters</span>
+        System.out.println(<span class="string">"Nombre: "</span> + daniel.getNombre());
+        System.out.println(<span class="string">"Puntos: "</span> + daniel.getPuntos());
+
+        <span class="comment">// Modificar datos de forma controlada</span>
+        daniel.agregarPuntos(<span class="number">200</span>);
+        System.out.println(<span class="string">"Puntos despu&eacute;s: "</span> + daniel.getPuntos());
+        System.out.println(<span class="string">"Nivel: "</span> + daniel.getNivel());
+
+        <span class="comment">// Intento inv&aacute;lido</span>
+        daniel.agregarPuntos(-<span class="number">50</span>);  <span class="comment">// "Error: los puntos deben ser positivos"</span>
+
+        <span class="comment">// ESTO YA NO COMPILA:</span>
+        <span class="comment">// daniel.puntos = 99999;  // ERROR: puntos es private</span>
+    }
+}</code></pre>
+        </div>
+
+        <div class="info-box">
+            <h4>&#128161; Convenci&oacute;n de nombres para getters y setters</h4>
+            <ul>
+                <li><strong>Getter:</strong> <code>get</code> + nombre del atributo con may&uacute;scula &rarr; <code>getNombre()</code>, <code>getPuntos()</code></li>
+                <li><strong>Setter:</strong> <code>set</code> + nombre del atributo con may&uacute;scula &rarr; <code>setNombre()</code>, <code>setPuntos()</code></li>
+                <li><strong>Boolean:</strong> <code>is</code> + nombre &rarr; <code>isActivo()</code>, <code>isVIP()</code></li>
+            </ul>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 7: THIS -->
+        <!-- ============================================ -->
+        <h2 id="this">6.7 La Palabra Clave <code>this</code></h2>
+
+        <div class="concept-box">
+            <h4>&#128196; Definici&oacute;n</h4>
+            <p><code>this</code> es una referencia al <strong>objeto actual</strong>. Se usa principalmente cuando el nombre de un par&aacute;metro coincide con el nombre de un atributo, para distinguir uno del otro.</p>
+<pre><code><span class="keyword">public</span> <span class="method">Cliente</span>(<span class="type">String</span> nombre) {
+    <span class="keyword">this</span>.nombre = nombre;
+    <span class="comment">//   ^^^^^^^    ^^^^^^</span>
+    <span class="comment">//   atributo   par&aacute;metro</span>
+    <span class="comment">//   del objeto recibido</span>
+}</code></pre>
+        </div>
+
+        <div class="analogy-box">
+            <h4>&#128049; Analog&iacute;a</h4>
+            <p><code>this</code> es como cuando un empleado dice "MI nombre es Daniel". El <strong>"mi"</strong> se refiere a s&iacute; mismo (el objeto actual), distingui&eacute;ndolo de cualquier otro "nombre" que se mencione en la conversaci&oacute;n.</p>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; this en acci&oacute;n</h4>
+<pre><code><span class="keyword">public class</span> <span class="type">Bebida</span> {
+    <span class="keyword">private</span> <span class="type">String</span> nombre;
+    <span class="keyword">private</span> <span class="type">double</span> precio;
+
+    <span class="keyword">public</span> <span class="method">Bebida</span>(<span class="type">String</span> nombre, <span class="type">double</span> precio) {
+        <span class="keyword">this</span>.nombre = nombre;   <span class="comment">// this.nombre = atributo, nombre = par&aacute;metro</span>
+        <span class="keyword">this</span>.precio = precio;   <span class="comment">// this.precio = atributo, precio = par&aacute;metro</span>
+    }
+
+    <span class="keyword">public</span> <span class="type">String</span> <span class="method">getDescripcion</span>() {
+        <span class="keyword">return</span> <span class="keyword">this</span>.nombre + <span class="string">" ($"</span> + <span class="keyword">this</span>.precio + <span class="string">")"</span>;
+        <span class="comment">// Aqu&iacute; this es opcional (no hay ambig&uuml;edad)</span>
+        <span class="comment">// pero lo incluimos para ser expl&iacute;citos</span>
+    }
+}</code></pre>
+        </div>
+
+        <div class="warning-box">
+            <h4>&#9888;&#65039; &iquest;Cu&aacute;ndo es obligatorio usar this?</h4>
+            <p>Solo cuando hay <strong>ambig&uuml;edad</strong> (par&aacute;metro y atributo tienen el mismo nombre). Si usas nombres diferentes no lo necesitas, pero la convenci&oacute;n en Java es usar los mismos nombres y resolver con <code>this</code>.</p>
+<pre><code><span class="comment">// Opci&oacute;n 1: nombres diferentes (funciona pero no es convenci&oacute;n)</span>
+<span class="keyword">public</span> <span class="method">Bebida</span>(<span class="type">String</span> nombreBebida, <span class="type">double</span> precioBebida) {
+    nombre = nombreBebida;
+    precio = precioBebida;
+}
+
+<span class="comment">// Opci&oacute;n 2: mismos nombres + this (convenci&oacute;n est&aacute;ndar Java)</span>
+<span class="keyword">public</span> <span class="method">Bebida</span>(<span class="type">String</span> nombre, <span class="type">double</span> precio) {
+    <span class="keyword">this</span>.nombre = nombre;
+    <span class="keyword">this</span>.precio = precio;
+}</code></pre>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 8: EJERCICIO INTEGRADOR -->
+        <!-- ============================================ -->
+        <h2 id="ejercicio">6.8 Ejercicio Integrador</h2>
+
+        <div class="example-box">
+            <h4>&#127919; Programa completo: Sistema de clientes y pedidos del Michi Caf&eacute;</h4>
+            <p>Combina clases, atributos, constructores, m&eacute;todos y encapsulamiento.</p>
+<pre><code><span class="comment">// ========== Archivo: Bebida.java ==========</span>
+<span class="keyword">public class</span> <span class="type">Bebida</span> {
+    <span class="keyword">private</span> <span class="type">String</span> nombre;
+    <span class="keyword">private</span> <span class="type">double</span> precio;
+
+    <span class="keyword">public</span> <span class="method">Bebida</span>(<span class="type">String</span> nombre, <span class="type">double</span> precio) {
+        <span class="keyword">this</span>.nombre = nombre;
+        <span class="keyword">this</span>.precio = precio;
+    }
+
+    <span class="keyword">public</span> <span class="type">String</span> <span class="method">getNombre</span>() { <span class="keyword">return</span> nombre; }
+    <span class="keyword">public</span> <span class="type">double</span> <span class="method">getPrecio</span>() { <span class="keyword">return</span> precio; }
+
+    <span class="keyword">public</span> <span class="type">String</span> <span class="method">toString</span>() {
+        <span class="keyword">return</span> nombre + <span class="string">" ($"</span> + precio + <span class="string">")"</span>;
+    }
+}
+
+<span class="comment">// ========== Archivo: Cliente.java ==========</span>
+<span class="keyword">public class</span> <span class="type">Cliente</span> {
+    <span class="keyword">private</span> <span class="type">String</span> nombre;
+    <span class="keyword">private</span> <span class="type">int</span> puntos;
+
+    <span class="keyword">public</span> <span class="method">Cliente</span>(<span class="type">String</span> nombre) {
+        <span class="keyword">this</span>.nombre = nombre;
+        <span class="keyword">this</span>.puntos = <span class="number">0</span>;
+    }
+
+    <span class="keyword">public</span> <span class="type">String</span> <span class="method">getNombre</span>() { <span class="keyword">return</span> nombre; }
+    <span class="keyword">public</span> <span class="type">int</span> <span class="method">getPuntos</span>() { <span class="keyword">return</span> puntos; }
+
+    <span class="keyword">public</span> <span class="type">String</span> <span class="method">getNivel</span>() {
+        <span class="keyword">if</span> (puntos &gt;= <span class="number">300</span>) <span class="keyword">return</span> <span class="string">"ORO"</span>;
+        <span class="keyword">if</span> (puntos &gt;= <span class="number">150</span>) <span class="keyword">return</span> <span class="string">"PLATA"</span>;
+        <span class="keyword">return</span> <span class="string">"NUEVO"</span>;
+    }
+
+    <span class="keyword">public double</span> <span class="method">getDescuento</span>() {
+        <span class="keyword">if</span> (puntos &gt;= <span class="number">300</span>) <span class="keyword">return</span> <span class="number">0.20</span>;
+        <span class="keyword">if</span> (puntos &gt;= <span class="number">150</span>) <span class="keyword">return</span> <span class="number">0.10</span>;
+        <span class="keyword">return</span> <span class="number">0.0</span>;
+    }
+
+    <span class="keyword">public void</span> <span class="method">agregarPuntos</span>(<span class="type">int</span> nuevos) {
+        <span class="keyword">if</span> (nuevos &gt; <span class="number">0</span>) puntos += nuevos;
+    }
+}
+
+<span class="comment">// ========== Archivo: Pedido.java ==========</span>
+<span class="keyword">public class</span> <span class="type">Pedido</span> {
+    <span class="keyword">private</span> <span class="type">Cliente</span> cliente;
+    <span class="keyword">private</span> <span class="type">Bebida</span>[] bebidas;
+    <span class="keyword">private</span> <span class="type">int</span>[] cantidades;
+    <span class="keyword">private</span> <span class="type">int</span> numItems;
+
+    <span class="keyword">public</span> <span class="method">Pedido</span>(<span class="type">Cliente</span> cliente) {
+        <span class="keyword">this</span>.cliente = cliente;
+        <span class="keyword">this</span>.bebidas = <span class="keyword">new</span> <span class="type">Bebida</span>[<span class="number">10</span>];   <span class="comment">// M&aacute;ximo 10 items</span>
+        <span class="keyword">this</span>.cantidades = <span class="keyword">new</span> <span class="type">int</span>[<span class="number">10</span>];
+        <span class="keyword">this</span>.numItems = <span class="number">0</span>;
+    }
+
+    <span class="keyword">public void</span> <span class="method">agregar</span>(<span class="type">Bebida</span> bebida, <span class="type">int</span> cantidad) {
+        <span class="keyword">if</span> (numItems &lt; <span class="number">10</span>) {
+            bebidas[numItems] = bebida;
+            cantidades[numItems] = cantidad;
+            numItems++;
+        }
+    }
+
+    <span class="keyword">public double</span> <span class="method">calcularSubtotal</span>() {
+        <span class="type">double</span> subtotal = <span class="number">0</span>;
+        <span class="keyword">for</span> (<span class="type">int</span> i = <span class="number">0</span>; i &lt; numItems; i++) {
+            subtotal += bebidas[i].getPrecio() * cantidades[i];
+        }
+        <span class="keyword">return</span> subtotal;
+    }
+
+    <span class="keyword">public double</span> <span class="method">calcularTotal</span>() {
+        <span class="type">double</span> subtotal = calcularSubtotal();
+        <span class="type">double</span> descuento = cliente.getDescuento();
+        <span class="keyword">return</span> subtotal * (<span class="number">1</span> - descuento);
+    }
+
+    <span class="keyword">public void</span> <span class="method">imprimirTicket</span>() {
+        System.out.println(<span class="string">"\n================================"</span>);
+        System.out.println(<span class="string">"      TICKET - MICHI CAF&Eacute;"</span>);
+        System.out.println(<span class="string">"================================"</span>);
+        System.out.println(<span class="string">"Cliente: "</span> + cliente.getNombre() + <span class="string">" ("</span> + cliente.getNivel() + <span class="string">")"</span>);
+        System.out.println(<span class="string">"--------------------------------"</span>);
+
+        <span class="keyword">for</span> (<span class="type">int</span> i = <span class="number">0</span>; i &lt; numItems; i++) {
+            <span class="type">double</span> linea = bebidas[i].getPrecio() * cantidades[i];
+            System.out.println(<span class="string">"  "</span> + bebidas[i].getNombre()
+                + <span class="string">" x"</span> + cantidades[i]
+                + <span class="string">" = $"</span> + linea);
+        }
+
+        System.out.println(<span class="string">"--------------------------------"</span>);
+        System.out.println(<span class="string">"Subtotal:   $"</span> + calcularSubtotal());
+
+        <span class="type">double</span> desc = cliente.getDescuento();
+        <span class="keyword">if</span> (desc &gt; <span class="number">0</span>) {
+            System.out.println(<span class="string">"Descuento:  -"</span> + (<span class="type">int</span>)(desc * <span class="number">100</span>) + <span class="string">"%"</span>);
+        }
+
+        System.out.println(<span class="string">"TOTAL:      $"</span> + calcularTotal());
+
+        <span class="comment">// Dar puntos al cliente</span>
+        <span class="type">int</span> puntosGanados = (<span class="type">int</span>) (calcularTotal() / <span class="number">10</span>);
+        cliente.agregarPuntos(puntosGanados);
+        System.out.println(<span class="string">"Puntos ganados: +"</span> + puntosGanados);
+        System.out.println(<span class="string">"Puntos totales: "</span> + cliente.getPuntos());
+        System.out.println(<span class="string">"================================"</span>);
+    }
+}
+
+<span class="comment">// ========== Archivo: Main.java ==========</span>
+<span class="keyword">public class</span> <span class="type">Main</span> {
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) {
+        <span class="comment">// Crear bebidas</span>
+        <span class="type">Bebida</span> latte = <span class="keyword">new</span> <span class="type">Bebida</span>(<span class="string">"Latte"</span>, <span class="number">55.0</span>);
+        <span class="type">Bebida</span> espresso = <span class="keyword">new</span> <span class="type">Bebida</span>(<span class="string">"Espresso"</span>, <span class="number">40.0</span>);
+        <span class="type">Bebida</span> mocha = <span class="keyword">new</span> <span class="type">Bebida</span>(<span class="string">"Mocha"</span>, <span class="number">60.0</span>);
+
+        <span class="comment">// Crear cliente</span>
+        <span class="type">Cliente</span> daniel = <span class="keyword">new</span> <span class="type">Cliente</span>(<span class="string">"Daniel"</span>);
+        daniel.agregarPuntos(<span class="number">200</span>);  <span class="comment">// Ya tiene puntos PLATA</span>
+
+        <span class="comment">// Crear pedido</span>
+        <span class="type">Pedido</span> pedido = <span class="keyword">new</span> <span class="type">Pedido</span>(daniel);
+        pedido.agregar(latte, <span class="number">2</span>);
+        pedido.agregar(mocha, <span class="number">1</span>);
+
+        <span class="comment">// Imprimir ticket</span>
+        pedido.imprimirTicket();
+    }
+}</code></pre>
+            <p><strong>Salida:</strong></p>
+<pre><code>================================
+      TICKET - MICHI CAF&Eacute;
+================================
+Cliente: Daniel (PLATA)
+--------------------------------
+  Latte x2 = $110.0
+  Mocha x1 = $60.0
+--------------------------------
+Subtotal:   $170.0
+Descuento:  -10%
+TOTAL:      $153.0
+Puntos ganados: +15
+Puntos totales: 215
+================================</code></pre>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- MINI QUIZ -->
+        <!-- ============================================ -->
+        <h2>&#128221; Mini Quiz - Unidad 6</h2>
+        <p>Comprueba tu comprensi&oacute;n antes de avanzar.</p>
+
+        <div id="quiz6" class="quiz-mini">
+            <div class="question" data-correct="c">
+                <h4><span class="q-number">1</span>&iquest;Cu&aacute;l es la diferencia entre una clase y un objeto?</h4>
+                <label><input type="radio" name="u6q1" value="a"> Son lo mismo, solo cambia el nombre</label>
+                <label><input type="radio" name="u6q1" value="b"> Una clase es un tipo de variable y un objeto es un m&eacute;todo</label>
+                <label><input type="radio" name="u6q1" value="c"> La clase es el molde/plano, el objeto es una instancia concreta creada a partir de ese molde</label>
+                <div class="feedback"></div>
+            </div>
+
+            <div class="question" data-correct="a">
+                <h4><span class="q-number">2</span>&iquest;Qu&eacute; hace un constructor?</h4>
+                <label><input type="radio" name="u6q2" value="a"> Se ejecuta autom&aacute;ticamente al crear un objeto con <code>new</code> y sirve para inicializar atributos</label>
+                <label><input type="radio" name="u6q2" value="b"> Destruye el objeto cuando ya no se usa</label>
+                <label><input type="radio" name="u6q2" value="c"> Es un m&eacute;todo que imprime la informaci&oacute;n del objeto</label>
+                <div class="feedback"></div>
+            </div>
+
+            <div class="question" data-correct="b">
+                <h4><span class="q-number">3</span>&iquest;Por qu&eacute; se declaran atributos como <code>private</code>?</h4>
+                <label><input type="radio" name="u6q3" value="a"> Para que el programa sea m&aacute;s lento y seguro</label>
+                <label><input type="radio" name="u6q3" value="b"> Para proteger los datos y que solo se modifiquen a trav&eacute;s de m&eacute;todos controlados (encapsulamiento)</label>
+                <label><input type="radio" name="u6q3" value="c"> Porque Java obliga a que todo sea private</label>
+                <div class="feedback"></div>
+            </div>
+
+            <div class="question" data-correct="c">
+                <h4><span class="q-number">4</span>&iquest;Qu&eacute; significa <code>this</code> dentro de una clase?</h4>
+                <label><input type="radio" name="u6q4" value="a"> Se refiere a la clase padre</label>
+                <label><input type="radio" name="u6q4" value="b"> Se refiere al m&eacute;todo main</label>
+                <label><input type="radio" name="u6q4" value="c"> Se refiere al objeto actual (la instancia que est&aacute; ejecutando el c&oacute;digo)</label>
+                <div class="feedback"></div>
+            </div>
+
+            <div style="text-align: center; margin: 1.5rem 0;">
+                <button onclick="checkMiniQuiz('quiz6')" style="padding: 0.7rem 1.5rem; background: #e65100; color: white; border: none; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer;">&#128203; Ver Resultados</button>
+                <button onclick="resetMiniQuiz('quiz6')" style="padding: 0.7rem 1.5rem; background: #616161; color: white; border: none; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; margin-left: 0.5rem;">&#128260; Reintentar</button>
+            </div>
+            <div class="mini-quiz-result" id="quiz6-result" style="display:none; text-align:center; padding:1rem; background:#fff3e0; border-radius:8px; font-weight:600; margin-bottom:1rem;"></div>
+        </div>
+
+        <!-- Navegación -->
+        <div class="page-nav">
+            <a href="unidad5.html">&larr; Unidad 5: M&eacute;todos y Arrays</a>
+            <a href="unidad7.html">Unidad 7: Herencia e Interfaces &rarr;</a>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <p>Unidad 6 &mdash; POO: Clases y Objetos | <a href="index.html">Volver al &iacute;ndice</a></p>
+    </footer>
+
+    <script>
+    function checkMiniQuiz(quizId) {
+        const container = document.getElementById(quizId);
+        const questions = container.querySelectorAll('.question');
+        let correct = 0;
+        const total = questions.length;
+
+        questions.forEach((q, i) => {
+            const correctAnswer = q.dataset.correct;
+            const name = q.querySelector('input[type="radio"]').name;
+            const selected = document.querySelector(`input[name="${name}"]:checked`);
+            const feedback = q.querySelector('.feedback');
+
+            q.style.borderLeft = '';
+            feedback.style.display = 'none';
+
+            if (selected && selected.value === correctAnswer) {
+                correct++;
+                q.style.borderLeft = '4px solid #2e7d32';
+                feedback.textContent = '\u2713 \u00a1Correcto!';
+                feedback.style.display = 'block';
+                feedback.style.color = '#1b5e20';
+                feedback.style.background = '#e8f5e9';
+                feedback.style.padding = '0.5rem 1rem';
+                feedback.style.borderRadius = '6px';
+                feedback.style.marginTop = '0.5rem';
+            } else {
+                q.style.borderLeft = '4px solid #c62828';
+                feedback.textContent = '\u2717 Incorrecto. Revisa el tema arriba.';
+                feedback.style.display = 'block';
+                feedback.style.color = '#b71c1c';
+                feedback.style.background = '#ffebee';
+                feedback.style.padding = '0.5rem 1rem';
+                feedback.style.borderRadius = '6px';
+                feedback.style.marginTop = '0.5rem';
+            }
+        });
+
+        const resultEl = document.getElementById(quizId + '-result');
+        resultEl.style.display = 'block';
+        resultEl.textContent = `Resultado: ${correct} de ${total} correctas`;
+        if (correct === total) {
+            resultEl.style.background = '#e8f5e9';
+            resultEl.textContent += ' \uD83C\uDF89 \u00a1Perfecto!';
+        } else if (correct >= total / 2) {
+            resultEl.style.background = '#fff3e0';
+            resultEl.textContent += ' \uD83D\uDC4D \u00a1Buen intento!';
+        } else {
+            resultEl.style.background = '#fffde7';
+            resultEl.textContent += ' \uD83D\uDCD6 Repasa el material e intenta de nuevo.';
+        }
+    }
+
+    function resetMiniQuiz(quizId) {
+        const container = document.getElementById(quizId);
+        container.querySelectorAll('input[type="radio"]').forEach(r => r.checked = false);
+        container.querySelectorAll('.question').forEach(q => {
+            q.style.borderLeft = '';
+            q.querySelector('.feedback').style.display = 'none';
+        });
+        document.getElementById(quizId + '-result').style.display = 'none';
+    }
+    </script>
+</body>
+</html>

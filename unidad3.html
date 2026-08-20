@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unidad 3 - Condicionales | Java desde Cero</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header class="site-header">
+        <nav class="nav-container">
+            <a href="index.html" class="nav-brand">&#9749; Java desde Cero</a>
+            <ul class="nav-links">
+                <li><a href="index.html">Inicio</a></li>
+                <li><a href="unidad1.html">U1</a></li>
+                <li><a href="unidad2.html">U2</a></li>
+                <li><a href="unidad3.html"><strong>U3</strong></a></li>
+                <li><a href="unidad4.html">U4</a></li>
+                <li><a href="unidad5.html">U5</a></li>
+                <li><a href="unidad6.html">U6</a></li>
+                <li><a href="unidad7.html">U7</a></li>
+                <li><a href="evaluacion.html">Evaluaci&oacute;n</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="main-content">
+        <h1>Unidad 3: Condicionales (Toma de Decisiones)</h1>
+
+        <div class="toc">
+            <h4>&#128203; Contenido de esta unidad</h4>
+            <ol>
+                <li><a href="#que-son">&iquest;Qu&eacute; son los condicionales?</a></li>
+                <li><a href="#operadores-comparacion">Operadores de comparaci&oacute;n</a></li>
+                <li><a href="#operadores-logicos">Operadores l&oacute;gicos (AND, OR, NOT)</a></li>
+                <li><a href="#if-else">if, else if, else</a></li>
+                <li><a href="#switch">switch</a></li>
+                <li><a href="#operador-ternario">Operador ternario</a></li>
+                <li><a href="#ejercicio">Ejercicio integrador</a></li>
+            </ol>
+        </div>
+
+        <p>Hasta ahora tus programas se ejecutan de arriba a abajo, l&iacute;nea por l&iacute;nea, sin desviarse. Pero la vida real no funciona as&iacute;: un mesero no hace lo mismo con un cliente VIP que con uno nuevo. En esta unidad aprender&aacute;s a que tu programa <strong>tome decisiones</strong>.</p>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 1: ¿QUÉ SON LOS CONDICIONALES? -->
+        <!-- ============================================ -->
+        <h2 id="que-son">3.1 &iquest;Qu&eacute; son los condicionales?</h2>
+
+        <div class="concept-box">
+            <h4>&#128196; Definici&oacute;n</h4>
+            <p>Un <strong>condicional</strong> es una estructura que permite ejecutar diferentes bloques de c&oacute;digo dependiendo de si una condici&oacute;n es <strong>verdadera</strong> o <strong>falsa</strong>. Es la forma en que un programa "decide" qu&eacute; hacer.</p>
+        </div>
+
+        <div class="analogy-box">
+            <h4>&#128049; Analog&iacute;a: Las reglas del Michi Caf&eacute;</h4>
+            <p>El manual del mesero del Michi Caf&eacute; dice:</p>
+            <ul>
+                <li><strong>SI</strong> el cliente tiene m&aacute;s de 200 puntos &rarr; ofrecer descuento del 10%</li>
+                <li><strong>SI</strong> es antes de las 11am &rarr; ofrecer el men&uacute; de desayuno</li>
+                <li><strong>SI</strong> no hay leche de almendras &rarr; sugerir leche de avena</li>
+                <li><strong>SI NO</strong> (en cualquier otro caso) &rarr; atender normalmente</li>
+            </ul>
+            <p>Cada <strong>"SI"</strong> es un condicional. El mesero eval&uacute;a una condici&oacute;n y decide qu&eacute; hacer.</p>
+        </div>
+
+        <div class="diagram">
+            <h4>Flujo de un condicional</h4>
+            <div class="diagram-row">
+                <div class="diagram-box secondary">&iquest;La condici&oacute;n es verdadera?</div>
+            </div>
+            <div class="diagram-row">
+                <div class="diagram-box accent">S&Iacute; &rarr; Ejecuta bloque A</div>
+                <div class="diagram-box">NO &rarr; Ejecuta bloque B</div>
+            </div>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 2: OPERADORES DE COMPARACIÓN -->
+        <!-- ============================================ -->
+        <h2 id="operadores-comparacion">3.2 Operadores de Comparaci&oacute;n</h2>
+
+        <p>Para que un programa decida, necesita <strong>comparar valores</strong>. Los operadores de comparaci&oacute;n siempre devuelven <code>true</code> (verdadero) o <code>false</code> (falso).</p>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Operador</th>
+                    <th>Significado</th>
+                    <th>Ejemplo</th>
+                    <th>Resultado</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><code>==</code></td>
+                    <td>Es igual a</td>
+                    <td><code>5 == 5</code></td>
+                    <td><code>true</code></td>
+                </tr>
+                <tr>
+                    <td><code>!=</code></td>
+                    <td>Es diferente de</td>
+                    <td><code>5 != 3</code></td>
+                    <td><code>true</code></td>
+                </tr>
+                <tr>
+                    <td><code>&gt;</code></td>
+                    <td>Mayor que</td>
+                    <td><code>10 &gt; 5</code></td>
+                    <td><code>true</code></td>
+                </tr>
+                <tr>
+                    <td><code>&lt;</code></td>
+                    <td>Menor que</td>
+                    <td><code>3 &lt; 8</code></td>
+                    <td><code>true</code></td>
+                </tr>
+                <tr>
+                    <td><code>&gt;=</code></td>
+                    <td>Mayor o igual que</td>
+                    <td><code>5 &gt;= 5</code></td>
+                    <td><code>true</code></td>
+                </tr>
+                <tr>
+                    <td><code>&lt;=</code></td>
+                    <td>Menor o igual que</td>
+                    <td><code>4 &lt;= 3</code></td>
+                    <td><code>false</code></td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="warning-box">
+            <h4>&#9888;&#65039; Error cl&aacute;sico: <code>=</code> vs <code>==</code></h4>
+            <ul>
+                <li><code>=</code> es <strong>asignaci&oacute;n</strong> (guardar un valor): <code>puntos = 100;</code></li>
+                <li><code>==</code> es <strong>comparaci&oacute;n</strong> (preguntar si son iguales): <code>puntos == 100</code></li>
+            </ul>
+            <p>Si usas <code>=</code> donde deber&iacute;a ir <code>==</code>, no est&aacute;s comparando, est&aacute;s cambiando el valor. Java te marcar&aacute; error en la mayor&iacute;a de los casos.</p>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; Probando comparaciones</h4>
+<pre><code><span class="type">int</span> puntos = <span class="number">150</span>;
+<span class="type">double</span> precio = <span class="number">55.0</span>;
+
+System.out.println(puntos &gt; <span class="number">100</span>);    <span class="comment">// true</span>
+System.out.println(puntos == <span class="number">200</span>);   <span class="comment">// false</span>
+System.out.println(precio &lt;= <span class="number">60.0</span>);  <span class="comment">// true</span>
+System.out.println(puntos != <span class="number">0</span>);     <span class="comment">// true</span></code></pre>
+        </div>
+
+        <h3>Comparar Strings (texto)</h3>
+
+        <div class="warning-box">
+            <h4>&#9888;&#65039; NUNCA uses <code>==</code> para comparar Strings</h4>
+            <p>Para comparar texto en Java, usa el m&eacute;todo <code>.equals()</code>:</p>
+<pre><code><span class="type">String</span> bebida = <span class="string">"Latte"</span>;
+
+<span class="comment">// CORRECTO:</span>
+<span class="keyword">if</span> (bebida.equals(<span class="string">"Latte"</span>)) { ... }
+
+<span class="comment">// INCORRECTO (puede fallar):</span>
+<span class="keyword">if</span> (bebida == <span class="string">"Latte"</span>) { ... }
+
+<span class="comment">// Ignorar may&uacute;sculas/min&uacute;sculas:</span>
+<span class="keyword">if</span> (bebida.equalsIgnoreCase(<span class="string">"latte"</span>)) { ... }</code></pre>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 3: OPERADORES LÓGICOS -->
+        <!-- ============================================ -->
+        <h2 id="operadores-logicos">3.3 Operadores L&oacute;gicos (AND, OR, NOT)</h2>
+
+        <p>Los operadores l&oacute;gicos permiten <strong>combinar</strong> varias condiciones en una sola:</p>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Operador</th>
+                    <th>Nombre</th>
+                    <th>Significado</th>
+                    <th>Ejemplo</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><code>&amp;&amp;</code></td>
+                    <td>AND (Y)</td>
+                    <td>Ambas condiciones deben ser verdaderas</td>
+                    <td><code>edad &gt;= 18 &amp;&amp; tieneID</code></td>
+                </tr>
+                <tr>
+                    <td><code>||</code></td>
+                    <td>OR (O)</td>
+                    <td>Al menos una condici&oacute;n debe ser verdadera</td>
+                    <td><code>esVIP || tieneCupon</code></td>
+                </tr>
+                <tr>
+                    <td><code>!</code></td>
+                    <td>NOT (NO)</td>
+                    <td>Invierte el valor: true &rarr; false, false &rarr; true</td>
+                    <td><code>!cafeAbierto</code></td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="analogy-box">
+            <h4>&#128049; Analog&iacute;a</h4>
+            <ul>
+                <li><strong>AND (<code>&amp;&amp;</code>):</strong> "Si el cliente tiene 200+ puntos <strong>Y</strong> es martes" &rarr; ambas deben cumplirse para dar el descuento.</li>
+                <li><strong>OR (<code>||</code>):</strong> "Si es empleado <strong>O</strong> es cliente VIP" &rarr; basta que cumpla una para entrar gratis.</li>
+                <li><strong>NOT (<code>!</code>):</strong> "Si <strong>NO</strong> hay leche" &rarr; invierte la condici&oacute;n.</li>
+            </ul>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; Tabla de verdad r&aacute;pida</h4>
+            <table>
+                <thead>
+                    <tr><th>A</th><th>B</th><th>A &amp;&amp; B</th><th>A || B</th><th>!A</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>true</td><td>true</td><td>true</td><td>true</td><td>false</td></tr>
+                    <tr><td>true</td><td>false</td><td>false</td><td>true</td><td>false</td></tr>
+                    <tr><td>false</td><td>true</td><td>false</td><td>true</td><td>true</td></tr>
+                    <tr><td>false</td><td>false</td><td>false</td><td>false</td><td>true</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 4: IF, ELSE IF, ELSE -->
+        <!-- ============================================ -->
+        <h2 id="if-else">3.4 if, else if, else</h2>
+
+        <div class="concept-box">
+            <h4>&#128196; Sintaxis</h4>
+<pre><code><span class="comment">// Solo if (hace algo si se cumple, si no, no hace nada)</span>
+<span class="keyword">if</span> (condicion) {
+    <span class="comment">// se ejecuta si condicion es true</span>
+}
+
+<span class="comment">// if + else (dos caminos posibles)</span>
+<span class="keyword">if</span> (condicion) {
+    <span class="comment">// camino A: condici&oacute;n verdadera</span>
+} <span class="keyword">else</span> {
+    <span class="comment">// camino B: condici&oacute;n falsa</span>
+}
+
+<span class="comment">// if + else if + else (m&uacute;ltiples caminos)</span>
+<span class="keyword">if</span> (condicion1) {
+    <span class="comment">// si condicion1 es true</span>
+} <span class="keyword">else if</span> (condicion2) {
+    <span class="comment">// si condicion2 es true</span>
+} <span class="keyword">else if</span> (condicion3) {
+    <span class="comment">// si condicion3 es true</span>
+} <span class="keyword">else</span> {
+    <span class="comment">// si ninguna se cumpli&oacute;</span>
+}</code></pre>
+        </div>
+
+        <h3>Ejemplo 1: Descuento por puntos</h3>
+
+        <div class="example-box">
+            <h4>&#9989; Programa: Sistema de descuentos del Michi Caf&eacute;</h4>
+<pre><code><span class="keyword">import</span> java.util.Scanner;
+
+<span class="keyword">public class</span> <span class="type">Descuentos</span> {
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) {
+        <span class="type">Scanner</span> teclado = <span class="keyword">new</span> <span class="type">Scanner</span>(System.in);
+
+        System.out.print(<span class="string">"&iquest;Cu&aacute;ntos puntos tiene el cliente? "</span>);
+        <span class="type">int</span> puntos = teclado.nextInt();
+
+        <span class="keyword">if</span> (puntos &gt;= <span class="number">300</span>) {
+            System.out.println(<span class="string">"&#11088; Cliente ORO: 20% de descuento"</span>);
+        } <span class="keyword">else if</span> (puntos &gt;= <span class="number">150</span>) {
+            System.out.println(<span class="string">"&#11088; Cliente PLATA: 10% de descuento"</span>);
+        } <span class="keyword">else if</span> (puntos &gt;= <span class="number">50</span>) {
+            System.out.println(<span class="string">"Cliente BRONCE: 5% de descuento"</span>);
+        } <span class="keyword">else</span> {
+            System.out.println(<span class="string">"Cliente NUEVO: sin descuento (sigue acumulando)"</span>);
+        }
+
+        teclado.close();
+    }
+}</code></pre>
+            <p><strong>Ejecuci&oacute;n con 150 puntos:</strong></p>
+<pre><code>&iquest;Cu&aacute;ntos puntos tiene el cliente? 150
+&#11088; Cliente PLATA: 10% de descuento</code></pre>
+        </div>
+
+        <div class="info-box">
+            <h4>&#128161; &iquest;C&oacute;mo se eval&uacute;a?</h4>
+            <p>Java revisa las condiciones <strong>de arriba a abajo</strong>. En cuanto encuentra una verdadera, ejecuta ese bloque y <strong>salta todo lo dem&aacute;s</strong>. Por eso el orden importa: pon las condiciones m&aacute;s restrictivas primero.</p>
+        </div>
+
+        <h3>Ejemplo 2: Validar horario de atenci&oacute;n</h3>
+
+        <div class="example-box">
+            <h4>&#9989; Usando AND y OR en condiciones</h4>
+<pre><code><span class="type">int</span> hora = <span class="number">14</span>;
+<span class="type">boolean</span> esDomingo = <span class="keyword">false</span>;
+
+<span class="keyword">if</span> (esDomingo) {
+    System.out.println(<span class="string">"El Michi Caf&eacute; est&aacute; cerrado los domingos"</span>);
+} <span class="keyword">else if</span> (hora &gt;= <span class="number">8</span> &amp;&amp; hora &lt;= <span class="number">21</span>) {
+    System.out.println(<span class="string">"&iexcl;Estamos abiertos! Pasa y pide tu bebida"</span>);
+} <span class="keyword">else</span> {
+    System.out.println(<span class="string">"Estamos cerrados. Horario: 8am a 9pm"</span>);
+}</code></pre>
+        </div>
+
+        <h3>Ejemplo 3: Condicionales anidados</h3>
+
+        <div class="example-box">
+            <h4>&#9989; Un if dentro de otro if</h4>
+<pre><code><span class="type">boolean</span> clienteRegistrado = <span class="keyword">true</span>;
+<span class="type">int</span> puntos = <span class="number">200</span>;
+<span class="type">boolean</span> esMartes = <span class="keyword">true</span>;
+
+<span class="keyword">if</span> (clienteRegistrado) {
+    System.out.println(<span class="string">"Bienvenido de vuelta"</span>);
+
+    <span class="keyword">if</span> (puntos &gt;= <span class="number">150</span> &amp;&amp; esMartes) {
+        System.out.println(<span class="string">"&iexcl;Hoy es martes de puntos dobles!"</span>);
+        puntos *= <span class="number">2</span>;
+    }
+
+    System.out.println(<span class="string">"Tus puntos: "</span> + puntos);
+} <span class="keyword">else</span> {
+    System.out.println(<span class="string">"Bienvenido. &iquest;Deseas registrarte?"</span>);
+}</code></pre>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 5: SWITCH -->
+        <!-- ============================================ -->
+        <h2 id="switch">3.5 switch</h2>
+
+        <div class="concept-box">
+            <h4>&#128196; Definici&oacute;n</h4>
+            <p><code>switch</code> es una estructura que compara <strong>una variable</strong> contra m&uacute;ltiples valores posibles. Es &uacute;til cuando tienes muchas opciones exactas (como un men&uacute;). Es m&aacute;s limpio que escribir muchos <code>else if</code> con <code>==</code>.</p>
+        </div>
+
+        <div class="concept-box">
+            <h4>&#128196; Sintaxis</h4>
+<pre><code><span class="keyword">switch</span> (variable) {
+    <span class="keyword">case</span> valor1:
+        <span class="comment">// c&oacute;digo si variable == valor1</span>
+        <span class="keyword">break</span>;
+    <span class="keyword">case</span> valor2:
+        <span class="comment">// c&oacute;digo si variable == valor2</span>
+        <span class="keyword">break</span>;
+    <span class="keyword">case</span> valor3:
+        <span class="comment">// c&oacute;digo si variable == valor3</span>
+        <span class="keyword">break</span>;
+    <span class="keyword">default</span>:
+        <span class="comment">// c&oacute;digo si no coincide con ninguno</span>
+}</code></pre>
+        </div>
+
+        <div class="analogy-box">
+            <h4>&#128049; Analog&iacute;a</h4>
+            <p><code>switch</code> es como un <strong>men&uacute; con opciones numeradas</strong>. El cliente dice un n&uacute;mero y el sistema ejecuta la opci&oacute;n correspondiente. Si dice un n&uacute;mero que no existe, cae en <code>default</code> ("opci&oacute;n no v&aacute;lida").</p>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; Programa: Men&uacute; de bebidas con switch</h4>
+<pre><code><span class="keyword">import</span> java.util.Scanner;
+
+<span class="keyword">public class</span> <span class="type">MenuBebidas</span> {
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) {
+        <span class="type">Scanner</span> teclado = <span class="keyword">new</span> <span class="type">Scanner</span>(System.in);
+
+        System.out.println(<span class="string">"=== MEN&Uacute; MICHI CAF&Eacute; ==="</span>);
+        System.out.println(<span class="string">"1. Espresso      - $40"</span>);
+        System.out.println(<span class="string">"2. Latte          - $55"</span>);
+        System.out.println(<span class="string">"3. Capuccino      - $50"</span>);
+        System.out.println(<span class="string">"4. Chocolate      - $45"</span>);
+        System.out.print(<span class="string">"\nElige una opci&oacute;n (1-4): "</span>);
+
+        <span class="type">int</span> opcion = teclado.nextInt();
+        <span class="type">String</span> bebida;
+        <span class="type">double</span> precio;
+
+        <span class="keyword">switch</span> (opcion) {
+            <span class="keyword">case</span> <span class="number">1</span>:
+                bebida = <span class="string">"Espresso"</span>;
+                precio = <span class="number">40.0</span>;
+                <span class="keyword">break</span>;
+            <span class="keyword">case</span> <span class="number">2</span>:
+                bebida = <span class="string">"Latte"</span>;
+                precio = <span class="number">55.0</span>;
+                <span class="keyword">break</span>;
+            <span class="keyword">case</span> <span class="number">3</span>:
+                bebida = <span class="string">"Capuccino"</span>;
+                precio = <span class="number">50.0</span>;
+                <span class="keyword">break</span>;
+            <span class="keyword">case</span> <span class="number">4</span>:
+                bebida = <span class="string">"Chocolate"</span>;
+                precio = <span class="number">45.0</span>;
+                <span class="keyword">break</span>;
+            <span class="keyword">default</span>:
+                bebida = <span class="string">"Desconocida"</span>;
+                precio = <span class="number">0</span>;
+                System.out.println(<span class="string">"Opci&oacute;n no v&aacute;lida"</span>);
+        }
+
+        <span class="keyword">if</span> (precio &gt; <span class="number">0</span>) {
+            System.out.println(<span class="string">"\nPedido: "</span> + bebida);
+            System.out.println(<span class="string">"Total: $"</span> + precio);
+        }
+
+        teclado.close();
+    }
+}</code></pre>
+            <p><strong>Ejecuci&oacute;n:</strong></p>
+<pre><code>=== MEN&Uacute; MICHI CAF&Eacute; ===
+1. Espresso      - $40
+2. Latte          - $55
+3. Capuccino      - $50
+4. Chocolate      - $45
+
+Elige una opci&oacute;n (1-4): 2
+
+Pedido: Latte
+Total: $55.0</code></pre>
+        </div>
+
+        <div class="warning-box">
+            <h4>&#9888;&#65039; No olvides el <code>break</code></h4>
+            <p>Si omites <code>break</code>, Java sigue ejecutando los siguientes <code>case</code> aunque no coincidan (esto se llama "fall-through"). Siempre pon <code>break;</code> al final de cada caso a menos que intencionalmente quieras ese comportamiento.</p>
+        </div>
+
+        <h3>switch con Strings (Java 7+)</h3>
+
+        <div class="example-box">
+            <h4>&#9989; Tambi&eacute;n puedes usar switch con texto</h4>
+<pre><code><span class="type">String</span> talla = <span class="string">"grande"</span>;
+<span class="type">double</span> precioExtra;
+
+<span class="keyword">switch</span> (talla) {
+    <span class="keyword">case</span> <span class="string">"chico"</span>:
+        precioExtra = <span class="number">0</span>;
+        <span class="keyword">break</span>;
+    <span class="keyword">case</span> <span class="string">"mediano"</span>:
+        precioExtra = <span class="number">10</span>;
+        <span class="keyword">break</span>;
+    <span class="keyword">case</span> <span class="string">"grande"</span>:
+        precioExtra = <span class="number">20</span>;
+        <span class="keyword">break</span>;
+    <span class="keyword">default</span>:
+        precioExtra = <span class="number">0</span>;
+        System.out.println(<span class="string">"Talla no disponible"</span>);
+}
+
+System.out.println(<span class="string">"Extra por talla: $"</span> + precioExtra);</code></pre>
+        </div>
+
+        <h3>&iquest;Cu&aacute;ndo usar if vs switch?</h3>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Usa <code>if / else if</code></th>
+                    <th>Usa <code>switch</code></th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Comparaciones con rangos (<code>&gt;</code>, <code>&lt;</code>, <code>&gt;=</code>)</td>
+                    <td>Comparar una variable contra valores exactos</td>
+                </tr>
+                <tr>
+                    <td>Condiciones complejas con AND/OR</td>
+                    <td>Men&uacute;s de opciones (1, 2, 3...)</td>
+                </tr>
+                <tr>
+                    <td>Comparar diferentes variables</td>
+                    <td>Una sola variable con m&uacute;ltiples posibilidades</td>
+                </tr>
+                <tr>
+                    <td>Pocas opciones (2-3)</td>
+                    <td>Muchas opciones (4+)</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 6: OPERADOR TERNARIO -->
+        <!-- ============================================ -->
+        <h2 id="operador-ternario">3.6 Operador Ternario</h2>
+
+        <div class="concept-box">
+            <h4>&#128196; Definici&oacute;n</h4>
+            <p>El <strong>operador ternario</strong> es un atajo para un <code>if/else</code> simple que asigna un valor. Se escribe en una sola l&iacute;nea.</p>
+<pre><code><span class="type">tipo</span> variable = (condicion) ? valorSiTrue : valorSiFalse;</code></pre>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; Ejemplo</h4>
+<pre><code><span class="type">int</span> puntos = <span class="number">200</span>;
+
+<span class="comment">// Con if/else (4 l&iacute;neas)</span>
+<span class="type">String</span> categoria;
+<span class="keyword">if</span> (puntos &gt;= <span class="number">150</span>) {
+    categoria = <span class="string">"VIP"</span>;
+} <span class="keyword">else</span> {
+    categoria = <span class="string">"Regular"</span>;
+}
+
+<span class="comment">// Con ternario (1 l&iacute;nea, mismo resultado)</span>
+<span class="type">String</span> categoria2 = (puntos &gt;= <span class="number">150</span>) ? <span class="string">"VIP"</span> : <span class="string">"Regular"</span>;
+
+System.out.println(categoria2);  <span class="comment">// "VIP"</span></code></pre>
+        </div>
+
+        <div class="info-box">
+            <h4>&#128161; &iquest;Cu&aacute;ndo usar el ternario?</h4>
+            <p>&Uacute;salo solo para decisiones simples de dos opciones. Si la l&oacute;gica es compleja, un <code>if/else</code> regular es m&aacute;s legible. La legibilidad siempre gana sobre la brevedad.</p>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 7: EJERCICIO INTEGRADOR -->
+        <!-- ============================================ -->
+        <h2 id="ejercicio">3.7 Ejercicio Integrador</h2>
+
+        <div class="example-box">
+            <h4>&#127919; Programa completo: Caja registradora del Michi Caf&eacute;</h4>
+            <p>Este programa combina todo lo aprendido: variables, operadores, Scanner, if/else y switch.</p>
+<pre><code><span class="keyword">import</span> java.util.Scanner;
+
+<span class="keyword">public class</span> <span class="type">CajaRegistradora</span> {
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) {
+        <span class="type">Scanner</span> teclado = <span class="keyword">new</span> <span class="type">Scanner</span>(System.in);
+        <span class="keyword">final</span> <span class="type">double</span> IVA = <span class="number">0.16</span>;
+
+        <span class="comment">// Datos del cliente</span>
+        System.out.print(<span class="string">"Nombre del cliente: "</span>);
+        <span class="type">String</span> nombre = teclado.nextLine();
+
+        System.out.print(<span class="string">"Puntos acumulados: "</span>);
+        <span class="type">int</span> puntos = teclado.nextInt();
+
+        <span class="comment">// Men&uacute;</span>
+        System.out.println(<span class="string">"\n--- MEN&Uacute; ---"</span>);
+        System.out.println(<span class="string">"1. Espresso ($40)  2. Latte ($55)  3. Capuccino ($50)"</span>);
+        System.out.print(<span class="string">"Opci&oacute;n: "</span>);
+        <span class="type">int</span> opcion = teclado.nextInt();
+
+        System.out.print(<span class="string">"Cantidad: "</span>);
+        <span class="type">int</span> cantidad = teclado.nextInt();
+
+        <span class="comment">// Determinar bebida y precio con switch</span>
+        <span class="type">String</span> bebida;
+        <span class="type">double</span> precioUnitario;
+
+        <span class="keyword">switch</span> (opcion) {
+            <span class="keyword">case</span> <span class="number">1</span>: bebida = <span class="string">"Espresso"</span>;  precioUnitario = <span class="number">40</span>; <span class="keyword">break</span>;
+            <span class="keyword">case</span> <span class="number">2</span>: bebida = <span class="string">"Latte"</span>;     precioUnitario = <span class="number">55</span>; <span class="keyword">break</span>;
+            <span class="keyword">case</span> <span class="number">3</span>: bebida = <span class="string">"Capuccino"</span>; precioUnitario = <span class="number">50</span>; <span class="keyword">break</span>;
+            <span class="keyword">default</span>: bebida = <span class="string">"?"</span>; precioUnitario = <span class="number">0</span>;
+        }
+
+        <span class="comment">// Calcular descuento con if/else if</span>
+        <span class="type">double</span> descuento;
+        <span class="type">String</span> nivel;
+
+        <span class="keyword">if</span> (puntos &gt;= <span class="number">300</span>) {
+            descuento = <span class="number">0.20</span>;
+            nivel = <span class="string">"ORO"</span>;
+        } <span class="keyword">else if</span> (puntos &gt;= <span class="number">150</span>) {
+            descuento = <span class="number">0.10</span>;
+            nivel = <span class="string">"PLATA"</span>;
+        } <span class="keyword">else</span> {
+            descuento = <span class="number">0.0</span>;
+            nivel = <span class="string">"NUEVO"</span>;
+        }
+
+        <span class="comment">// C&aacute;lculos</span>
+        <span class="type">double</span> subtotal = precioUnitario * cantidad;
+        <span class="type">double</span> montoDescuento = subtotal * descuento;
+        <span class="type">double</span> subtotalConDescuento = subtotal - montoDescuento;
+        <span class="type">double</span> iva = subtotalConDescuento * IVA;
+        <span class="type">double</span> total = subtotalConDescuento + iva;
+        <span class="type">int</span> puntosGanados = (<span class="type">int</span>) (total / <span class="number">10</span>);
+
+        <span class="comment">// Ticket</span>
+        System.out.println(<span class="string">"\n==============================="</span>);
+        System.out.println(<span class="string">"    TICKET - MICHI CAF&Eacute;"</span>);
+        System.out.println(<span class="string">"==============================="</span>);
+        System.out.println(<span class="string">"Cliente: "</span> + nombre + <span class="string">" ("</span> + nivel + <span class="string">")"</span>);
+        System.out.println(<span class="string">"Bebida:  "</span> + bebida + <span class="string">" x"</span> + cantidad);
+        System.out.println(<span class="string">"Subtotal:    $"</span> + subtotal);
+        <span class="keyword">if</span> (descuento &gt; <span class="number">0</span>) {
+            System.out.println(<span class="string">"Descuento "</span> + (<span class="type">int</span>)(descuento*<span class="number">100</span>) + <span class="string">"%: -$"</span> + montoDescuento);
+        }
+        System.out.println(<span class="string">"IVA (16%):   $"</span> + iva);
+        System.out.println(<span class="string">"-------------------------------"</span>);
+        System.out.println(<span class="string">"TOTAL:       $"</span> + total);
+        System.out.println(<span class="string">"Puntos ganados: +"</span> + puntosGanados);
+        System.out.println(<span class="string">"==============================="</span>);
+
+        teclado.close();
+    }
+}</code></pre>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- MINI QUIZ -->
+        <!-- ============================================ -->
+        <h2>&#128221; Mini Quiz - Unidad 3</h2>
+        <p>Comprueba tu comprensi&oacute;n antes de avanzar.</p>
+
+        <div id="quiz3" class="quiz-mini">
+            <div class="question" data-correct="c">
+                <h4><span class="q-number">1</span>&iquest;Qu&eacute; operador usas para verificar si dos valores son iguales?</h4>
+                <label><input type="radio" name="u3q1" value="a"> <code>=</code> (asignaci&oacute;n)</label>
+                <label><input type="radio" name="u3q1" value="b"> <code>=!</code></label>
+                <label><input type="radio" name="u3q1" value="c"> <code>==</code> (doble igual)</label>
+                <div class="feedback"></div>
+            </div>
+
+            <div class="question" data-correct="b">
+                <h4><span class="q-number">2</span>&iquest;Qu&eacute; significa <code>&amp;&amp;</code> (AND)?</h4>
+                <label><input type="radio" name="u3q2" value="a"> Al menos una condici&oacute;n debe ser verdadera</label>
+                <label><input type="radio" name="u3q2" value="b"> AMBAS condiciones deben ser verdaderas para que el resultado sea true</label>
+                <label><input type="radio" name="u3q2" value="c"> Invierte el valor de la condici&oacute;n</label>
+                <div class="feedback"></div>
+            </div>
+
+            <div class="question" data-correct="a">
+                <h4><span class="q-number">3</span>&iquest;Qu&eacute; pasa si olvidas el <code>break</code> en un <code>switch</code>?</h4>
+                <label><input type="radio" name="u3q3" value="a"> Java sigue ejecutando los siguientes <code>case</code> aunque no coincidan (fall-through)</label>
+                <label><input type="radio" name="u3q3" value="b"> El programa se detiene con un error</label>
+                <label><input type="radio" name="u3q3" value="c"> No pasa nada, el break es opcional y decorativo</label>
+                <div class="feedback"></div>
+            </div>
+
+            <div style="text-align: center; margin: 1.5rem 0;">
+                <button onclick="checkMiniQuiz('quiz3')" style="padding: 0.7rem 1.5rem; background: #e65100; color: white; border: none; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer;">&#128203; Ver Resultados</button>
+                <button onclick="resetMiniQuiz('quiz3')" style="padding: 0.7rem 1.5rem; background: #616161; color: white; border: none; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; margin-left: 0.5rem;">&#128260; Reintentar</button>
+            </div>
+            <div class="mini-quiz-result" id="quiz3-result" style="display:none; text-align:center; padding:1rem; background:#fff3e0; border-radius:8px; font-weight:600; margin-bottom:1rem;"></div>
+        </div>
+
+        <!-- Navegación -->
+        <div class="page-nav">
+            <a href="unidad2.html">&larr; Unidad 2: Variables y Operadores</a>
+            <a href="unidad4.html">Unidad 4: Ciclos (Loops) &rarr;</a>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <p>Unidad 3 &mdash; Condicionales | <a href="index.html">Volver al &iacute;ndice</a></p>
+    </footer>
+
+    <script>
+    function checkMiniQuiz(quizId) {
+        const container = document.getElementById(quizId);
+        const questions = container.querySelectorAll('.question');
+        let correct = 0;
+        const total = questions.length;
+
+        questions.forEach((q, i) => {
+            const correctAnswer = q.dataset.correct;
+            const name = q.querySelector('input[type="radio"]').name;
+            const selected = document.querySelector(`input[name="${name}"]:checked`);
+            const feedback = q.querySelector('.feedback');
+
+            q.style.borderLeft = '';
+            feedback.style.display = 'none';
+
+            if (selected && selected.value === correctAnswer) {
+                correct++;
+                q.style.borderLeft = '4px solid #2e7d32';
+                feedback.textContent = '\u2713 \u00a1Correcto!';
+                feedback.style.display = 'block';
+                feedback.style.color = '#1b5e20';
+                feedback.style.background = '#e8f5e9';
+                feedback.style.padding = '0.5rem 1rem';
+                feedback.style.borderRadius = '6px';
+                feedback.style.marginTop = '0.5rem';
+            } else {
+                q.style.borderLeft = '4px solid #c62828';
+                feedback.textContent = '\u2717 Incorrecto. Revisa el tema arriba.';
+                feedback.style.display = 'block';
+                feedback.style.color = '#b71c1c';
+                feedback.style.background = '#ffebee';
+                feedback.style.padding = '0.5rem 1rem';
+                feedback.style.borderRadius = '6px';
+                feedback.style.marginTop = '0.5rem';
+            }
+        });
+
+        const resultEl = document.getElementById(quizId + '-result');
+        resultEl.style.display = 'block';
+        resultEl.textContent = `Resultado: ${correct} de ${total} correctas`;
+        if (correct === total) {
+            resultEl.style.background = '#e8f5e9';
+            resultEl.textContent += ' \uD83C\uDF89 \u00a1Perfecto!';
+        } else if (correct >= total / 2) {
+            resultEl.style.background = '#fff3e0';
+            resultEl.textContent += ' \uD83D\uDC4D \u00a1Buen intento!';
+        } else {
+            resultEl.style.background = '#fffde7';
+            resultEl.textContent += ' \uD83D\uDCD6 Repasa el material e intenta de nuevo.';
+        }
+    }
+
+    function resetMiniQuiz(quizId) {
+        const container = document.getElementById(quizId);
+        container.querySelectorAll('input[type="radio"]').forEach(r => r.checked = false);
+        container.querySelectorAll('.question').forEach(q => {
+            q.style.borderLeft = '';
+            q.querySelector('.feedback').style.display = 'none';
+        });
+        document.getElementById(quizId + '-result').style.display = 'none';
+    }
+    </script>
+</body>
+</html>

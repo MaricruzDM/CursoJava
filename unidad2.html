@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unidad 2 - Variables, Tipos de Datos y Operadores | Java desde Cero</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header class="site-header">
+        <nav class="nav-container">
+            <a href="index.html" class="nav-brand">&#9749; Java desde Cero</a>
+            <ul class="nav-links">
+                <li><a href="index.html">Inicio</a></li>
+                <li><a href="unidad1.html">U1</a></li>
+                <li><a href="unidad2.html"><strong>U2</strong></a></li>
+                <li><a href="unidad3.html">U3</a></li>
+                <li><a href="unidad4.html">U4</a></li>
+                <li><a href="unidad5.html">U5</a></li>
+                <li><a href="unidad6.html">U6</a></li>
+                <li><a href="unidad7.html">U7</a></li>
+                <li><a href="evaluacion.html">Evaluaci&oacute;n</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="main-content">
+        <h1>Unidad 2: Variables, Tipos de Datos y Operadores</h1>
+
+        <div class="toc">
+            <h4>&#128203; Contenido de esta unidad</h4>
+            <ol>
+                <li><a href="#variables">&iquest;Qu&eacute; es una variable?</a></li>
+                <li><a href="#tipos">Tipos de datos en Java</a></li>
+                <li><a href="#declarar">Declarar y asignar variables</a></li>
+                <li><a href="#constantes">Constantes (final)</a></li>
+                <li><a href="#operadores-aritmeticos">Operadores aritm&eacute;ticos</a></li>
+                <li><a href="#operadores-asignacion">Operadores de asignaci&oacute;n</a></li>
+                <li><a href="#concatenacion">Concatenaci&oacute;n de texto</a></li>
+                <li><a href="#entrada">Leer datos del usuario (Scanner)</a></li>
+            </ol>
+        </div>
+
+        <p>En la unidad anterior imprimiste texto fijo en pantalla. Pero un programa &uacute;til necesita <strong>recordar informaci&oacute;n</strong>: el nombre del cliente, el precio de una bebida, cu&aacute;ntos puntos tiene. Para eso existen las <strong>variables</strong>.</p>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 1: ¿QUÉ ES UNA VARIABLE? -->
+        <!-- ============================================ -->
+        <h2 id="variables">2.1 &iquest;Qu&eacute; es una variable?</h2>
+
+        <div class="concept-box">
+            <h4>&#128196; Definici&oacute;n</h4>
+            <p>Una <strong>variable</strong> es un espacio en la memoria de la computadora donde guardas un dato con un nombre. Puedes leer ese dato, modificarlo y usarlo en c&aacute;lculos. Piensa en ella como una <strong>caja etiquetada</strong> que almacena un valor.</p>
+        </div>
+
+        <div class="analogy-box">
+            <h4>&#128049; Analog&iacute;a: Los frascos del Michi Caf&eacute;</h4>
+            <p>En la cocina del Michi Caf&eacute; hay frascos de vidrio con etiquetas:</p>
+            <ul>
+                <li>Un frasco etiquetado <strong>"az&uacute;car"</strong> &rarr; contiene az&uacute;car</li>
+                <li>Un frasco etiquetado <strong>"cafe"</strong> &rarr; contiene granos de caf&eacute;</li>
+                <li>Un frasco etiquetado <strong>"precioLatte"</strong> &rarr; contiene el n&uacute;mero 55</li>
+            </ul>
+            <p>La <strong>etiqueta</strong> es el nombre de la variable. El <strong>contenido</strong> es el valor. Puedes vaciar un frasco y poner algo nuevo (cambiar el valor), pero la etiqueta sigue siendo la misma.</p>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; En c&oacute;digo se ve as&iacute;</h4>
+<pre><code><span class="comment">// Crear variables (frascos con etiqueta y contenido)</span>
+<span class="type">String</span> nombreCliente = <span class="string">"Sof&iacute;a"</span>;
+<span class="type">int</span> edad = 25;
+<span class="type">double</span> precioLatte = 55.00;
+<span class="type">boolean</span> esClienteFrecuente = <span class="keyword">true</span>;
+
+<span class="comment">// Usar las variables</span>
+System.out.println(<span class="string">"Cliente: "</span> + nombreCliente);
+System.out.println(<span class="string">"Precio del Latte: $"</span> + precioLatte);</code></pre>
+            <p><strong>Resultado en consola:</strong></p>
+<pre><code>Cliente: Sof&iacute;a
+Precio del Latte: $55.0</code></pre>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 2: TIPOS DE DATOS -->
+        <!-- ============================================ -->
+        <h2 id="tipos">2.2 Tipos de Datos en Java</h2>
+
+        <p>Java es un lenguaje de <strong>tipado fuerte</strong>: debes decirle qu&eacute; tipo de dato va a guardar cada variable. No puedes meter texto donde espera un n&uacute;mero.</p>
+
+        <div class="analogy-box">
+            <h4>&#128049; Analog&iacute;a</h4>
+            <p>En el Michi Caf&eacute;, no puedes poner caf&eacute; l&iacute;quido en un frasco de sal (el frasco tiene agujeros). Cada frasco est&aacute; dise&ntilde;ado para un tipo espec&iacute;fico de contenido. En Java, cada variable tiene un <strong>tipo</strong> que define qu&eacute; puede guardar.</p>
+        </div>
+
+        <h3>Tipos de datos primitivos</h3>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Tipo</th>
+                    <th>Qu&eacute; guarda</th>
+                    <th>Ejemplo</th>
+                    <th>Tama&ntilde;o</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><code>int</code></td>
+                    <td>N&uacute;meros enteros (sin decimales)</td>
+                    <td><code>42</code>, <code>-7</code>, <code>1000</code></td>
+                    <td>32 bits</td>
+                </tr>
+                <tr>
+                    <td><code>long</code></td>
+                    <td>Enteros muy grandes</td>
+                    <td><code>9000000000L</code></td>
+                    <td>64 bits</td>
+                </tr>
+                <tr>
+                    <td><code>double</code></td>
+                    <td>N&uacute;meros con decimales</td>
+                    <td><code>55.50</code>, <code>3.14</code></td>
+                    <td>64 bits</td>
+                </tr>
+                <tr>
+                    <td><code>float</code></td>
+                    <td>Decimales (menos precisi&oacute;n)</td>
+                    <td><code>55.50f</code></td>
+                    <td>32 bits</td>
+                </tr>
+                <tr>
+                    <td><code>boolean</code></td>
+                    <td>Verdadero o falso</td>
+                    <td><code>true</code>, <code>false</code></td>
+                    <td>1 bit</td>
+                </tr>
+                <tr>
+                    <td><code>char</code></td>
+                    <td>Un solo car&aacute;cter</td>
+                    <td><code>'A'</code>, <code>'7'</code>, <code>'@'</code></td>
+                    <td>16 bits</td>
+                </tr>
+                <tr>
+                    <td><code>byte</code></td>
+                    <td>Enteros peque&ntilde;os (-128 a 127)</td>
+                    <td><code>100</code></td>
+                    <td>8 bits</td>
+                </tr>
+                <tr>
+                    <td><code>short</code></td>
+                    <td>Enteros medianos</td>
+                    <td><code>30000</code></td>
+                    <td>16 bits</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h3>El tipo String (cadena de texto)</h3>
+
+        <div class="concept-box">
+            <h4>&#128196; String</h4>
+            <p><code>String</code> no es un tipo primitivo sino una <strong>clase</strong> (por eso se escribe con may&uacute;scula). Guarda texto de cualquier longitud. El texto siempre va entre comillas dobles <code>"..."</code>.</p>
+        </div>
+
+        <div class="info-box">
+            <h4>&#128161; &iquest;Cu&aacute;les usar en la pr&aacute;ctica?</h4>
+            <p>El 95% del tiempo usar&aacute;s estos cuatro:</p>
+            <ul>
+                <li><code>int</code> &mdash; para n&uacute;meros sin decimales (cantidades, edades, contadores)</li>
+                <li><code>double</code> &mdash; para n&uacute;meros con decimales (precios, promedios)</li>
+                <li><code>boolean</code> &mdash; para verdadero/falso (est&aacute; disponible? es VIP?)</li>
+                <li><code>String</code> &mdash; para texto (nombres, direcciones, mensajes)</li>
+            </ul>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 3: DECLARAR Y ASIGNAR -->
+        <!-- ============================================ -->
+        <h2 id="declarar">2.3 Declarar y Asignar Variables</h2>
+
+        <div class="concept-box">
+            <h4>&#128196; Sintaxis</h4>
+<pre><code><span class="comment">// Declarar (crear la caja vac&iacute;a con etiqueta)</span>
+<span class="type">tipo</span> nombreVariable;
+
+<span class="comment">// Asignar (poner contenido en la caja)</span>
+nombreVariable = valor;
+
+<span class="comment">// Declarar y asignar a la vez (lo m&aacute;s com&uacute;n)</span>
+<span class="type">tipo</span> nombreVariable = valor;</code></pre>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; Ejemplos con cada tipo</h4>
+<pre><code><span class="comment">// Enteros</span>
+<span class="type">int</span> cantidadMesas = <span class="number">12</span>;
+<span class="type">int</span> puntosCliente = <span class="number">150</span>;
+
+<span class="comment">// Decimales</span>
+<span class="type">double</span> precioEspresso = <span class="number">40.00</span>;
+<span class="type">double</span> propina = <span class="number">15.50</span>;
+
+<span class="comment">// Texto</span>
+<span class="type">String</span> nombreCafe = <span class="string">"Michi Caf&eacute;"</span>;
+<span class="type">String</span> bebidaFavorita = <span class="string">"Latte de vainilla"</span>;
+
+<span class="comment">// Verdadero/Falso</span>
+<span class="type">boolean</span> cafeAbierto = <span class="keyword">true</span>;
+<span class="type">boolean</span> hayLeche = <span class="keyword">false</span>;
+
+<span class="comment">// Un car&aacute;cter (comillas simples)</span>
+<span class="type">char</span> talla = <span class="string">'G'</span>;  <span class="comment">// G = Grande</span></code></pre>
+        </div>
+
+        <h3>Reglas para nombrar variables</h3>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Regla</th>
+                    <th>&#9989; Correcto</th>
+                    <th>&#10008; Incorrecto</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Empieza con letra min&uacute;scula</td>
+                    <td><code>precioLatte</code></td>
+                    <td><code>PrecioLatte</code></td>
+                </tr>
+                <tr>
+                    <td>Usa camelCase (cada palabra siguiente en may&uacute;scula)</td>
+                    <td><code>nombreCliente</code></td>
+                    <td><code>nombre_cliente</code></td>
+                </tr>
+                <tr>
+                    <td>Sin espacios ni caracteres especiales</td>
+                    <td><code>totalPedido</code></td>
+                    <td><code>total pedido</code></td>
+                </tr>
+                <tr>
+                    <td>No puede empezar con n&uacute;mero</td>
+                    <td><code>mesa3</code></td>
+                    <td><code>3mesa</code></td>
+                </tr>
+                <tr>
+                    <td>Nombre descriptivo (que diga qu&eacute; guarda)</td>
+                    <td><code>cantidadBebidas</code></td>
+                    <td><code>x</code>, <code>dato1</code></td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="warning-box">
+            <h4>&#9888;&#65039; Errores comunes con variables</h4>
+            <ul>
+                <li><strong>Usar una variable sin declararla:</strong> Java no la conoce si no le dices primero qu&eacute; tipo es.</li>
+                <li><strong>Tipo incorrecto:</strong> <code>int precio = 55.50;</code> &mdash; error porque 55.50 tiene decimales (necesitas <code>double</code>).</li>
+                <li><strong>Olvidar las comillas en String:</strong> <code>String nombre = Sof&iacute;a;</code> &mdash; error, debe ser <code>"Sof&iacute;a"</code>.</li>
+            </ul>
+        </div>
+
+        <h3>Reasignar variables (cambiar el valor)</h3>
+
+        <div class="example-box">
+            <h4>&#9989; Una variable puede cambiar su valor</h4>
+<pre><code><span class="type">int</span> puntos = <span class="number">100</span>;
+System.out.println(<span class="string">"Puntos iniciales: "</span> + puntos);  <span class="comment">// 100</span>
+
+puntos = <span class="number">150</span>;  <span class="comment">// Cambiamos el valor (NO repetimos "int")</span>
+System.out.println(<span class="string">"Puntos despu&eacute;s de compra: "</span> + puntos);  <span class="comment">// 150</span>
+
+puntos = puntos + <span class="number">20</span>;  <span class="comment">// Sumamos 20 al valor actual</span>
+System.out.println(<span class="string">"Puntos con bono: "</span> + puntos);  <span class="comment">// 170</span></code></pre>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 4: CONSTANTES -->
+        <!-- ============================================ -->
+        <h2 id="constantes">2.4 Constantes (final)</h2>
+
+        <div class="concept-box">
+            <h4>&#128196; Definici&oacute;n</h4>
+            <p>Una <strong>constante</strong> es una variable cuyo valor <strong>no puede cambiar</strong> despu&eacute;s de ser asignado. Se declara con la palabra <code>final</code>. Por convenci&oacute;n se escribe en MAY&Uacute;SCULAS con guiones bajos.</p>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; Ejemplo</h4>
+<pre><code><span class="keyword">final</span> <span class="type">double</span> IVA = <span class="number">0.16</span>;
+<span class="keyword">final</span> <span class="type">int</span> MESAS_TOTALES = <span class="number">12</span>;
+<span class="keyword">final</span> <span class="type">String</span> NOMBRE_CAFE = <span class="string">"Michi Caf&eacute;"</span>;
+
+<span class="comment">// Esto dar&iacute;a ERROR de compilaci&oacute;n:</span>
+<span class="comment">// IVA = 0.18;  &larr; no puedes cambiar una constante</span></code></pre>
+        </div>
+
+        <div class="analogy-box">
+            <h4>&#128049; Analog&iacute;a</h4>
+            <p>Las constantes son como las <strong>reglas grabadas en piedra</strong> del Michi Caf&eacute;: el IVA es 16%, el nombre del caf&eacute; no cambia, el n&uacute;mero de mesas est&aacute; fijo. Se definen una vez y nadie las modifica.</p>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 5: OPERADORES ARITMÉTICOS -->
+        <!-- ============================================ -->
+        <h2 id="operadores-aritmeticos">2.5 Operadores Aritm&eacute;ticos</h2>
+
+        <p>Los operadores permiten hacer c&aacute;lculos con tus variables. Son como las funciones de una calculadora:</p>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Operador</th>
+                    <th>Nombre</th>
+                    <th>Ejemplo</th>
+                    <th>Resultado</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><code>+</code></td>
+                    <td>Suma</td>
+                    <td><code>40 + 15</code></td>
+                    <td><code>55</code></td>
+                </tr>
+                <tr>
+                    <td><code>-</code></td>
+                    <td>Resta</td>
+                    <td><code>100 - 35</code></td>
+                    <td><code>65</code></td>
+                </tr>
+                <tr>
+                    <td><code>*</code></td>
+                    <td>Multiplicaci&oacute;n</td>
+                    <td><code>55 * 3</code></td>
+                    <td><code>165</code></td>
+                </tr>
+                <tr>
+                    <td><code>/</code></td>
+                    <td>Divisi&oacute;n</td>
+                    <td><code>100 / 4</code></td>
+                    <td><code>25</code></td>
+                </tr>
+                <tr>
+                    <td><code>%</code></td>
+                    <td>M&oacute;dulo (residuo)</td>
+                    <td><code>10 % 3</code></td>
+                    <td><code>1</code></td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="example-box">
+            <h4>&#9989; Programa: Calcular el total de un pedido</h4>
+<pre><code><span class="keyword">public class</span> <span class="type">Pedido</span> {
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) {
+        <span class="comment">// Precios</span>
+        <span class="type">double</span> espresso = <span class="number">40.00</span>;
+        <span class="type">double</span> galleta = <span class="number">30.00</span>;
+        <span class="type">int</span> cantidadEspressos = <span class="number">2</span>;
+
+        <span class="comment">// C&aacute;lculos</span>
+        <span class="type">double</span> subtotal = (espresso * cantidadEspressos) + galleta;
+        <span class="type">double</span> iva = subtotal * <span class="number">0.16</span>;
+        <span class="type">double</span> total = subtotal + iva;
+
+        <span class="comment">// Mostrar resultado</span>
+        System.out.println(<span class="string">"=== TICKET MICHI CAF&Eacute; ==="</span>);
+        System.out.println(<span class="string">"Espresso x2: $"</span> + (espresso * cantidadEspressos));
+        System.out.println(<span class="string">"Galleta x1:  $"</span> + galleta);
+        System.out.println(<span class="string">"Subtotal:    $"</span> + subtotal);
+        System.out.println(<span class="string">"IVA (16%):   $"</span> + iva);
+        System.out.println(<span class="string">"TOTAL:       $"</span> + total);
+    }
+}</code></pre>
+            <p><strong>Resultado:</strong></p>
+<pre><code>=== TICKET MICHI CAF&Eacute; ===
+Espresso x2: $80.0
+Galleta x1:  $30.0
+Subtotal:    $110.0
+IVA (16%):   $17.6
+TOTAL:       $127.6</code></pre>
+        </div>
+
+        <div class="warning-box">
+            <h4>&#9888;&#65039; Cuidado con la divisi&oacute;n entre enteros</h4>
+<pre><code><span class="type">int</span> resultado = <span class="number">7</span> / <span class="number">2</span>;   <span class="comment">// Da 3, NO 3.5 (trunca el decimal)</span>
+<span class="type">double</span> resultado2 = <span class="number">7.0</span> / <span class="number">2</span>;  <span class="comment">// Da 3.5 (uno de los dos es double)</span></code></pre>
+            <p>Si divides dos <code>int</code>, Java descarta los decimales. Para obtener decimales, al menos uno debe ser <code>double</code>.</p>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 6: OPERADORES DE ASIGNACIÓN -->
+        <!-- ============================================ -->
+        <h2 id="operadores-asignacion">2.6 Operadores de Asignaci&oacute;n</h2>
+
+        <p>Son atajos para modificar el valor de una variable:</p>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Operador</th>
+                    <th>Equivale a</th>
+                    <th>Ejemplo</th>
+                    <th>Resultado (si puntos = 100)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><code>+=</code></td>
+                    <td><code>x = x + valor</code></td>
+                    <td><code>puntos += 20</code></td>
+                    <td><code>120</code></td>
+                </tr>
+                <tr>
+                    <td><code>-=</code></td>
+                    <td><code>x = x - valor</code></td>
+                    <td><code>puntos -= 30</code></td>
+                    <td><code>70</code></td>
+                </tr>
+                <tr>
+                    <td><code>*=</code></td>
+                    <td><code>x = x * valor</code></td>
+                    <td><code>puntos *= 2</code></td>
+                    <td><code>200</code></td>
+                </tr>
+                <tr>
+                    <td><code>/=</code></td>
+                    <td><code>x = x / valor</code></td>
+                    <td><code>puntos /= 5</code></td>
+                    <td><code>20</code></td>
+                </tr>
+                <tr>
+                    <td><code>++</code></td>
+                    <td><code>x = x + 1</code></td>
+                    <td><code>puntos++</code></td>
+                    <td><code>101</code></td>
+                </tr>
+                <tr>
+                    <td><code>--</code></td>
+                    <td><code>x = x - 1</code></td>
+                    <td><code>puntos--</code></td>
+                    <td><code>99</code></td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="example-box">
+            <h4>&#9989; Ejemplo: Sistema de puntos</h4>
+<pre><code><span class="type">int</span> puntos = <span class="number">100</span>;
+System.out.println(<span class="string">"Puntos iniciales: "</span> + puntos);  <span class="comment">// 100</span>
+
+puntos += <span class="number">50</span>;  <span class="comment">// Compra: gana 50 puntos</span>
+System.out.println(<span class="string">"Despu&eacute;s de compra: "</span> + puntos);  <span class="comment">// 150</span>
+
+puntos -= <span class="number">30</span>;  <span class="comment">// Canjea un postre: pierde 30</span>
+System.out.println(<span class="string">"Despu&eacute;s de canje: "</span> + puntos);  <span class="comment">// 120</span>
+
+puntos *= <span class="number">2</span>;  <span class="comment">// Promoci&oacute;n: puntos dobles</span>
+System.out.println(<span class="string">"Promoci&oacute;n doble: "</span> + puntos);  <span class="comment">// 240</span></code></pre>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 7: CONCATENACIÓN -->
+        <!-- ============================================ -->
+        <h2 id="concatenacion">2.7 Concatenaci&oacute;n de Texto</h2>
+
+        <div class="concept-box">
+            <h4>&#128196; Definici&oacute;n</h4>
+            <p><strong>Concatenar</strong> es unir textos (Strings) o mezclar texto con variables usando el operador <code>+</code>. Cuando <code>+</code> se usa con al menos un String, no suma; une.</p>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; Ejemplos de concatenaci&oacute;n</h4>
+<pre><code><span class="type">String</span> nombre = <span class="string">"Carlos"</span>;
+<span class="type">int</span> edad = 28;
+<span class="type">double</span> saldo = 150.75;
+
+<span class="comment">// Unir texto con variables</span>
+System.out.println(<span class="string">"Cliente: "</span> + nombre);
+System.out.println(<span class="string">"Edad: "</span> + edad + <span class="string">" a&ntilde;os"</span>);
+System.out.println(<span class="string">"Saldo: $"</span> + saldo);
+
+<span class="comment">// Construir un mensaje completo</span>
+<span class="type">String</span> mensaje = <span class="string">"Hola "</span> + nombre + <span class="string">", tienes "</span> + edad + <span class="string">" a&ntilde;os"</span>;
+System.out.println(mensaje);</code></pre>
+            <p><strong>Resultado:</strong></p>
+<pre><code>Cliente: Carlos
+Edad: 28 a&ntilde;os
+Saldo: $150.75
+Hola Carlos, tienes 28 a&ntilde;os</code></pre>
+        </div>
+
+        <div class="warning-box">
+            <h4>&#9888;&#65039; Cuidado con el orden de operaciones</h4>
+<pre><code>System.out.println(<span class="string">"Resultado: "</span> + <span class="number">5</span> + <span class="number">3</span>);   <span class="comment">// Imprime "Resultado: 53" (concatena)</span>
+System.out.println(<span class="string">"Resultado: "</span> + (<span class="number">5</span> + <span class="number">3</span>)); <span class="comment">// Imprime "Resultado: 8" (suma primero)</span></code></pre>
+            <p>Si quieres que sume antes de concatenar, usa par&eacute;ntesis <code>(5 + 3)</code>.</p>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 8: SCANNER -->
+        <!-- ============================================ -->
+        <h2 id="entrada">2.8 Leer Datos del Usuario (Scanner)</h2>
+
+        <p>Hasta ahora todos los valores los escribimos nosotros en el c&oacute;digo. Pero un programa real necesita <strong>recibir datos del usuario</strong> mientras se ejecuta. Para eso usamos <code>Scanner</code>.</p>
+
+        <div class="concept-box">
+            <h4>&#128196; &iquest;Qu&eacute; es Scanner?</h4>
+            <p><code>Scanner</code> es una clase de Java que lee lo que el usuario escribe en la consola. Es como un <strong>formulario de pedido</strong> donde el cliente escribe qu&eacute; quiere.</p>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; Programa interactivo: Tomar un pedido</h4>
+<pre><code><span class="keyword">import</span> java.util.Scanner;  <span class="comment">// Importar Scanner (siempre al inicio del archivo)</span>
+
+<span class="keyword">public class</span> <span class="type">TomarPedido</span> {
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) {
+        <span class="comment">// Crear el Scanner (el "o&iacute;do" del programa)</span>
+        <span class="type">Scanner</span> teclado = <span class="keyword">new</span> <span class="type">Scanner</span>(System.in);
+
+        <span class="comment">// Pedir datos al usuario</span>
+        System.out.print(<span class="string">"&iquest;C&oacute;mo te llamas? "</span>);
+        <span class="type">String</span> nombre = teclado.nextLine();
+
+        System.out.print(<span class="string">"&iquest;Cu&aacute;ntas bebidas quieres? "</span>);
+        <span class="type">int</span> cantidad = teclado.nextInt();
+
+        System.out.print(<span class="string">"&iquest;Precio por bebida? $"</span>);
+        <span class="type">double</span> precio = teclado.nextDouble();
+
+        <span class="comment">// Calcular y mostrar</span>
+        <span class="type">double</span> total = cantidad * precio;
+        System.out.println(<span class="string">"\n=== PEDIDO ==="</span>);
+        System.out.println(<span class="string">"Cliente: "</span> + nombre);
+        System.out.println(<span class="string">"Bebidas: "</span> + cantidad + <span class="string">" x $"</span> + precio);
+        System.out.println(<span class="string">"Total: $"</span> + total);
+
+        teclado.close();  <span class="comment">// Cerrar el Scanner al terminar</span>
+    }
+}</code></pre>
+        </div>
+
+        <h3>M&eacute;todos de Scanner que necesitas</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>M&eacute;todo</th>
+                    <th>Lee</th>
+                    <th>Tipo que devuelve</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><code>nextLine()</code></td>
+                    <td>Una l&iacute;nea de texto completa</td>
+                    <td><code>String</code></td>
+                </tr>
+                <tr>
+                    <td><code>nextInt()</code></td>
+                    <td>Un n&uacute;mero entero</td>
+                    <td><code>int</code></td>
+                </tr>
+                <tr>
+                    <td><code>nextDouble()</code></td>
+                    <td>Un n&uacute;mero decimal</td>
+                    <td><code>double</code></td>
+                </tr>
+                <tr>
+                    <td><code>next()</code></td>
+                    <td>Una sola palabra (hasta el primer espacio)</td>
+                    <td><code>String</code></td>
+                </tr>
+                <tr>
+                    <td><code>nextBoolean()</code></td>
+                    <td>true o false</td>
+                    <td><code>boolean</code></td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="warning-box">
+            <h4>&#9888;&#65039; Problema cl&aacute;sico: mezclar nextInt() con nextLine()</h4>
+            <p>Si usas <code>nextInt()</code> y luego <code>nextLine()</code>, el segundo se "salta". Soluci&oacute;n: agrega un <code>teclado.nextLine();</code> extra despu&eacute;s del <code>nextInt()</code> para limpiar el buffer.</p>
+<pre><code>System.out.print(<span class="string">"Edad: "</span>);
+<span class="type">int</span> edad = teclado.nextInt();
+teclado.nextLine();  <span class="comment">// Limpiar el salto de l&iacute;nea pendiente</span>
+
+System.out.print(<span class="string">"Nombre: "</span>);
+<span class="type">String</span> nombre = teclado.nextLine();  <span class="comment">// Ahora s&iacute; funciona</span></code></pre>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- MINI QUIZ -->
+        <!-- ============================================ -->
+        <h2>&#128221; Mini Quiz - Unidad 2</h2>
+        <p>Comprueba tu comprensi&oacute;n antes de avanzar.</p>
+
+        <div id="quiz2" class="quiz-mini">
+            <div class="question" data-correct="b">
+                <h4><span class="q-number">1</span>&iquest;Qu&eacute; tipo de dato usar&iacute;as para almacenar el precio de una bebida ($55.50)?</h4>
+                <label><input type="radio" name="u2q1" value="a"> <code>int</code></label>
+                <label><input type="radio" name="u2q1" value="b"> <code>double</code></label>
+                <label><input type="radio" name="u2q1" value="c"> <code>String</code></label>
+                <div class="feedback"></div>
+            </div>
+
+            <div class="question" data-correct="c">
+                <h4><span class="q-number">2</span>&iquest;Qu&eacute; imprime: <code>System.out.println("Total: " + 3 + 5);</code>?</h4>
+                <label><input type="radio" name="u2q2" value="a"> <code>Total: 8</code></label>
+                <label><input type="radio" name="u2q2" value="b"> <code>Total: 3 + 5</code></label>
+                <label><input type="radio" name="u2q2" value="c"> <code>Total: 35</code> (concatena en vez de sumar)</label>
+                <div class="feedback"></div>
+            </div>
+
+            <div class="question" data-correct="a">
+                <h4><span class="q-number">3</span>&iquest;Qu&eacute; hace <code>puntos += 20;</code>?</h4>
+                <label><input type="radio" name="u2q3" value="a"> Suma 20 al valor actual de <code>puntos</code></label>
+                <label><input type="radio" name="u2q3" value="b"> Asigna el valor 20 a <code>puntos</code></label>
+                <label><input type="radio" name="u2q3" value="c"> Compara si <code>puntos</code> es igual a 20</label>
+                <div class="feedback"></div>
+            </div>
+
+            <div style="text-align: center; margin: 1.5rem 0;">
+                <button onclick="checkMiniQuiz('quiz2')" style="padding: 0.7rem 1.5rem; background: #e65100; color: white; border: none; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer;">&#128203; Ver Resultados</button>
+                <button onclick="resetMiniQuiz('quiz2')" style="padding: 0.7rem 1.5rem; background: #616161; color: white; border: none; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; margin-left: 0.5rem;">&#128260; Reintentar</button>
+            </div>
+            <div class="mini-quiz-result" id="quiz2-result" style="display:none; text-align:center; padding:1rem; background:#fff3e0; border-radius:8px; font-weight:600; margin-bottom:1rem;"></div>
+        </div>
+
+        <!-- Navegación -->
+        <div class="page-nav">
+            <a href="unidad1.html">&larr; Unidad 1: &iquest;Qu&eacute; es programar?</a>
+            <a href="unidad3.html">Unidad 3: Condicionales &rarr;</a>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <p>Unidad 2 &mdash; Variables, Tipos de Datos y Operadores | <a href="index.html">Volver al &iacute;ndice</a></p>
+    </footer>
+
+    <script>
+    function checkMiniQuiz(quizId) {
+        const container = document.getElementById(quizId);
+        const questions = container.querySelectorAll('.question');
+        let correct = 0;
+        const total = questions.length;
+
+        questions.forEach((q, i) => {
+            const correctAnswer = q.dataset.correct;
+            const name = q.querySelector('input[type="radio"]').name;
+            const selected = document.querySelector(`input[name="${name}"]:checked`);
+            const feedback = q.querySelector('.feedback');
+
+            q.style.borderLeft = '';
+            feedback.style.display = 'none';
+
+            if (selected && selected.value === correctAnswer) {
+                correct++;
+                q.style.borderLeft = '4px solid #2e7d32';
+                feedback.textContent = '\u2713 \u00a1Correcto!';
+                feedback.style.display = 'block';
+                feedback.style.color = '#1b5e20';
+                feedback.style.background = '#e8f5e9';
+                feedback.style.padding = '0.5rem 1rem';
+                feedback.style.borderRadius = '6px';
+                feedback.style.marginTop = '0.5rem';
+            } else {
+                q.style.borderLeft = '4px solid #c62828';
+                feedback.textContent = '\u2717 Incorrecto. Revisa el tema arriba.';
+                feedback.style.display = 'block';
+                feedback.style.color = '#b71c1c';
+                feedback.style.background = '#ffebee';
+                feedback.style.padding = '0.5rem 1rem';
+                feedback.style.borderRadius = '6px';
+                feedback.style.marginTop = '0.5rem';
+            }
+        });
+
+        const resultEl = document.getElementById(quizId + '-result');
+        resultEl.style.display = 'block';
+        resultEl.textContent = `Resultado: ${correct} de ${total} correctas`;
+        if (correct === total) {
+            resultEl.style.background = '#e8f5e9';
+            resultEl.textContent += ' \uD83C\uDF89 \u00a1Perfecto!';
+        } else if (correct >= total / 2) {
+            resultEl.style.background = '#fff3e0';
+            resultEl.textContent += ' \uD83D\uDC4D \u00a1Buen intento!';
+        } else {
+            resultEl.style.background = '#fffde7';
+            resultEl.textContent += ' \uD83D\uDCD6 Repasa el material e intenta de nuevo.';
+        }
+    }
+
+    function resetMiniQuiz(quizId) {
+        const container = document.getElementById(quizId);
+        container.querySelectorAll('input[type="radio"]').forEach(r => r.checked = false);
+        container.querySelectorAll('.question').forEach(q => {
+            q.style.borderLeft = '';
+            q.querySelector('.feedback').style.display = 'none';
+        });
+        document.getElementById(quizId + '-result').style.display = 'none';
+    }
+    </script>
+</body>
+</html>

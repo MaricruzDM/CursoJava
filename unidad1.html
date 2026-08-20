@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unidad 1 - ¿Qué es programar? + Instalación | Java desde Cero</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header class="site-header">
+        <nav class="nav-container">
+            <a href="index.html" class="nav-brand">&#9749; Java desde Cero</a>
+            <ul class="nav-links">
+                <li><a href="index.html">Inicio</a></li>
+                <li><a href="unidad1.html"><strong>U1</strong></a></li>
+                <li><a href="unidad2.html">U2</a></li>
+                <li><a href="unidad3.html">U3</a></li>
+                <li><a href="unidad4.html">U4</a></li>
+                <li><a href="unidad5.html">U5</a></li>
+                <li><a href="unidad6.html">U6</a></li>
+                <li><a href="unidad7.html">U7</a></li>
+                <li><a href="evaluacion.html">Evaluaci&oacute;n</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="main-content">
+        <h1>Unidad 1: &iquest;Qu&eacute; es Programar? + Instalaci&oacute;n del Entorno</h1>
+
+        <div class="toc">
+            <h4>&#128203; Contenido de esta unidad</h4>
+            <ol>
+                <li><a href="#que-es-programar">&iquest;Qu&eacute; es programar?</a></li>
+                <li><a href="#como-piensa">&iquest;C&oacute;mo piensa una computadora?</a></li>
+                <li><a href="#que-es-java">&iquest;Qu&eacute; es Java?</a></li>
+                <li><a href="#primer-programa">Anatom&iacute;a de un programa Java</a></li>
+                <li><a href="#instalacion">Instalaci&oacute;n del entorno</a></li>
+                <li><a href="#hola-mundo">Tu primer programa: Hola Mundo</a></li>
+            </ol>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 1: ¿QUÉ ES PROGRAMAR? -->
+        <!-- ============================================ -->
+        <h2 id="que-es-programar">1.1 &iquest;Qu&eacute; es programar?</h2>
+
+        <div class="concept-box">
+            <h4>&#128196; Definici&oacute;n</h4>
+            <p><strong>Programar</strong> es escribir un conjunto de instrucciones precisas y ordenadas que una computadora puede ejecutar para resolver un problema o realizar una tarea. Esas instrucciones se escriben en un <strong>lenguaje de programaci&oacute;n</strong> (en nuestro caso, Java).</p>
+        </div>
+
+        <div class="analogy-box">
+            <h4>&#128049; Analog&iacute;a: El mesero robot del Michi Caf&eacute;</h4>
+            <p>Imagina que el Michi Caf&eacute; contrata a un <strong>mesero robot</strong>. Este mesero es muy obediente pero no puede adivinar nada. Si le dices:</p>
+            <p><em>"Atiende al cliente"</em></p>
+            <p>El robot no sabe qu&eacute; hacer. &iquest;Saludarlo? &iquest;Traerle agua? &iquest;Preguntarle qu&eacute; quiere?</p>
+            <p>Pero si le dices:</p>
+            <ol>
+                <li>Camina hacia la mesa 3</li>
+                <li>Di: "Bienvenido al Michi Caf&eacute;, &iquest;qu&eacute; desea ordenar?"</li>
+                <li>Escucha la respuesta del cliente</li>
+                <li>Escribe el pedido en tu libreta</li>
+                <li>Lleva la libreta a la cocina</li>
+            </ol>
+            <p>&iexcl;Ahora s&iacute; puede hacerlo! Esa lista de instrucciones precisas <strong>es un programa</strong>.</p>
+        </div>
+
+        <h3>Tres ideas clave sobre programar</h3>
+        <ul>
+            <li><strong>Precisi&oacute;n:</strong> La computadora hace EXACTAMENTE lo que le dices. Si te equivocas en una instrucci&oacute;n, el resultado ser&aacute; incorrecto (no "aproximado").</li>
+            <li><strong>Orden:</strong> Las instrucciones se ejecutan una tras otra, de arriba hacia abajo. El orden importa.</li>
+            <li><strong>Repetibilidad:</strong> Un programa se puede ejecutar mil veces y siempre har&aacute; lo mismo (con los mismos datos de entrada).</li>
+        </ul>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 2: CÓMO PIENSA UNA COMPUTADORA -->
+        <!-- ============================================ -->
+        <h2 id="como-piensa">1.2 &iquest;C&oacute;mo piensa una computadora?</h2>
+
+        <p>Una computadora no "piensa" como nosotros. No tiene intuici&oacute;n, creatividad ni sentido com&uacute;n. Solo sabe hacer tres cosas:</p>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Capacidad</th>
+                    <th>Qu&eacute; hace</th>
+                    <th>Ejemplo en el caf&eacute;</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Almacenar</strong></td>
+                    <td>Guardar datos en memoria</td>
+                    <td>Recordar que la mesa 3 pidi&oacute; un latte</td>
+                </tr>
+                <tr>
+                    <td><strong>Procesar</strong></td>
+                    <td>Hacer c&aacute;lculos y comparaciones</td>
+                    <td>Calcular que latte ($55) + galleta ($30) = $85</td>
+                </tr>
+                <tr>
+                    <td><strong>Decidir</strong></td>
+                    <td>Tomar caminos seg&uacute;n condiciones</td>
+                    <td>Si el cliente tiene m&aacute;s de 100 puntos, aplicar descuento</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="info-box">
+            <h4>&#128161; Todo programa se reduce a esto</h4>
+            <p>No importa qu&eacute; tan complejo sea un programa (un videojuego, una red social, una app bancaria), en el fondo todo se reduce a: <strong>guardar datos</strong>, <strong>hacer c&aacute;lculos</strong> y <strong>tomar decisiones</strong>. Eso es lo que aprender&aacute;s en este curso.</p>
+        </div>
+
+        <div class="diagram">
+            <h4>El ciclo b&aacute;sico de un programa</h4>
+            <div class="diagram-row">
+                <div class="diagram-box">Entrada<br><small>(datos del usuario)</small></div>
+                <span class="diagram-arrow">&rarr;</span>
+                <div class="diagram-box secondary">Proceso<br><small>(c&aacute;lculos, decisiones)</small></div>
+                <span class="diagram-arrow">&rarr;</span>
+                <div class="diagram-box accent">Salida<br><small>(resultado en pantalla)</small></div>
+            </div>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; Ejemplo: Programa que calcula el total de un pedido</h4>
+            <ul>
+                <li><strong>Entrada:</strong> El cliente pide un Espresso ($40) y una Galleta ($30)</li>
+                <li><strong>Proceso:</strong> Sumar 40 + 30 = 70</li>
+                <li><strong>Salida:</strong> Mostrar "Total: $70.00"</li>
+            </ul>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 3: ¿QUÉ ES JAVA? -->
+        <!-- ============================================ -->
+        <h2 id="que-es-java">1.3 &iquest;Qu&eacute; es Java?</h2>
+
+        <div class="concept-box">
+            <h4>&#128196; Definici&oacute;n</h4>
+            <p><strong>Java</strong> es un lenguaje de programaci&oacute;n creado en 1995 por Sun Microsystems (hoy Oracle). Es uno de los lenguajes m&aacute;s usados del mundo, especialmente en empresas grandes, aplicaciones bancarias, comercio electr&oacute;nico y aplicaciones Android.</p>
+        </div>
+
+        <div class="analogy-box">
+            <h4>&#128049; Analog&iacute;a</h4>
+            <p>Si programar es darle instrucciones a una computadora, el lenguaje de programaci&oacute;n es el <strong>idioma</strong> en que le hablas. As&iacute; como hay espa&ntilde;ol, ingl&eacute;s, franc&eacute;s... hay Java, Python, JavaScript, C++. Cada idioma tiene su gram&aacute;tica y vocabulario, pero todos sirven para comunicar ideas. Nosotros elegimos <strong>Java</strong>.</p>
+        </div>
+
+        <h3>&iquest;Por qu&eacute; aprender Java?</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Raz&oacute;n</th>
+                    <th>Explicaci&oacute;n</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Demanda laboral</strong></td>
+                    <td>Es de los lenguajes m&aacute;s pedidos en ofertas de trabajo. Bancos, gobierno, retail.</td>
+                </tr>
+                <tr>
+                    <td><strong>Estricto y claro</strong></td>
+                    <td>Java te obliga a ser ordenado. Eso es bueno cuando aprendes: desarrollas buenos h&aacute;bitos.</td>
+                </tr>
+                <tr>
+                    <td><strong>Multiplataforma</strong></td>
+                    <td>Un programa Java funciona en Windows, Mac y Linux sin cambios ("Write once, run anywhere").</td>
+                </tr>
+                <tr>
+                    <td><strong>Ecosistema gigante</strong></td>
+                    <td>Spring Boot, Android, herramientas empresariales. Aprender Java abre muchas puertas.</td>
+                </tr>
+                <tr>
+                    <td><strong>Comunidad enorme</strong></td>
+                    <td>Millones de programadores. Cualquier duda que tengas, alguien ya la resolvi&oacute;.</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h3>&iquest;C&oacute;mo funciona Java internamente?</h3>
+
+        <div class="diagram">
+            <h4>Del c&oacute;digo al resultado</h4>
+            <div class="diagram-row">
+                <div class="diagram-box">T&uacute; escribes<br><code>.java</code></div>
+                <span class="diagram-arrow">&rarr;</span>
+                <div class="diagram-box secondary">Compilador<br><small>(javac)</small></div>
+                <span class="diagram-arrow">&rarr;</span>
+                <div class="diagram-box secondary">Bytecode<br><code>.class</code></div>
+                <span class="diagram-arrow">&rarr;</span>
+                <div class="diagram-box accent">JVM ejecuta<br><small>(cualquier SO)</small></div>
+            </div>
+        </div>
+
+        <div class="info-box">
+            <h4>&#128161; &iquest;Qu&eacute; es la JVM?</h4>
+            <p>La <strong>JVM</strong> (Java Virtual Machine) es un programa que lee tu c&oacute;digo compilado y lo ejecuta. Existe una JVM para Windows, otra para Mac y otra para Linux. Por eso tu c&oacute;digo funciona en cualquier sistema: t&uacute; escribes una vez, la JVM de cada sistema se encarga de traducirlo.</p>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 4: ANATOMÍA DE UN PROGRAMA JAVA -->
+        <!-- ============================================ -->
+        <h2 id="primer-programa">1.4 Anatom&iacute;a de un Programa Java</h2>
+
+        <p>Antes de instalar nada, veamos c&oacute;mo se ve un programa Java para que no te asustes cuando lo veas por primera vez:</p>
+
+        <div class="example-box">
+            <h4>&#9989; El programa m&aacute;s simple en Java</h4>
+<pre><code><span class="keyword">public class</span> <span class="type">MichiCafe</span> {
+
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) {
+        System.out.println(<span class="string">"&iexcl;Bienvenido al Michi Caf&eacute;!"</span>);
+    }
+
+}</code></pre>
+        </div>
+
+        <p>Vamos a desarmarlo pieza por pieza:</p>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>L&iacute;nea</th>
+                    <th>C&oacute;digo</th>
+                    <th>&iquest;Qu&eacute; hace?</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>1</td>
+                    <td><code>public class MichiCafe {</code></td>
+                    <td>Crea una "caja" llamada MichiCafe que contendr&aacute; nuestro c&oacute;digo. En Java, todo vive dentro de una clase.</td>
+                </tr>
+                <tr>
+                    <td>3</td>
+                    <td><code>public static void main(String[] args) {</code></td>
+                    <td>El punto de inicio. Cuando ejecutas el programa, Java busca este m&eacute;todo <code>main</code> y empieza a leer desde ah&iacute;.</td>
+                </tr>
+                <tr>
+                    <td>4</td>
+                    <td><code>System.out.println("...");</code></td>
+                    <td>Imprime texto en la pantalla (consola). <code>println</code> = "print line" (imprimir l&iacute;nea).</td>
+                </tr>
+                <tr>
+                    <td>5-7</td>
+                    <td><code>}</code></td>
+                    <td>Cierran las llaves. Cada <code>{</code> que abres debe cerrarse con <code>}</code>.</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="analogy-box">
+            <h4>&#128049; Analog&iacute;a: La estructura es como una direcci&oacute;n postal</h4>
+            <p>Para que una carta llegue necesitas: Pa&iacute;s &rarr; Ciudad &rarr; Calle &rarr; Casa. En Java:</p>
+            <ul>
+                <li><strong>Clase</strong> = El edificio (MichiCafe)</li>
+                <li><strong>M&eacute;todo main</strong> = La puerta de entrada</li>
+                <li><strong>Instrucciones</strong> = Lo que pasa adentro</li>
+            </ul>
+            <p>Java siempre entra por la puerta <code>main</code>. Sin ella, tu programa no arranca.</p>
+        </div>
+
+        <div class="warning-box">
+            <h4>&#9888;&#65039; Reglas que SIEMPRE debes cumplir</h4>
+            <ul>
+                <li>El nombre del archivo debe ser <strong>igual</strong> al nombre de la clase: <code>MichiCafe.java</code></li>
+                <li>Java distingue MAY&Uacute;SCULAS de min&uacute;sculas: <code>MichiCafe</code> &ne; <code>michicafe</code></li>
+                <li>Cada instrucci&oacute;n termina con punto y coma: <code>;</code></li>
+                <li>Las llaves <code>{ }</code> siempre van en pares</li>
+            </ul>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 5: INSTALACIÓN -->
+        <!-- ============================================ -->
+        <h2 id="instalacion">1.5 Instalaci&oacute;n del Entorno</h2>
+
+        <p>Para programar en Java necesitas dos cosas:</p>
+        <ol>
+            <li><strong>JDK 17</strong> (Java Development Kit) &mdash; El lenguaje en s&iacute;, incluye el compilador</li>
+            <li><strong>IntelliJ IDEA Community</strong> &mdash; El editor inteligente donde escribir&aacute;s c&oacute;digo</li>
+        </ol>
+
+        <h3>Paso 1: Instalar Java JDK 17</h3>
+
+        <div class="step" data-step="1">
+            <h4>Descargar el JDK</h4>
+            <p>Ve a <a href="https://adoptium.net/" target="_blank">adoptium.net</a> (Eclipse Temurin, la distribuci&oacute;n gratuita y recomendada).</p>
+            <ul>
+                <li>Selecciona <strong>Java 17 (LTS)</strong></li>
+                <li>Tu sistema operativo se detecta autom&aacute;ticamente</li>
+                <li>Descarga el instalador (.msi para Windows, .pkg para Mac)</li>
+            </ul>
+        </div>
+
+        <div class="step" data-step="2">
+            <h4>Ejecutar el instalador</h4>
+            <ul>
+                <li>Abre el archivo descargado</li>
+                <li>Acepta los t&eacute;rminos</li>
+                <li><strong>Importante:</strong> Marca la opci&oacute;n "Set JAVA_HOME variable" si aparece</li>
+                <li>Clic en "Install" y espera a que termine</li>
+            </ul>
+        </div>
+
+        <div class="step" data-step="3">
+            <h4>Verificar la instalaci&oacute;n</h4>
+            <p>Abre una terminal (CMD en Windows, Terminal en Mac) y escribe:</p>
+<pre><code>java -version</code></pre>
+            <p>Deber&iacute;as ver algo como:</p>
+<pre><code>openjdk version "17.0.x" 2024-xx-xx
+OpenJDK Runtime Environment Temurin-17.0.x+x
+OpenJDK 64-Bit Server VM Temurin-17.0.x+x</code></pre>
+            <p>Si ves el n&uacute;mero 17, &iexcl;Java est&aacute; instalado correctamente!</p>
+        </div>
+
+        <div class="warning-box">
+            <h4>&#9888;&#65039; &iquest;No funciona?</h4>
+            <ul>
+                <li><strong>Windows:</strong> Si dice "java no se reconoce como comando", cierra y vuelve a abrir la terminal. Si sigue sin funcionar, necesitas agregar Java al PATH manualmente.</li>
+                <li><strong>Mac:</strong> Si tienes varias versiones de Java, usa <code>/usr/libexec/java_home -V</code> para ver cu&aacute;les tienes.</li>
+            </ul>
+        </div>
+
+        <h3>Paso 2: Instalar IntelliJ IDEA Community</h3>
+
+        <div class="concept-box">
+            <h4>&#128196; &iquest;Qu&eacute; es un IDE?</h4>
+            <p>Un <strong>IDE</strong> (Integrated Development Environment) es un programa donde escribes c&oacute;digo. Es como un Word para programadores: tiene autocompletado, detecta errores antes de ejecutar, colorea el c&oacute;digo para que sea m&aacute;s legible y te permite ejecutar programas con un clic.</p>
+        </div>
+
+        <div class="step" data-step="4">
+            <h4>Descargar IntelliJ IDEA</h4>
+            <p>Ve a <a href="https://www.jetbrains.com/idea/download/" target="_blank">jetbrains.com/idea/download</a></p>
+            <ul>
+                <li>Baja hasta la secci&oacute;n <strong>"Community Edition"</strong> (la de la derecha, GRATUITA)</li>
+                <li>Descarga el instalador para tu sistema operativo</li>
+            </ul>
+        </div>
+
+        <div class="step" data-step="5">
+            <h4>Instalar IntelliJ</h4>
+            <ul>
+                <li>Ejecuta el instalador descargado</li>
+                <li>Acepta las opciones por defecto</li>
+                <li><strong>Windows:</strong> Marca "Add launchers dir to the PATH" y "Create Desktop Shortcut"</li>
+                <li>Clic en "Install" y espera</li>
+            </ul>
+        </div>
+
+        <div class="step" data-step="6">
+            <h4>Abrir IntelliJ por primera vez</h4>
+            <ul>
+                <li>Al abrir, acepta la pol&iacute;tica de privacidad</li>
+                <li>Elige el tema (oscuro "Darcula" o claro "IntelliJ Light") &mdash; es solo est&eacute;tico</li>
+                <li>Llegas a la pantalla de bienvenida: "Welcome to IntelliJ IDEA"</li>
+            </ul>
+        </div>
+
+        <div class="info-box">
+            <h4>&#128161; &iquest;Por qu&eacute; IntelliJ y no otro?</h4>
+            <p>IntelliJ es el IDE m&aacute;s usado para Java profesional. La versi&oacute;n Community es gratuita y tiene todo lo que necesitas para este curso. Otros IDEs (Eclipse, VS Code) tambi&eacute;n sirven, pero IntelliJ es m&aacute;s intuitivo para principiantes y es el est&aacute;ndar en la industria.</p>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 6: HOLA MUNDO -->
+        <!-- ============================================ -->
+        <h2 id="hola-mundo">1.6 Tu Primer Programa: Hola Mundo</h2>
+
+        <p>Ahora que tienes todo instalado, vamos a crear y ejecutar tu primer programa Java. Sigue estos pasos exactos:</p>
+
+        <div class="step" data-step="1">
+            <h4>Crear un nuevo proyecto</h4>
+            <ul>
+                <li>En la pantalla de bienvenida de IntelliJ, clic en <strong>"New Project"</strong></li>
+                <li>En "Name" escribe: <code>MichiCafe</code></li>
+                <li>En "Language" selecciona: <strong>Java</strong></li>
+                <li>En "Build system" selecciona: <strong>IntelliJ</strong> (el m&aacute;s simple)</li>
+                <li>En "JDK" debe aparecer <strong>17</strong>. Si no aparece, clic en "Download JDK" y selecciona Temurin 17</li>
+                <li>Desmarca "Add sample code" (lo escribiremos nosotros)</li>
+                <li>Clic en <strong>"Create"</strong></li>
+            </ul>
+        </div>
+
+        <div class="step" data-step="2">
+            <h4>Crear tu primera clase</h4>
+            <ul>
+                <li>En el panel izquierdo, expande la carpeta <code>src</code></li>
+                <li>Clic derecho sobre <code>src</code> &rarr; <strong>New</strong> &rarr; <strong>Java Class</strong></li>
+                <li>En el nombre escribe: <code>HolaMundo</code></li>
+                <li>Presiona Enter</li>
+            </ul>
+            <p>IntelliJ crea el archivo y te muestra esto:</p>
+<pre><code><span class="keyword">public class</span> <span class="type">HolaMundo</span> {
+
+}</code></pre>
+        </div>
+
+        <div class="step" data-step="3">
+            <h4>Escribir el programa</h4>
+            <p>Dentro de las llaves de la clase, escribe el m&eacute;todo main. Tu archivo debe quedar as&iacute;:</p>
+<pre><code><span class="keyword">public class</span> <span class="type">HolaMundo</span> {
+
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) {
+        System.out.println(<span class="string">"&iexcl;Hola Mundo!"</span>);
+        System.out.println(<span class="string">"Bienvenido al Michi Caf&eacute;"</span>);
+        System.out.println(<span class="string">"Este es mi primer programa en Java"</span>);
+    }
+
+}</code></pre>
+            <p><strong>Tip:</strong> En IntelliJ puedes escribir <code>sout</code> y presionar Tab para que autocomplete <code>System.out.println();</code></p>
+        </div>
+
+        <div class="step" data-step="4">
+            <h4>Ejecutar el programa</h4>
+            <ul>
+                <li>Busca el tri&aacute;ngulo verde &#9654; que aparece junto a la l&iacute;nea del <code>main</code></li>
+                <li>Clic en el tri&aacute;ngulo &rarr; <strong>"Run 'HolaMundo.main()'"</strong></li>
+                <li>En la parte inferior de IntelliJ se abre la <strong>consola</strong> con el resultado:</li>
+            </ul>
+<pre><code>&iexcl;Hola Mundo!
+Bienvenido al Michi Caf&eacute;
+Este es mi primer programa en Java</code></pre>
+        </div>
+
+        <div class="example-box">
+            <h4>&#127881; &iexcl;Felicidades!</h4>
+            <p>Si ves esas tres l&iacute;neas en la consola, acabas de escribir y ejecutar tu primer programa en Java. Ya eres programador (principiante, pero programador). Todo lo que sigue es aprender m&aacute;s instrucciones para hacer cosas m&aacute;s interesantes.</p>
+        </div>
+
+        <h3>Experimenta</h3>
+        <p>Antes de avanzar, prueba cambiar los textos dentro de las comillas y vuelve a ejecutar. Por ejemplo:</p>
+
+<pre><code>System.out.println(<span class="string">"El Espresso cuesta $40"</span>);
+System.out.println(<span class="string">"El Latte cuesta $55"</span>);
+System.out.println(<span class="string">"Total: $95"</span>);</code></pre>
+
+        <div class="info-box">
+            <h4>&#128161; Errores comunes en tu primer programa</h4>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Error</th>
+                        <th>Causa</th>
+                        <th>Soluci&oacute;n</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>; expected</code></td>
+                        <td>Falta el punto y coma al final de la l&iacute;nea</td>
+                        <td>Agrega <code>;</code> al final</td>
+                    </tr>
+                    <tr>
+                        <td><code>cannot find symbol</code></td>
+                        <td>Escribiste mal el nombre (ej: <code>system</code> en vez de <code>System</code>)</td>
+                        <td>Revisa may&uacute;sculas/min&uacute;sculas</td>
+                    </tr>
+                    <tr>
+                        <td><code>class not found</code></td>
+                        <td>El nombre del archivo no coincide con el de la clase</td>
+                        <td>Archivo: <code>HolaMundo.java</code>, clase: <code>HolaMundo</code></td>
+                    </tr>
+                    <tr>
+                        <td><code>unclosed string literal</code></td>
+                        <td>Falta una comilla de cierre en el texto</td>
+                        <td>Verifica que cada <code>"</code> tenga su par</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- MINI QUIZ -->
+        <!-- ============================================ -->
+        <h2>&#128221; Mini Quiz - Unidad 1</h2>
+        <p>Comprueba tu comprensi&oacute;n antes de avanzar a la siguiente unidad.</p>
+
+        <div id="quiz1" class="quiz-mini">
+            <div class="question" data-correct="b">
+                <h4><span class="q-number">1</span>&iquest;Qu&eacute; es programar?</h4>
+                <label><input type="radio" name="u1q1" value="a"> Instalar programas en la computadora</label>
+                <label><input type="radio" name="u1q1" value="b"> Escribir instrucciones precisas y ordenadas que la computadora puede ejecutar</label>
+                <label><input type="radio" name="u1q1" value="c"> Dise&ntilde;ar p&aacute;ginas web con colores bonitos</label>
+                <div class="feedback"></div>
+            </div>
+
+            <div class="question" data-correct="c">
+                <h4><span class="q-number">2</span>&iquest;Cu&aacute;l es el punto de entrada de un programa Java?</h4>
+                <label><input type="radio" name="u1q2" value="a"> La primera l&iacute;nea del archivo</label>
+                <label><input type="radio" name="u1q2" value="b"> La clase p&uacute;blica</label>
+                <label><input type="radio" name="u1q2" value="c"> El m&eacute;todo <code>main</code></label>
+                <div class="feedback"></div>
+            </div>
+
+            <div class="question" data-correct="a">
+                <h4><span class="q-number">3</span>&iquest;Qu&eacute; hace <code>System.out.println("Hola");</code>?</h4>
+                <label><input type="radio" name="u1q3" value="a"> Imprime "Hola" en la consola y baja a la siguiente l&iacute;nea</label>
+                <label><input type="radio" name="u1q3" value="b"> Guarda "Hola" en un archivo</label>
+                <label><input type="radio" name="u1q3" value="c"> Env&iacute;a "Hola" por internet</label>
+                <div class="feedback"></div>
+            </div>
+
+            <div style="text-align: center; margin: 1.5rem 0;">
+                <button onclick="checkMiniQuiz('quiz1')" style="padding: 0.7rem 1.5rem; background: #e65100; color: white; border: none; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer;">&#128203; Ver Resultados</button>
+                <button onclick="resetMiniQuiz('quiz1')" style="padding: 0.7rem 1.5rem; background: #616161; color: white; border: none; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; margin-left: 0.5rem;">&#128260; Reintentar</button>
+            </div>
+            <div class="mini-quiz-result" id="quiz1-result" style="display:none; text-align:center; padding:1rem; background:#fff3e0; border-radius:8px; font-weight:600; margin-bottom:1rem;"></div>
+        </div>
+
+        <!-- Navegación -->
+        <div class="page-nav">
+            <a href="index.html">&larr; Inicio</a>
+            <a href="unidad2.html">Unidad 2: Variables y Tipos de Datos &rarr;</a>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <p>Unidad 1 &mdash; &iquest;Qu&eacute; es programar? | <a href="index.html">Volver al &iacute;ndice</a></p>
+    </footer>
+
+    <script>
+    function checkMiniQuiz(quizId) {
+        const container = document.getElementById(quizId);
+        const questions = container.querySelectorAll('.question');
+        let correct = 0;
+        const total = questions.length;
+
+        questions.forEach((q, i) => {
+            const correctAnswer = q.dataset.correct;
+            const name = q.querySelector('input[type="radio"]').name;
+            const selected = document.querySelector(`input[name="${name}"]:checked`);
+            const feedback = q.querySelector('.feedback');
+
+            q.style.borderLeft = '';
+            feedback.style.display = 'none';
+
+            if (selected && selected.value === correctAnswer) {
+                correct++;
+                q.style.borderLeft = '4px solid #2e7d32';
+                feedback.textContent = '\u2713 \u00a1Correcto!';
+                feedback.style.display = 'block';
+                feedback.style.color = '#1b5e20';
+                feedback.style.background = '#e8f5e9';
+                feedback.style.padding = '0.5rem 1rem';
+                feedback.style.borderRadius = '6px';
+                feedback.style.marginTop = '0.5rem';
+            } else {
+                q.style.borderLeft = '4px solid #c62828';
+                feedback.textContent = '\u2717 Incorrecto. Revisa el tema arriba.';
+                feedback.style.display = 'block';
+                feedback.style.color = '#b71c1c';
+                feedback.style.background = '#ffebee';
+                feedback.style.padding = '0.5rem 1rem';
+                feedback.style.borderRadius = '6px';
+                feedback.style.marginTop = '0.5rem';
+            }
+        });
+
+        const resultEl = document.getElementById(quizId + '-result');
+        resultEl.style.display = 'block';
+        resultEl.textContent = `Resultado: ${correct} de ${total} correctas`;
+        if (correct === total) {
+            resultEl.style.background = '#e8f5e9';
+            resultEl.textContent += ' \uD83C\uDF89 \u00a1Perfecto!';
+        } else if (correct >= total / 2) {
+            resultEl.style.background = '#fff3e0';
+            resultEl.textContent += ' \uD83D\uDC4D \u00a1Buen intento!';
+        } else {
+            resultEl.style.background = '#fffde7';
+            resultEl.textContent += ' \uD83D\uDCD6 Repasa el material e intenta de nuevo.';
+        }
+    }
+
+    function resetMiniQuiz(quizId) {
+        const container = document.getElementById(quizId);
+        container.querySelectorAll('input[type="radio"]').forEach(r => r.checked = false);
+        container.querySelectorAll('.question').forEach(q => {
+            q.style.borderLeft = '';
+            q.querySelector('.feedback').style.display = 'none';
+        });
+        document.getElementById(quizId + '-result').style.display = 'none';
+    }
+    </script>
+</body>
+</html>

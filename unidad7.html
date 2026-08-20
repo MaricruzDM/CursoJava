@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unidad 7 - Herencia, Interfaces y Polimorfismo | Java desde Cero</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header class="site-header">
+        <nav class="nav-container">
+            <a href="index.html" class="nav-brand">&#9749; Java desde Cero</a>
+            <ul class="nav-links">
+                <li><a href="index.html">Inicio</a></li>
+                <li><a href="unidad1.html">U1</a></li>
+                <li><a href="unidad2.html">U2</a></li>
+                <li><a href="unidad3.html">U3</a></li>
+                <li><a href="unidad4.html">U4</a></li>
+                <li><a href="unidad5.html">U5</a></li>
+                <li><a href="unidad6.html">U6</a></li>
+                <li><a href="unidad7.html"><strong>U7</strong></a></li>
+                <li><a href="evaluacion.html">Evaluaci&oacute;n</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="main-content">
+        <h1>Unidad 7: Herencia, Interfaces y Polimorfismo</h1>
+
+        <div class="toc">
+            <h4>&#128203; Contenido de esta unidad</h4>
+            <ol>
+                <li><a href="#herencia">&iquest;Qu&eacute; es la herencia?</a></li>
+                <li><a href="#extends">Crear herencia con extends</a></li>
+                <li><a href="#super">La palabra clave super</a></li>
+                <li><a href="#sobrescritura">Sobrescritura de m&eacute;todos (@Override)</a></li>
+                <li><a href="#clases-abstractas">Clases abstractas</a></li>
+                <li><a href="#interfaces">Interfaces</a></li>
+                <li><a href="#polimorfismo">Polimorfismo</a></li>
+                <li><a href="#ejercicio">Ejercicio integrador</a></li>
+            </ol>
+        </div>
+
+        <p>En la unidad anterior aprendiste a crear clases y objetos. Pero en el mundo real, muchas cosas <strong>comparten caracter&iacute;sticas</strong>: un Latte, un Espresso y un Mocha son todos <em>bebidas</em>. La <strong>herencia</strong> te permite modelar esas relaciones sin repetir c&oacute;digo. Las <strong>interfaces</strong> definen contratos que cualquier clase puede cumplir. Y el <strong>polimorfismo</strong> permite tratar objetos diferentes de forma uniforme.</p>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 1: ¿QUÉ ES LA HERENCIA? -->
+        <!-- ============================================ -->
+        <h2 id="herencia">7.1 &iquest;Qu&eacute; es la Herencia?</h2>
+
+        <div class="concept-box">
+            <h4>&#128196; Definici&oacute;n</h4>
+            <p><strong>Herencia</strong> es un mecanismo que permite crear una clase nueva (<strong>hija</strong>) a partir de una clase existente (<strong>padre</strong>). La clase hija <strong>hereda</strong> todos los atributos y m&eacute;todos de la clase padre, y puede agregar los suyos propios o modificar los heredados.</p>
+        </div>
+
+        <div class="analogy-box">
+            <h4>&#128049; Analog&iacute;a: El men&uacute; del Michi Caf&eacute;</h4>
+            <p>En el Michi Caf&eacute;, todas las bebidas comparten cosas: nombre, precio, talla. Pero cada tipo tiene particularidades:</p>
+            <ul>
+                <li><strong>Bebida</strong> (clase padre): nombre, precio, talla</li>
+                <li><strong>BebidaCaliente</strong> (hija): hereda todo + tiene temperatura</li>
+                <li><strong>BebidaFria</strong> (hija): hereda todo + tiene hielos</li>
+                <li><strong>Frappe</strong> (hija de BebidaFria): hereda todo + tiene crema batida</li>
+            </ul>
+            <p>No reescribes nombre, precio y talla para cada tipo. Lo defines una vez en Bebida y las hijas lo <strong>heredan</strong>.</p>
+        </div>
+
+        <div class="diagram">
+            <h4>Jerarqu&iacute;a de herencia</h4>
+            <div class="diagram-row">
+                <div class="diagram-box secondary"><strong>Bebida</strong><br>(padre)<br>nombre, precio, talla</div>
+            </div>
+            <div class="diagram-row">
+                <div class="diagram-box accent"><strong>BebidaCaliente</strong><br>(hija)<br>+ temperatura</div>
+                <div class="diagram-box accent"><strong>BebidaFria</strong><br>(hija)<br>+ hielos</div>
+            </div>
+        </div>
+
+        <h3>Ventajas de la herencia</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Sin herencia</th>
+                    <th>Con herencia</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Repites atributos/m&eacute;todos comunes en cada clase</td>
+                    <td>Lo com&uacute;n va en el padre, las hijas lo heredan</td>
+                </tr>
+                <tr>
+                    <td>Cambiar algo com&uacute;n requiere editar m&uacute;ltiples clases</td>
+                    <td>Cambias en el padre y todas las hijas se actualizan</td>
+                </tr>
+                <tr>
+                    <td>Relaciones entre clases no son claras</td>
+                    <td>La jerarqu&iacute;a modela la realidad</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 2: EXTENDS -->
+        <!-- ============================================ -->
+        <h2 id="extends">7.2 Crear Herencia con <code>extends</code></h2>
+
+        <div class="concept-box">
+            <h4>&#128196; Sintaxis</h4>
+<pre><code><span class="comment">// Clase padre</span>
+<span class="keyword">public class</span> <span class="type">Padre</span> {
+    <span class="comment">// atributos y m&eacute;todos comunes</span>
+}
+
+<span class="comment">// Clase hija: hereda todo de Padre</span>
+<span class="keyword">public class</span> <span class="type">Hija</span> <span class="keyword">extends</span> <span class="type">Padre</span> {
+    <span class="comment">// atributos y m&eacute;todos adicionales</span>
+}</code></pre>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; Ejemplo completo: Bebidas del Michi Caf&eacute;</h4>
+<pre><code><span class="comment">// ===== Clase PADRE =====</span>
+<span class="keyword">public class</span> <span class="type">Bebida</span> {
+    <span class="keyword">protected</span> <span class="type">String</span> nombre;
+    <span class="keyword">protected</span> <span class="type">double</span> precio;
+    <span class="keyword">protected</span> <span class="type">String</span> talla;
+
+    <span class="keyword">public</span> <span class="method">Bebida</span>(<span class="type">String</span> nombre, <span class="type">double</span> precio, <span class="type">String</span> talla) {
+        <span class="keyword">this</span>.nombre = nombre;
+        <span class="keyword">this</span>.precio = precio;
+        <span class="keyword">this</span>.talla = talla;
+    }
+
+    <span class="keyword">public void</span> <span class="method">mostrarInfo</span>() {
+        System.out.println(nombre + <span class="string">" | $"</span> + precio + <span class="string">" | Talla: "</span> + talla);
+    }
+
+    <span class="keyword">public double</span> <span class="method">getPrecio</span>() { <span class="keyword">return</span> precio; }
+    <span class="keyword">public</span> <span class="type">String</span> <span class="method">getNombre</span>() { <span class="keyword">return</span> nombre; }
+}
+
+<span class="comment">// ===== Clase HIJA: BebidaCaliente =====</span>
+<span class="keyword">public class</span> <span class="type">BebidaCaliente</span> <span class="keyword">extends</span> <span class="type">Bebida</span> {
+    <span class="keyword">private</span> <span class="type">int</span> temperatura;  <span class="comment">// Atributo propio de la hija</span>
+
+    <span class="keyword">public</span> <span class="method">BebidaCaliente</span>(<span class="type">String</span> nombre, <span class="type">double</span> precio, <span class="type">String</span> talla, <span class="type">int</span> temperatura) {
+        <span class="keyword">super</span>(nombre, precio, talla);  <span class="comment">// Llama al constructor del padre</span>
+        <span class="keyword">this</span>.temperatura = temperatura;
+    }
+
+    <span class="keyword">public void</span> <span class="method">calentar</span>() {
+        temperatura += <span class="number">10</span>;
+        System.out.println(nombre + <span class="string">" calentada a "</span> + temperatura + <span class="string">"&deg;C"</span>);
+    }
+}
+
+<span class="comment">// ===== Clase HIJA: BebidaFria =====</span>
+<span class="keyword">public class</span> <span class="type">BebidaFria</span> <span class="keyword">extends</span> <span class="type">Bebida</span> {
+    <span class="keyword">private</span> <span class="type">int</span> hielos;  <span class="comment">// Atributo propio</span>
+
+    <span class="keyword">public</span> <span class="method">BebidaFria</span>(<span class="type">String</span> nombre, <span class="type">double</span> precio, <span class="type">String</span> talla, <span class="type">int</span> hielos) {
+        <span class="keyword">super</span>(nombre, precio, talla);
+        <span class="keyword">this</span>.hielos = hielos;
+    }
+
+    <span class="keyword">public void</span> <span class="method">agregarHielos</span>(<span class="type">int</span> extra) {
+        hielos += extra;
+        System.out.println(nombre + <span class="string">" ahora tiene "</span> + hielos + <span class="string">" hielos"</span>);
+    }
+}</code></pre>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; Usando la herencia</h4>
+<pre><code><span class="keyword">public class</span> <span class="type">Main</span> {
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) {
+        <span class="type">BebidaCaliente</span> latte = <span class="keyword">new</span> <span class="type">BebidaCaliente</span>(<span class="string">"Latte"</span>, <span class="number">55.0</span>, <span class="string">"mediano"</span>, <span class="number">70</span>);
+        <span class="type">BebidaFria</span> frappe = <span class="keyword">new</span> <span class="type">BebidaFria</span>(<span class="string">"Frappe Mocha"</span>, <span class="number">65.0</span>, <span class="string">"grande"</span>, <span class="number">5</span>);
+
+        <span class="comment">// Ambas tienen m&eacute;todos heredados del padre</span>
+        latte.mostrarInfo();     <span class="comment">// Latte | $55.0 | Talla: mediano</span>
+        frappe.mostrarInfo();    <span class="comment">// Frappe Mocha | $65.0 | Talla: grande</span>
+
+        <span class="comment">// Y cada una tiene sus m&eacute;todos propios</span>
+        latte.calentar();        <span class="comment">// Latte calentada a 80&deg;C</span>
+        frappe.agregarHielos(<span class="number">3</span>); <span class="comment">// Frappe Mocha ahora tiene 8 hielos</span>
+    }
+}</code></pre>
+        </div>
+
+        <div class="info-box">
+            <h4>&#128161; Modificador <code>protected</code></h4>
+            <p>Los atributos del padre se declaran <code>protected</code> en vez de <code>private</code> para que las clases hijas puedan accederlos directamente. El acceso <code>protected</code> significa: accesible dentro de la clase Y en sus hijas.</p>
+            <table>
+                <thead>
+                    <tr><th>Modificador</th><th>Misma clase</th><th>Clases hijas</th><th>Otras clases</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td><code>private</code></td><td>&#9989;</td><td>&#10060;</td><td>&#10060;</td></tr>
+                    <tr><td><code>protected</code></td><td>&#9989;</td><td>&#9989;</td><td>&#10060;</td></tr>
+                    <tr><td><code>public</code></td><td>&#9989;</td><td>&#9989;</td><td>&#9989;</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 3: SUPER -->
+        <!-- ============================================ -->
+        <h2 id="super">7.3 La Palabra Clave <code>super</code></h2>
+
+        <div class="concept-box">
+            <h4>&#128196; Definici&oacute;n</h4>
+            <p><code>super</code> se usa dentro de una clase hija para referirse a la <strong>clase padre</strong>. Sus usos principales:</p>
+            <ul>
+                <li><code>super(argumentos)</code> &mdash; Llama al <strong>constructor del padre</strong> (debe ser la primera l&iacute;nea del constructor hijo)</li>
+                <li><code>super.metodo()</code> &mdash; Llama a un <strong>m&eacute;todo del padre</strong> (cuando la hija lo ha sobrescrito)</li>
+            </ul>
+        </div>
+
+        <div class="analogy-box">
+            <h4>&#128049; Analog&iacute;a</h4>
+            <p><code>super</code> es como decir: <em>"Primero haz lo que dice el manual general (padre), y luego yo agrego lo extra."</em> Cuando un Latte se crea, primero configura lo b&aacute;sico de cualquier Bebida (nombre, precio, talla) y luego agrega lo espec&iacute;fico (temperatura).</p>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; super en el constructor</h4>
+<pre><code><span class="keyword">public class</span> <span class="type">BebidaCaliente</span> <span class="keyword">extends</span> <span class="type">Bebida</span> {
+    <span class="keyword">private</span> <span class="type">int</span> temperatura;
+
+    <span class="keyword">public</span> <span class="method">BebidaCaliente</span>(<span class="type">String</span> nombre, <span class="type">double</span> precio, <span class="type">String</span> talla, <span class="type">int</span> temperatura) {
+        <span class="keyword">super</span>(nombre, precio, talla);  <span class="comment">// Llama a Bebida(nombre, precio, talla)</span>
+        <span class="keyword">this</span>.temperatura = temperatura;  <span class="comment">// Configura lo propio de la hija</span>
+    }
+}</code></pre>
+        </div>
+
+        <div class="warning-box">
+            <h4>&#9888;&#65039; Regla obligatoria</h4>
+            <p>Si la clase padre tiene un constructor con par&aacute;metros, la clase hija <strong>debe</strong> llamar a <code>super(...)</code> como primera l&iacute;nea de su constructor. Si no lo haces, Java da error de compilaci&oacute;n.</p>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 4: SOBRESCRITURA (@Override) -->
+        <!-- ============================================ -->
+        <h2 id="sobrescritura">7.4 Sobrescritura de M&eacute;todos (@Override)</h2>
+
+        <div class="concept-box">
+            <h4>&#128196; Definici&oacute;n</h4>
+            <p><strong>Sobrescribir</strong> (override) un m&eacute;todo es redefinirlo en la clase hija para cambiar su comportamiento. La clase hija proporciona su <strong>propia versi&oacute;n</strong> del m&eacute;todo que hereda del padre.</p>
+<pre><code><span class="comment">// En la clase hija:</span>
+<span class="keyword">@Override</span>
+<span class="keyword">public void</span> <span class="method">mostrarInfo</span>() {
+    <span class="comment">// Nueva implementaci&oacute;n que reemplaza la del padre</span>
+}</code></pre>
+        </div>
+
+        <div class="analogy-box">
+            <h4>&#128049; Analog&iacute;a</h4>
+            <p>El manual general del Michi Caf&eacute; dice c&oacute;mo presentar una bebida: <em>"Di nombre y precio"</em>. Pero para bebidas calientes, el manual espec&iacute;fico dice: <em>"Di nombre, precio Y temperatura"</em>. El manual espec&iacute;fico <strong>sobrescribe</strong> las instrucciones generales.</p>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; Sobrescribir mostrarInfo()</h4>
+<pre><code><span class="keyword">public class</span> <span class="type">BebidaCaliente</span> <span class="keyword">extends</span> <span class="type">Bebida</span> {
+    <span class="keyword">private</span> <span class="type">int</span> temperatura;
+
+    <span class="keyword">public</span> <span class="method">BebidaCaliente</span>(<span class="type">String</span> nombre, <span class="type">double</span> precio, <span class="type">String</span> talla, <span class="type">int</span> temperatura) {
+        <span class="keyword">super</span>(nombre, precio, talla);
+        <span class="keyword">this</span>.temperatura = temperatura;
+    }
+
+    <span class="keyword">@Override</span>
+    <span class="keyword">public void</span> <span class="method">mostrarInfo</span>() {
+        <span class="keyword">super</span>.mostrarInfo();  <span class="comment">// Primero llama al m&eacute;todo del padre</span>
+        System.out.println(<span class="string">"  Temperatura: "</span> + temperatura + <span class="string">"&deg;C &#9749;"</span>);
+    }
+}
+
+<span class="comment">// Uso:</span>
+<span class="type">BebidaCaliente</span> latte = <span class="keyword">new</span> <span class="type">BebidaCaliente</span>(<span class="string">"Latte"</span>, <span class="number">55.0</span>, <span class="string">"mediano"</span>, <span class="number">70</span>);
+latte.mostrarInfo();
+<span class="comment">// Salida:</span>
+<span class="comment">// Latte | $55.0 | Talla: mediano</span>
+<span class="comment">//   Temperatura: 70&deg;C &#9749;</span></code></pre>
+        </div>
+
+        <div class="info-box">
+            <h4>&#128161; &iquest;Qu&eacute; hace <code>@Override</code>?</h4>
+            <p>La anotaci&oacute;n <code>@Override</code> es opcional pero <strong>muy recomendada</strong>. Le dice a Java: "Estoy intencionalmente reemplazando un m&eacute;todo del padre." Si escribes mal el nombre del m&eacute;todo, Java te avisa con error en vez de crear un m&eacute;todo nuevo por accidente.</p>
+        </div>
+
+        <h3>Sobrescritura vs Sobrecarga</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Sobrescritura (Override)</th>
+                    <th>Sobrecarga (Overload)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Mismo nombre Y mismos par&aacute;metros</td>
+                    <td>Mismo nombre pero DIFERENTES par&aacute;metros</td>
+                </tr>
+                <tr>
+                    <td>En clase hija, reemplaza al del padre</td>
+                    <td>En la misma clase, m&uacute;ltiples versiones</td>
+                </tr>
+                <tr>
+                    <td>Requiere herencia (extends)</td>
+                    <td>No requiere herencia</td>
+                </tr>
+                <tr>
+                    <td>Usa <code>@Override</code></td>
+                    <td>No usa anotaci&oacute;n</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 5: CLASES ABSTRACTAS -->
+        <!-- ============================================ -->
+        <h2 id="clases-abstractas">7.5 Clases Abstractas</h2>
+
+        <div class="concept-box">
+            <h4>&#128196; Definici&oacute;n</h4>
+            <p>Una <strong>clase abstracta</strong> es una clase que <strong>no puede instanciarse</strong> directamente (no puedes hacer <code>new</code> de ella). Sirve como base para otras clases y puede contener m&eacute;todos abstractos (sin implementaci&oacute;n) que las hijas <strong>est&aacute;n obligadas</strong> a implementar.</p>
+<pre><code><span class="keyword">public abstract class</span> <span class="type">Producto</span> {
+    <span class="comment">// M&eacute;todo abstracto: solo la firma, sin cuerpo</span>
+    <span class="keyword">public abstract</span> <span class="type">double</span> <span class="method">calcularPrecioFinal</span>();
+
+    <span class="comment">// M&eacute;todo normal: con implementaci&oacute;n</span>
+    <span class="keyword">public void</span> <span class="method">mostrar</span>() {
+        System.out.println(<span class="string">"Soy un producto"</span>);
+    }
+}</code></pre>
+        </div>
+
+        <div class="analogy-box">
+            <h4>&#128049; Analog&iacute;a</h4>
+            <p>No puedes pedir "un producto" en el Michi Caf&eacute; (es demasiado vago). Pero "Producto" es un concepto &uacute;til que agrupa cosas con precio. Pides algo concreto: un Latte, un Muffin, un Frappe. La clase abstracta <code>Producto</code> define QU&Eacute; debe tener todo producto, pero cada tipo concreto define C&Oacute;MO.</p>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; Ejemplo: Productos del Michi Caf&eacute;</h4>
+<pre><code><span class="comment">// Clase abstracta: no se puede instanciar directamente</span>
+<span class="keyword">public abstract class</span> <span class="type">Producto</span> {
+    <span class="keyword">protected</span> <span class="type">String</span> nombre;
+    <span class="keyword">protected</span> <span class="type">double</span> precioBase;
+
+    <span class="keyword">public</span> <span class="method">Producto</span>(<span class="type">String</span> nombre, <span class="type">double</span> precioBase) {
+        <span class="keyword">this</span>.nombre = nombre;
+        <span class="keyword">this</span>.precioBase = precioBase;
+    }
+
+    <span class="comment">// Abstracto: cada hija lo implementa diferente</span>
+    <span class="keyword">public abstract</span> <span class="type">double</span> <span class="method">calcularPrecioFinal</span>();
+
+    <span class="comment">// Concreto: todas las hijas lo heredan igual</span>
+    <span class="keyword">public void</span> <span class="method">mostrar</span>() {
+        System.out.println(nombre + <span class="string">" - $"</span> + calcularPrecioFinal());
+    }
+}
+
+<span class="comment">// Hija concreta: Bebida con extra por talla</span>
+<span class="keyword">public class</span> <span class="type">BebidaCafe</span> <span class="keyword">extends</span> <span class="type">Producto</span> {
+    <span class="keyword">private</span> <span class="type">String</span> talla;  <span class="comment">// "chico", "mediano", "grande"</span>
+
+    <span class="keyword">public</span> <span class="method">BebidaCafe</span>(<span class="type">String</span> nombre, <span class="type">double</span> precioBase, <span class="type">String</span> talla) {
+        <span class="keyword">super</span>(nombre, precioBase);
+        <span class="keyword">this</span>.talla = talla;
+    }
+
+    <span class="keyword">@Override</span>
+    <span class="keyword">public double</span> <span class="method">calcularPrecioFinal</span>() {
+        <span class="keyword">switch</span> (talla) {
+            <span class="keyword">case</span> <span class="string">"grande"</span>: <span class="keyword">return</span> precioBase + <span class="number">20</span>;
+            <span class="keyword">case</span> <span class="string">"mediano"</span>: <span class="keyword">return</span> precioBase + <span class="number">10</span>;
+            <span class="keyword">default</span>: <span class="keyword">return</span> precioBase;
+        }
+    }
+}
+
+<span class="comment">// Hija concreta: Postre con IVA incluido</span>
+<span class="keyword">public class</span> <span class="type">Postre</span> <span class="keyword">extends</span> <span class="type">Producto</span> {
+    <span class="keyword">public</span> <span class="method">Postre</span>(<span class="type">String</span> nombre, <span class="type">double</span> precioBase) {
+        <span class="keyword">super</span>(nombre, precioBase);
+    }
+
+    <span class="keyword">@Override</span>
+    <span class="keyword">public double</span> <span class="method">calcularPrecioFinal</span>() {
+        <span class="keyword">return</span> precioBase * <span class="number">1.16</span>;  <span class="comment">// Precio + 16% IVA</span>
+    }
+}
+
+<span class="comment">// Uso:</span>
+<span class="comment">// Producto p = new Producto("?", 0);  // ERROR: no se puede instanciar</span>
+<span class="type">BebidaCafe</span> latte = <span class="keyword">new</span> <span class="type">BebidaCafe</span>(<span class="string">"Latte"</span>, <span class="number">45</span>, <span class="string">"grande"</span>);
+<span class="type">Postre</span> muffin = <span class="keyword">new</span> <span class="type">Postre</span>(<span class="string">"Muffin de ar&aacute;ndano"</span>, <span class="number">35</span>);
+
+latte.mostrar();   <span class="comment">// Latte - $65.0</span>
+muffin.mostrar();  <span class="comment">// Muffin de ar&aacute;ndano - $40.6</span></code></pre>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 6: INTERFACES -->
+        <!-- ============================================ -->
+        <h2 id="interfaces">7.6 Interfaces</h2>
+
+        <div class="concept-box">
+            <h4>&#128196; Definici&oacute;n</h4>
+            <p>Una <strong>interfaz</strong> es un contrato que define <strong>qu&eacute; m&eacute;todos</strong> debe tener una clase, pero <strong>no c&oacute;mo</strong> implementarlos. Una clase que "implementa" una interfaz se compromete a proporcionar c&oacute;digo para todos sus m&eacute;todos.</p>
+<pre><code><span class="comment">// Definir la interfaz (el contrato)</span>
+<span class="keyword">public interface</span> <span class="type">Descontable</span> {
+    <span class="type">double</span> <span class="method">aplicarDescuento</span>(<span class="type">double</span> porcentaje);
+}
+
+<span class="comment">// Implementar la interfaz (cumplir el contrato)</span>
+<span class="keyword">public class</span> <span class="type">MiClase</span> <span class="keyword">implements</span> <span class="type">Descontable</span> {
+    <span class="keyword">@Override</span>
+    <span class="keyword">public double</span> <span class="method">aplicarDescuento</span>(<span class="type">double</span> porcentaje) {
+        <span class="comment">// Implementaci&oacute;n obligatoria</span>
+    }
+}</code></pre>
+        </div>
+
+        <div class="analogy-box">
+            <h4>&#128049; Analog&iacute;a</h4>
+            <p>Una interfaz es como un <strong>requisito de certificaci&oacute;n</strong>. El Michi Caf&eacute; dice: <em>"Para estar en nuestro sistema de lealtad, todo producto debe poder: aplicar descuento y dar puntos."</em> No importa c&oacute;mo lo haga cada producto internamente, solo que lo haga.</p>
+            <ul>
+                <li><strong>Interfaz = Contrato:</strong> "Debes poder hacer X, Y, Z"</li>
+                <li><strong>implements = Firma:</strong> "Me comprometo a hacerlo"</li>
+                <li><strong>Implementaci&oacute;n = C&oacute;mo:</strong> Cada clase decide su forma</li>
+            </ul>
+        </div>
+
+        <h3>Interfaz vs Clase Abstracta</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Clase Abstracta</th>
+                    <th>Interfaz</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Usa <code>extends</code></td>
+                    <td>Usa <code>implements</code></td>
+                </tr>
+                <tr>
+                    <td>Solo puedes heredar de UNA</td>
+                    <td>Puedes implementar MUCHAS</td>
+                </tr>
+                <tr>
+                    <td>Puede tener m&eacute;todos con c&oacute;digo</td>
+                    <td>Tradicionalmente solo firmas (desde Java 8 puede tener <code>default</code>)</td>
+                </tr>
+                <tr>
+                    <td>Modela "es un" (BebidaCaliente ES UNA Bebida)</td>
+                    <td>Modela "puede hacer" (BebidaCafe PUEDE ser Descontable)</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="example-box">
+            <h4>&#9989; Ejemplo: Interfaz del programa de lealtad</h4>
+<pre><code><span class="comment">// Interfaz: contrato del programa de lealtad</span>
+<span class="keyword">public interface</span> <span class="type">ProgramaLealtad</span> {
+    <span class="type">int</span> <span class="method">calcularPuntos</span>();
+    <span class="type">double</span> <span class="method">aplicarDescuento</span>(<span class="type">double</span> monto, <span class="type">int</span> puntosCliente);
+}
+
+<span class="comment">// BebidaCafe implementa la interfaz</span>
+<span class="keyword">public class</span> <span class="type">BebidaCafe</span> <span class="keyword">extends</span> <span class="type">Producto</span> <span class="keyword">implements</span> <span class="type">ProgramaLealtad</span> {
+    <span class="keyword">private</span> <span class="type">String</span> talla;
+
+    <span class="keyword">public</span> <span class="method">BebidaCafe</span>(<span class="type">String</span> nombre, <span class="type">double</span> precioBase, <span class="type">String</span> talla) {
+        <span class="keyword">super</span>(nombre, precioBase);
+        <span class="keyword">this</span>.talla = talla;
+    }
+
+    <span class="keyword">@Override</span>
+    <span class="keyword">public double</span> <span class="method">calcularPrecioFinal</span>() {
+        <span class="keyword">switch</span> (talla) {
+            <span class="keyword">case</span> <span class="string">"grande"</span>: <span class="keyword">return</span> precioBase + <span class="number">20</span>;
+            <span class="keyword">case</span> <span class="string">"mediano"</span>: <span class="keyword">return</span> precioBase + <span class="number">10</span>;
+            <span class="keyword">default</span>: <span class="keyword">return</span> precioBase;
+        }
+    }
+
+    <span class="comment">// Implementar m&eacute;todos de la interfaz</span>
+    <span class="keyword">@Override</span>
+    <span class="keyword">public int</span> <span class="method">calcularPuntos</span>() {
+        <span class="keyword">return</span> (<span class="type">int</span>) (calcularPrecioFinal() / <span class="number">10</span>);  <span class="comment">// 1 punto por cada $10</span>
+    }
+
+    <span class="keyword">@Override</span>
+    <span class="keyword">public double</span> <span class="method">aplicarDescuento</span>(<span class="type">double</span> monto, <span class="type">int</span> puntosCliente) {
+        <span class="keyword">if</span> (puntosCliente &gt;= <span class="number">300</span>) <span class="keyword">return</span> monto * <span class="number">0.80</span>;
+        <span class="keyword">if</span> (puntosCliente &gt;= <span class="number">150</span>) <span class="keyword">return</span> monto * <span class="number">0.90</span>;
+        <span class="keyword">return</span> monto;
+    }
+}
+
+<span class="comment">// Una clase puede implementar m&uacute;ltiples interfaces</span>
+<span class="keyword">public interface</span> <span class="type">Imprimible</span> {
+    <span class="type">String</span> <span class="method">generarTicket</span>();
+}
+
+<span class="comment">// Clase que implementa DOS interfaces</span>
+<span class="keyword">public class</span> <span class="type">BebidaPremium</span> <span class="keyword">extends</span> <span class="type">Producto</span> <span class="keyword">implements</span> <span class="type">ProgramaLealtad</span>, <span class="type">Imprimible</span> {
+    <span class="comment">// Debe implementar TODOS los m&eacute;todos de ambas interfaces</span>
+    ...
+}</code></pre>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 7: POLIMORFISMO -->
+        <!-- ============================================ -->
+        <h2 id="polimorfismo">7.7 Polimorfismo</h2>
+
+        <div class="concept-box">
+            <h4>&#128196; Definici&oacute;n</h4>
+            <p><strong>Polimorfismo</strong> ("muchas formas") permite tratar objetos de diferentes clases hijas como si fueran del <strong>mismo tipo</strong> (el padre o la interfaz). Cada objeto responde al mismo m&eacute;todo <strong>a su propia manera</strong>.</p>
+<pre><code><span class="comment">// Variable de tipo PADRE puede guardar objetos HIJOS</span>
+<span class="type">Producto</span> miProducto = <span class="keyword">new</span> <span class="type">BebidaCafe</span>(<span class="string">"Latte"</span>, <span class="number">45</span>, <span class="string">"grande"</span>);
+miProducto.calcularPrecioFinal();  <span class="comment">// Ejecuta la versi&oacute;n de BebidaCafe</span></code></pre>
+        </div>
+
+        <div class="analogy-box">
+            <h4>&#128049; Analog&iacute;a</h4>
+            <p>La caja registradora del Michi Caf&eacute; no necesita saber si est&aacute; cobrando una bebida, un postre o un combo. Solo necesita saber que es un <strong>Producto</strong> y que puede llamar a <code>calcularPrecioFinal()</code>. Cada producto responde con <em>su propio</em> c&aacute;lculo. La caja trata todo igual, pero cada producto se comporta diferente.</p>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; Polimorfismo en acci&oacute;n: cobrar cualquier producto</h4>
+<pre><code><span class="keyword">public class</span> <span class="type">CajaRegistradora</span> {
+
+    <span class="comment">// Este m&eacute;todo acepta CUALQUIER Producto (bebida, postre, etc.)</span>
+    <span class="keyword">public static void</span> <span class="method">cobrar</span>(<span class="type">Producto</span> producto) {
+        System.out.println(<span class="string">"Cobrando: "</span> + producto.nombre);
+        System.out.println(<span class="string">"Total: $"</span> + producto.calcularPrecioFinal());
+        System.out.println(<span class="string">"---"</span>);
+    }
+
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) {
+        <span class="comment">// Crear productos de diferentes tipos</span>
+        <span class="type">Producto</span> latte = <span class="keyword">new</span> <span class="type">BebidaCafe</span>(<span class="string">"Latte"</span>, <span class="number">45</span>, <span class="string">"grande"</span>);
+        <span class="type">Producto</span> espresso = <span class="keyword">new</span> <span class="type">BebidaCafe</span>(<span class="string">"Espresso"</span>, <span class="number">35</span>, <span class="string">"chico"</span>);
+        <span class="type">Producto</span> muffin = <span class="keyword">new</span> <span class="type">Postre</span>(<span class="string">"Muffin"</span>, <span class="number">35</span>);
+
+        <span class="comment">// Polimorfismo: el mismo m&eacute;todo cobrar() funciona con todos</span>
+        cobrar(latte);     <span class="comment">// calcularPrecioFinal() de BebidaCafe</span>
+        cobrar(espresso);  <span class="comment">// calcularPrecioFinal() de BebidaCafe</span>
+        cobrar(muffin);    <span class="comment">// calcularPrecioFinal() de Postre</span>
+    }
+}</code></pre>
+            <p><strong>Salida:</strong></p>
+<pre><code>Cobrando: Latte
+Total: $65.0
+---
+Cobrando: Espresso
+Total: $35.0
+---
+Cobrando: Muffin
+Total: $40.6
+---</code></pre>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; Polimorfismo con arrays: procesar una lista de productos</h4>
+<pre><code><span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) {
+    <span class="comment">// Array de tipo Producto que contiene diferentes hijas</span>
+    <span class="type">Producto</span>[] menu = {
+        <span class="keyword">new</span> <span class="type">BebidaCafe</span>(<span class="string">"Latte"</span>, <span class="number">45</span>, <span class="string">"grande"</span>),
+        <span class="keyword">new</span> <span class="type">BebidaCafe</span>(<span class="string">"Espresso"</span>, <span class="number">35</span>, <span class="string">"chico"</span>),
+        <span class="keyword">new</span> <span class="type">BebidaCafe</span>(<span class="string">"Capuccino"</span>, <span class="number">40</span>, <span class="string">"mediano"</span>),
+        <span class="keyword">new</span> <span class="type">Postre</span>(<span class="string">"Muffin"</span>, <span class="number">35</span>),
+        <span class="keyword">new</span> <span class="type">Postre</span>(<span class="string">"Brownie"</span>, <span class="number">45</span>)
+    };
+
+    <span class="comment">// Recorrer y calcular &mdash; cada uno usa SU versi&oacute;n del m&eacute;todo</span>
+    <span class="type">double</span> totalMenu = <span class="number">0</span>;
+    System.out.println(<span class="string">"=== MEN&Uacute; COMPLETO ==="</span>);
+
+    <span class="keyword">for</span> (<span class="type">Producto</span> p : menu) {
+        p.mostrar();  <span class="comment">// Polimorfismo: cada objeto responde a su manera</span>
+        totalMenu += p.calcularPrecioFinal();
+    }
+
+    System.out.println(<span class="string">"\nValor total del men&uacute;: $"</span> + totalMenu);
+}</code></pre>
+        </div>
+
+        <div class="info-box">
+            <h4>&#128161; &iquest;Por qu&eacute; es tan poderoso el polimorfismo?</h4>
+            <p>Porque puedes escribir c&oacute;digo <strong>gen&eacute;rico</strong> que funciona con cualquier producto, presente o futuro. Si ma&ntilde;ana agregas una clase <code>Combo</code> que extiende <code>Producto</code>, todo el c&oacute;digo que usa <code>Producto</code> seguir&aacute; funcionando sin cambios. Solo creas la nueva clase y listo.</p>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 8: EJERCICIO INTEGRADOR -->
+        <!-- ============================================ -->
+        <h2 id="ejercicio">7.8 Ejercicio Integrador</h2>
+
+        <div class="example-box">
+            <h4>&#127919; Programa completo: Sistema de productos del Michi Caf&eacute;</h4>
+            <p>Combina herencia, clases abstractas, interfaces y polimorfismo en un sistema real.</p>
+<pre><code><span class="comment">// ===== Interfaz =====</span>
+<span class="keyword">public interface</span> <span class="type">Promocionable</span> {
+    <span class="type">boolean</span> <span class="method">tienePromocion</span>();
+    <span class="type">String</span> <span class="method">getDescripcionPromo</span>();
+    <span class="type">double</span> <span class="method">getPrecioConPromo</span>();
+}
+
+<span class="comment">// ===== Clase abstracta padre =====</span>
+<span class="keyword">public abstract class</span> <span class="type">Producto</span> {
+    <span class="keyword">protected</span> <span class="type">String</span> nombre;
+    <span class="keyword">protected</span> <span class="type">double</span> precioBase;
+
+    <span class="keyword">public</span> <span class="method">Producto</span>(<span class="type">String</span> nombre, <span class="type">double</span> precioBase) {
+        <span class="keyword">this</span>.nombre = nombre;
+        <span class="keyword">this</span>.precioBase = precioBase;
+    }
+
+    <span class="keyword">public abstract</span> <span class="type">double</span> <span class="method">calcularPrecioFinal</span>();
+    <span class="keyword">public abstract</span> <span class="type">String</span> <span class="method">getTipo</span>();
+
+    <span class="keyword">public void</span> <span class="method">mostrar</span>() {
+        System.out.println(<span class="string">"["</span> + getTipo() + <span class="string">"] "</span> + nombre + <span class="string">" - $"</span> + calcularPrecioFinal());
+    }
+
+    <span class="keyword">public</span> <span class="type">String</span> <span class="method">getNombre</span>() { <span class="keyword">return</span> nombre; }
+}
+
+<span class="comment">// ===== Bebida: hereda de Producto, implementa Promocionable =====</span>
+<span class="keyword">public class</span> <span class="type">BebidaCafe</span> <span class="keyword">extends</span> <span class="type">Producto</span> <span class="keyword">implements</span> <span class="type">Promocionable</span> {
+    <span class="keyword">private</span> <span class="type">String</span> talla;
+    <span class="keyword">private</span> <span class="type">boolean</span> esMartes;  <span class="comment">// Martes de 2x1</span>
+
+    <span class="keyword">public</span> <span class="method">BebidaCafe</span>(<span class="type">String</span> nombre, <span class="type">double</span> precioBase, <span class="type">String</span> talla, <span class="type">boolean</span> esMartes) {
+        <span class="keyword">super</span>(nombre, precioBase);
+        <span class="keyword">this</span>.talla = talla;
+        <span class="keyword">this</span>.esMartes = esMartes;
+    }
+
+    <span class="keyword">@Override</span>
+    <span class="keyword">public double</span> <span class="method">calcularPrecioFinal</span>() {
+        <span class="type">double</span> precio = precioBase;
+        <span class="keyword">if</span> (talla.equals(<span class="string">"grande"</span>)) precio += <span class="number">20</span>;
+        <span class="keyword">else if</span> (talla.equals(<span class="string">"mediano"</span>)) precio += <span class="number">10</span>;
+        <span class="keyword">return</span> precio;
+    }
+
+    <span class="keyword">@Override</span>
+    <span class="keyword">public</span> <span class="type">String</span> <span class="method">getTipo</span>() { <span class="keyword">return</span> <span class="string">"BEBIDA"</span>; }
+
+    <span class="comment">// Implementaci&oacute;n de la interfaz Promocionable</span>
+    <span class="keyword">@Override</span>
+    <span class="keyword">public boolean</span> <span class="method">tienePromocion</span>() { <span class="keyword">return</span> esMartes; }
+
+    <span class="keyword">@Override</span>
+    <span class="keyword">public</span> <span class="type">String</span> <span class="method">getDescripcionPromo</span>() {
+        <span class="keyword">return</span> esMartes ? <span class="string">"Martes 2x1"</span> : <span class="string">"Sin promoci&oacute;n"</span>;
+    }
+
+    <span class="keyword">@Override</span>
+    <span class="keyword">public double</span> <span class="method">getPrecioConPromo</span>() {
+        <span class="keyword">return</span> esMartes ? calcularPrecioFinal() / <span class="number">2</span> : calcularPrecioFinal();
+    }
+}
+
+<span class="comment">// ===== Postre: hereda de Producto =====</span>
+<span class="keyword">public class</span> <span class="type">Postre</span> <span class="keyword">extends</span> <span class="type">Producto</span> {
+    <span class="keyword">private</span> <span class="type">boolean</span> sinAzucar;
+
+    <span class="keyword">public</span> <span class="method">Postre</span>(<span class="type">String</span> nombre, <span class="type">double</span> precioBase, <span class="type">boolean</span> sinAzucar) {
+        <span class="keyword">super</span>(nombre, precioBase);
+        <span class="keyword">this</span>.sinAzucar = sinAzucar;
+    }
+
+    <span class="keyword">@Override</span>
+    <span class="keyword">public double</span> <span class="method">calcularPrecioFinal</span>() {
+        <span class="keyword">return</span> sinAzucar ? precioBase + <span class="number">5</span> : precioBase;  <span class="comment">// Extra por sin az&uacute;car</span>
+    }
+
+    <span class="keyword">@Override</span>
+    <span class="keyword">public</span> <span class="type">String</span> <span class="method">getTipo</span>() { <span class="keyword">return</span> sinAzucar ? <span class="string">"POSTRE (sin az&uacute;car)"</span> : <span class="string">"POSTRE"</span>; }
+}
+
+<span class="comment">// ===== Main: Polimorfismo en acci&oacute;n =====</span>
+<span class="keyword">public class</span> <span class="type">Main</span> {
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) {
+        <span class="type">boolean</span> hoyEsMartes = <span class="keyword">true</span>;
+
+        <span class="comment">// Array polim&oacute;rfico: diferentes tipos, misma variable</span>
+        <span class="type">Producto</span>[] pedido = {
+            <span class="keyword">new</span> <span class="type">BebidaCafe</span>(<span class="string">"Latte"</span>, <span class="number">45</span>, <span class="string">"grande"</span>, hoyEsMartes),
+            <span class="keyword">new</span> <span class="type">BebidaCafe</span>(<span class="string">"Espresso"</span>, <span class="number">35</span>, <span class="string">"chico"</span>, hoyEsMartes),
+            <span class="keyword">new</span> <span class="type">Postre</span>(<span class="string">"Brownie"</span>, <span class="number">45</span>, <span class="keyword">false</span>),
+            <span class="keyword">new</span> <span class="type">Postre</span>(<span class="string">"Galleta fit"</span>, <span class="number">30</span>, <span class="keyword">true</span>)
+        };
+
+        System.out.println(<span class="string">"=== PEDIDO - MICHI CAF&Eacute; ===\n"</span>);
+        <span class="type">double</span> total = <span class="number">0</span>;
+
+        <span class="keyword">for</span> (<span class="type">Producto</span> p : pedido) {
+            p.mostrar();
+
+            <span class="comment">// Verificar si tiene promoci&oacute;n (solo BebidaCafe)</span>
+            <span class="keyword">if</span> (p <span class="keyword">instanceof</span> <span class="type">Promocionable</span>) {
+                <span class="type">Promocionable</span> promo = (<span class="type">Promocionable</span>) p;
+                <span class="keyword">if</span> (promo.tienePromocion()) {
+                    System.out.println(<span class="string">"  &#127881; "</span> + promo.getDescripcionPromo()
+                        + <span class="string">" &rarr; Precio real: $"</span> + promo.getPrecioConPromo());
+                    total += promo.getPrecioConPromo();
+                } <span class="keyword">else</span> {
+                    total += p.calcularPrecioFinal();
+                }
+            } <span class="keyword">else</span> {
+                total += p.calcularPrecioFinal();
+            }
+        }
+
+        System.out.println(<span class="string">"\n========================="</span>);
+        System.out.println(<span class="string">"TOTAL DEL PEDIDO: $"</span> + total);
+    }
+}</code></pre>
+            <p><strong>Salida:</strong></p>
+<pre><code>=== PEDIDO - MICHI CAF&Eacute; ===
+
+[BEBIDA] Latte - $65.0
+  &#127881; Martes 2x1 &rarr; Precio real: $32.5
+[BEBIDA] Espresso - $35.0
+  &#127881; Martes 2x1 &rarr; Precio real: $17.5
+[POSTRE] Brownie - $45.0
+[POSTRE (sin az&uacute;car)] Galleta fit - $35.0
+
+=========================
+TOTAL DEL PEDIDO: $130.0</code></pre>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- MINI QUIZ -->
+        <!-- ============================================ -->
+        <h2>&#128221; Mini Quiz - Unidad 7</h2>
+        <p>Comprueba tu comprensi&oacute;n antes de la evaluaci&oacute;n final.</p>
+
+        <div id="quiz7" class="quiz-mini">
+            <div class="question" data-correct="b">
+                <h4><span class="q-number">1</span>&iquest;Qu&eacute; palabra clave se usa para que una clase herede de otra?</h4>
+                <label><input type="radio" name="u7q1" value="a"> <code>implements</code></label>
+                <label><input type="radio" name="u7q1" value="b"> <code>extends</code></label>
+                <label><input type="radio" name="u7q1" value="c"> <code>inherits</code></label>
+                <div class="feedback"></div>
+            </div>
+
+            <div class="question" data-correct="a">
+                <h4><span class="q-number">2</span>&iquest;Qu&eacute; hace <code>super()</code> en el constructor de una clase hija?</h4>
+                <label><input type="radio" name="u7q2" value="a"> Llama al constructor de la clase padre para inicializar los atributos heredados</label>
+                <label><input type="radio" name="u7q2" value="b"> Crea un segundo objeto del tipo padre</label>
+                <label><input type="radio" name="u7q2" value="c"> Elimina los atributos que no se necesitan</label>
+                <div class="feedback"></div>
+            </div>
+
+            <div class="question" data-correct="c">
+                <h4><span class="q-number">3</span>&iquest;Cu&aacute;l es la diferencia principal entre una clase abstracta y una interfaz?</h4>
+                <label><input type="radio" name="u7q3" value="a"> No hay diferencia, son lo mismo</label>
+                <label><input type="radio" name="u7q3" value="b"> Una interfaz puede tener atributos privados y una clase abstracta no</label>
+                <label><input type="radio" name="u7q3" value="c"> Solo puedes heredar de UNA clase abstracta, pero puedes implementar MUCHAS interfaces</label>
+                <div class="feedback"></div>
+            </div>
+
+            <div class="question" data-correct="b">
+                <h4><span class="q-number">4</span>&iquest;Qu&eacute; es el polimorfismo?</h4>
+                <label><input type="radio" name="u7q4" value="a"> Tener muchas clases en el mismo archivo</label>
+                <label><input type="radio" name="u7q4" value="b"> Tratar objetos de diferentes clases hijas como si fueran del mismo tipo padre, y que cada uno responda a su manera</label>
+                <label><input type="radio" name="u7q4" value="c"> Crear m&uacute;ltiples constructores en una misma clase</label>
+                <div class="feedback"></div>
+            </div>
+
+            <div style="text-align: center; margin: 1.5rem 0;">
+                <button onclick="checkMiniQuiz('quiz7')" style="padding: 0.7rem 1.5rem; background: #e65100; color: white; border: none; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer;">&#128203; Ver Resultados</button>
+                <button onclick="resetMiniQuiz('quiz7')" style="padding: 0.7rem 1.5rem; background: #616161; color: white; border: none; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; margin-left: 0.5rem;">&#128260; Reintentar</button>
+            </div>
+            <div class="mini-quiz-result" id="quiz7-result" style="display:none; text-align:center; padding:1rem; background:#fff3e0; border-radius:8px; font-weight:600; margin-bottom:1rem;"></div>
+        </div>
+
+        <!-- Navegación -->
+        <div class="page-nav">
+            <a href="unidad6.html">&larr; Unidad 6: POO - Clases y Objetos</a>
+            <a href="evaluacion.html">Evaluaci&oacute;n Final &rarr;</a>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <p>Unidad 7 &mdash; Herencia, Interfaces y Polimorfismo | <a href="index.html">Volver al &iacute;ndice</a></p>
+    </footer>
+
+    <script>
+    function checkMiniQuiz(quizId) {
+        const container = document.getElementById(quizId);
+        const questions = container.querySelectorAll('.question');
+        let correct = 0;
+        const total = questions.length;
+
+        questions.forEach((q, i) => {
+            const correctAnswer = q.dataset.correct;
+            const name = q.querySelector('input[type="radio"]').name;
+            const selected = document.querySelector(`input[name="${name}"]:checked`);
+            const feedback = q.querySelector('.feedback');
+
+            q.style.borderLeft = '';
+            feedback.style.display = 'none';
+
+            if (selected && selected.value === correctAnswer) {
+                correct++;
+                q.style.borderLeft = '4px solid #2e7d32';
+                feedback.textContent = '\u2713 \u00a1Correcto!';
+                feedback.style.display = 'block';
+                feedback.style.color = '#1b5e20';
+                feedback.style.background = '#e8f5e9';
+                feedback.style.padding = '0.5rem 1rem';
+                feedback.style.borderRadius = '6px';
+                feedback.style.marginTop = '0.5rem';
+            } else {
+                q.style.borderLeft = '4px solid #c62828';
+                feedback.textContent = '\u2717 Incorrecto. Revisa el tema arriba.';
+                feedback.style.display = 'block';
+                feedback.style.color = '#b71c1c';
+                feedback.style.background = '#ffebee';
+                feedback.style.padding = '0.5rem 1rem';
+                feedback.style.borderRadius = '6px';
+                feedback.style.marginTop = '0.5rem';
+            }
+        });
+
+        const resultEl = document.getElementById(quizId + '-result');
+        resultEl.style.display = 'block';
+        resultEl.textContent = `Resultado: ${correct} de ${total} correctas`;
+        if (correct === total) {
+            resultEl.style.background = '#e8f5e9';
+            resultEl.textContent += ' \uD83C\uDF89 \u00a1Perfecto!';
+        } else if (correct >= total / 2) {
+            resultEl.style.background = '#fff3e0';
+            resultEl.textContent += ' \uD83D\uDC4D \u00a1Buen intento!';
+        } else {
+            resultEl.style.background = '#fffde7';
+            resultEl.textContent += ' \uD83D\uDCD6 Repasa el material e intenta de nuevo.';
+        }
+    }
+
+    function resetMiniQuiz(quizId) {
+        const container = document.getElementById(quizId);
+        container.querySelectorAll('input[type="radio"]').forEach(r => r.checked = false);
+        container.querySelectorAll('.question').forEach(q => {
+            q.style.borderLeft = '';
+            q.querySelector('.feedback').style.display = 'none';
+        });
+        document.getElementById(quizId + '-result').style.display = 'none';
+    }
+    </script>
+</body>
+</html>
