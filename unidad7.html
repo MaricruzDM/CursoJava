@@ -598,6 +598,29 @@ Total: $40.6
             <p>Porque puedes escribir c&oacute;digo <strong>gen&eacute;rico</strong> que funciona con cualquier producto, presente o futuro. Si ma&ntilde;ana agregas una clase <code>Combo</code> que extiende <code>Producto</code>, todo el c&oacute;digo que usa <code>Producto</code> seguir&aacute; funcionando sin cambios. Solo creas la nueva clase y listo.</p>
         </div>
 
+        <h3>instanceof y casting: preguntar el tipo real de un objeto</h3>
+
+        <div class="concept-box">
+            <h4>&#128196; &iquest;Qu&eacute; es <code>instanceof</code>?</h4>
+            <p>Cuando tienes una variable de tipo padre (por ejemplo <code>Producto</code>), a veces necesitas saber si el objeto real que contiene es de un tipo espec&iacute;fico. <code>instanceof</code> es una pregunta: <em>"&iquest;Este objeto es de tal tipo?"</em>. Devuelve <code>true</code> o <code>false</code>.</p>
+<pre><code><span class="keyword">if</span> (miProducto <span class="keyword">instanceof</span> <span class="type">BebidaCafe</span>) {
+    <span class="comment">// S&iacute;, miProducto es realmente una BebidaCafe</span>
+}</code></pre>
+        </div>
+
+        <div class="concept-box">
+            <h4>&#128196; &iquest;Qu&eacute; es el casting?</h4>
+            <p>Una vez que confirmas con <code>instanceof</code> que un objeto es de cierto tipo, puedes hacer <strong>casting</strong> (conversi&oacute;n) para tratarlo como ese tipo y acceder a sus m&eacute;todos espec&iacute;ficos. Se escribe poniendo el tipo entre par&eacute;ntesis:</p>
+<pre><code><span class="comment">// Sabemos que p implementa Promocionable, as&iacute; que lo "convertimos"</span>
+<span class="type">Promocionable</span> promo = (<span class="type">Promocionable</span>) p;
+promo.tienePromocion();  <span class="comment">// Ahora podemos usar m&eacute;todos de la interfaz</span></code></pre>
+        </div>
+
+        <div class="analogy-box">
+            <h4>&#128049; Analog&iacute;a</h4>
+            <p>Imagina que tienes una fila de "productos" en la barra del Michi Caf&eacute;. Sabes que todos son productos, pero quieres saber cu&aacute;les tienen promoci&oacute;n. Entonces preguntas: <em>"&iquest;Eres promocionable?"</em> (<code>instanceof</code>). Si dice que s&iacute;, lo tratas como promocionable y le preguntas su descuento (<code>casting</code>).</p>
+        </div>
+
         <!-- ============================================ -->
         <!-- SECCIÓN 8: EJERCICIO INTEGRADOR -->
         <!-- ============================================ -->

@@ -456,7 +456,7 @@ System.out.println(<span class="string">"=== MEN&Uacute; ==="</span>);
 <pre><code><span class="keyword">for</span> (<span class="type">tipo</span> variable : array) {
     <span class="comment">// variable toma el valor de cada elemento, uno por uno</span>
 }</code></pre>
-            <p>Es m&aacute;s simple cuando solo necesitas leer los valores y <strong>no necesitas el &iacute;ndice</strong>.</p>
+            <p>El s&iacute;mbolo <code>:</code> se lee como <strong>"en"</strong> o <strong>"de"</strong>. As&iacute;: <code>for (String bebida : bebidas)</code> se lee <em>"para cada String bebida <strong>en</strong> bebidas"</em>. Java recorre el array completo autom&aacute;ticamente, sin que t&uacute; manejes el &iacute;ndice. Es m&aacute;s simple cuando solo necesitas leer los valores y <strong>no necesitas saber la posici&oacute;n</strong>.</p>
         </div>
 
         <div class="example-box">
@@ -604,8 +604,9 @@ aplicarDescuentoATodos(precios, <span class="number">10</span>);  <span class="c
         </div>
 
         <div class="info-box">
-            <h4>&#128161; Arrays se pasan por referencia</h4>
-            <p>Cuando pasas un array a un m&eacute;todo, <strong>no se copia</strong>: el m&eacute;todo trabaja con el array original. Si lo modificas dentro del m&eacute;todo, los cambios se reflejan afuera. Esto es diferente a los tipos primitivos (<code>int</code>, <code>double</code>) que s&iacute; se copian.</p>
+            <h4>&#128161; Ojo: los arrays NO se copian al pasarlos a un m&eacute;todo</h4>
+            <p>Cuando pasas un <code>int</code> o <code>double</code> a un m&eacute;todo, Java hace una <strong>copia</strong>: si el m&eacute;todo cambia el valor, el original no se afecta. Pero con arrays es diferente: cuando pasas un array a un m&eacute;todo, <strong>ambos (el main y el m&eacute;todo) trabajan con el mismo array</strong>. Si el m&eacute;todo modifica un elemento, el cambio se ve en todas partes.</p>
+            <p>Piensa en los primitivos (<code>int</code>) como darle una <strong>fotocopia</strong> al m&eacute;todo. Los arrays son como darle la <strong>llave del frasco original</strong>: si lo modifica, el frasco queda modificado para todos.</p>
         </div>
 
         <!-- ============================================ -->

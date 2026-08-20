@@ -180,6 +180,28 @@
 
         <h3>&iquest;C&oacute;mo funciona Java internamente?</h3>
 
+        <p>Cuando escribes un programa en Java, pasan <strong>3 pasos</strong> antes de que la computadora lo ejecute. Vamos a entender cada uno:</p>
+
+        <div class="concept-box">
+            <h4>&#128196; Los 3 pasos: escribir &rarr; compilar &rarr; ejecutar</h4>
+            <ol>
+                <li><strong>T&uacute; escribes el c&oacute;digo</strong> en un archivo con extensi&oacute;n <code>.java</code> (texto que los humanos podemos leer)</li>
+                <li><strong>El compilador lo traduce</strong> a un formato que la m&aacute;quina puede entender (un archivo <code>.class</code>)</li>
+                <li><strong>La JVM lo ejecuta</strong> y t&uacute; ves el resultado en pantalla</li>
+            </ol>
+        </div>
+
+        <div class="analogy-box">
+            <h4>&#128049; Analog&iacute;a: La cocina del Michi Caf&eacute;</h4>
+            <p>Piensa en este proceso como preparar un pedido:</p>
+            <ol>
+                <li><strong>El mesero escribe el pedido</strong> en la comanda (t&uacute; escribes el c&oacute;digo <code>.java</code>)</li>
+                <li><strong>El cajero traduce la comanda</strong> a un ticket de cocina con instrucciones exactas (el <strong>compilador</strong> traduce tu c&oacute;digo a <code>.class</code>)</li>
+                <li><strong>El cocinero sigue las instrucciones</strong> y prepara la bebida (la <strong>JVM</strong> ejecuta el programa)</li>
+            </ol>
+            <p>Si el mesero escribe algo que no existe en el men&uacute; (error de sintaxis), el cajero rechaza la comanda. No llega a la cocina.</p>
+        </div>
+
         <div class="diagram">
             <h4>Del c&oacute;digo al resultado</h4>
             <div class="diagram-row">
@@ -194,8 +216,18 @@
         </div>
 
         <div class="info-box">
+            <h4>&#128161; &iquest;Qu&eacute; es el compilador?</h4>
+            <p>Un <strong>compilador</strong> es un programa que <strong>traduce</strong> tu c&oacute;digo (escrito en un lenguaje que los humanos entendemos) a un formato que la computadora puede procesar. En Java, el compilador se llama <code>javac</code>. Si tu c&oacute;digo tiene errores de escritura (como olvidar un punto y coma), el compilador te avisa y <strong>no genera el archivo</strong> hasta que lo corrijas.</p>
+        </div>
+
+        <div class="info-box">
+            <h4>&#128161; &iquest;Qu&eacute; es el Bytecode (.class)?</h4>
+            <p>El <strong>bytecode</strong> es el resultado de la compilaci&oacute;n: un archivo <code>.class</code> con instrucciones simplificadas que ya no est&aacute;n en espa&ntilde;ol ni en ingl&eacute;s, sino en un "idioma intermedio" que la JVM sabe leer. T&uacute; nunca necesitas abrir ni editar estos archivos; se generan autom&aacute;ticamente.</p>
+        </div>
+
+        <div class="info-box">
             <h4>&#128161; &iquest;Qu&eacute; es la JVM?</h4>
-            <p>La <strong>JVM</strong> (Java Virtual Machine) es un programa que lee tu c&oacute;digo compilado y lo ejecuta. Existe una JVM para Windows, otra para Mac y otra para Linux. Por eso tu c&oacute;digo funciona en cualquier sistema: t&uacute; escribes una vez, la JVM de cada sistema se encarga de traducirlo.</p>
+            <p>La <strong>JVM</strong> (Java Virtual Machine o M&aacute;quina Virtual de Java) es un programa que lee el bytecode y lo ejecuta en tu computadora. Existe una JVM para Windows, otra para Mac y otra para Linux. Por eso tu c&oacute;digo funciona en cualquier sistema operativo: <strong>t&uacute; escribes una vez, la JVM de cada sistema se encarga de ejecutarlo</strong>. Es la gran ventaja de Java.</p>
         </div>
 
         <!-- ============================================ -->

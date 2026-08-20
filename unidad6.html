@@ -101,8 +101,8 @@
         <div class="concept-box">
             <h4>&#128196; Definiciones clave</h4>
             <ul>
-                <li><strong>Clase:</strong> Es el <strong>plano</strong> o <strong>molde</strong> que define c&oacute;mo ser&aacute; un objeto. Describe qu&eacute; datos tendr&aacute; (atributos) y qu&eacute; podr&aacute; hacer (m&eacute;todos).</li>
-                <li><strong>Objeto:</strong> Es una <strong>instancia</strong> concreta creada a partir de una clase. Cada objeto tiene sus propios valores.</li>
+                <li><strong>Clase:</strong> Es el <strong>plano</strong> o <strong>molde</strong> que define c&oacute;mo ser&aacute; un objeto. Describe qu&eacute; datos tendr&aacute; (atributos) y qu&eacute; podr&aacute; hacer (m&eacute;todos). Una clase por s&iacute; sola no hace nada &mdash; es solo la descripci&oacute;n.</li>
+                <li><strong>Objeto:</strong> Es una copia concreta creada a partir de una clase. Crear un objeto a partir de una clase se llama <strong>instanciar</strong> (como hacer una galleta con el molde). Cada objeto tiene sus propios valores independientes.</li>
             </ul>
         </div>
 
@@ -213,7 +213,7 @@ System.out.println(sofia.nombre + <span class="string">": "</span> + sofia.punto
 
         <div class="concept-box">
             <h4>&#128196; Definici&oacute;n</h4>
-            <p>Los <strong>m&eacute;todos de instancia</strong> son las acciones que un objeto puede realizar. A diferencia de los m&eacute;todos <code>static</code> de la unidad anterior, estos pertenecen a cada objeto y pueden acceder a sus atributos directamente.</p>
+            <p>Los <strong>m&eacute;todos de instancia</strong> son las acciones que un objeto puede realizar. En la Unidad 5, todos tus m&eacute;todos llevaban la palabra <code>static</code>, que significa que pertenecen a la <em>clase en general</em> (no a ning&uacute;n objeto espec&iacute;fico). Ahora que tenemos objetos, los m&eacute;todos ya no necesitan <code>static</code>: pertenecen a <strong>cada objeto individual</strong> y pueden acceder a sus atributos directamente.</p>
 <pre><code><span class="comment">// NO llevan "static" &mdash; pertenecen al objeto, no a la clase</span>
 <span class="keyword">public void</span> <span class="method">nombreMetodo</span>() {
     <span class="comment">// puede usar los atributos del objeto</span>

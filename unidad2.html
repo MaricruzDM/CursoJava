@@ -85,7 +85,7 @@ Precio del Latte: $55.0</code></pre>
         <!-- ============================================ -->
         <h2 id="tipos">2.2 Tipos de Datos en Java</h2>
 
-        <p>Java es un lenguaje de <strong>tipado fuerte</strong>: debes decirle qu&eacute; tipo de dato va a guardar cada variable. No puedes meter texto donde espera un n&uacute;mero.</p>
+        <p>Java es un lenguaje de <strong>tipado fuerte</strong>: eso significa que cuando creas una variable, debes decirle qu&eacute; tipo de dato va a guardar (n&uacute;mero, texto, verdadero/falso). Una vez declarada con un tipo, solo puede contener datos de ese tipo. No puedes meter texto donde espera un n&uacute;mero.</p>
 
         <div class="analogy-box">
             <h4>&#128049; Analog&iacute;a</h4>
@@ -342,12 +342,17 @@ System.out.println(<span class="string">"Puntos con bono: "</span> + puntos);  <
                 </tr>
                 <tr>
                     <td><code>%</code></td>
-                    <td>M&oacute;dulo (residuo)</td>
+                    <td>M&oacute;dulo (residuo de la divisi&oacute;n)</td>
                     <td><code>10 % 3</code></td>
                     <td><code>1</code></td>
                 </tr>
             </tbody>
         </table>
+
+        <div class="info-box">
+            <h4>&#128161; &iquest;Qu&eacute; es el m&oacute;dulo (<code>%</code>)?</h4>
+            <p>El operador <code>%</code> te da el <strong>residuo</strong> (lo que sobra) de una divisi&oacute;n. Por ejemplo: si repartes 10 galletas entre 3 personas, cada una recibe 3 y <strong>sobra 1</strong>. Eso es <code>10 % 3 = 1</code>. Es &uacute;til para saber si un n&uacute;mero es par (<code>n % 2 == 0</code>) o para ciclos que se repiten cada ciertos pasos.</p>
+        </div>
 
         <div class="example-box">
             <h4>&#9989; Programa: Calcular el total de un pedido</h4>
