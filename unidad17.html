@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unidad 17 - Optional | Java desde Cero</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="main-nav"></div>
+
+    <main class="main-content">
+        <span class="level-badge">Nivel 3: Avanzado</span>
+        <h1>Unidad 17: Optional &mdash; Manejo Elegante de Valores Nulos</h1>
+
+        <div class="toc">
+            <h4>&#128203; Contenido de esta unidad</h4>
+            <ol>
+                <li><a href="#problema">El problema: NullPointerException</a></li>
+                <li><a href="#que-es">&iquest;Qu&eacute; es Optional?</a></li>
+                <li><a href="#crear">Crear un Optional</a></li>
+                <li><a href="#verificar">Verificar si tiene valor</a></li>
+                <li><a href="#obtener">Obtener el valor de forma segura</a></li>
+                <li><a href="#encadenar">Encadenar operaciones con Optional</a></li>
+                <li><a href="#metodos">M&eacute;todos en la pr&aacute;ctica: retornar Optional</a></li>
+                <li><a href="#cuando">Cu&aacute;ndo usar y cu&aacute;ndo NO usar Optional</a></li>
+                <li><a href="#ejercicio">Ejercicio integrador</a></li>
+            </ol>
+        </div>
+
+        <p>En la Unidad 10 aprendiste que <code>NullPointerException</code> es el error m&aacute;s com&uacute;n en Java. Ocurre cuando intentas usar algo que es <code>null</code> (no existe). <strong>Optional</strong> es la soluci&oacute;n moderna de Java para este problema: una "caja" que te obliga a verificar si hay algo dentro antes de usarlo.</p>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 1: EL PROBLEMA -->
+        <!-- ============================================ -->
+        <h2 id="problema">17.1 El Problema: NullPointerException</h2>
+
+        <div class="example-box">
+            <h4>&#9989; El error m&aacute;s com&uacute;n en Java</h4>
+<pre><code><span class="keyword">import</span> java.util.HashMap;
+
+<span class="keyword">public class</span> <span class="type">ProblemaNull</span> {
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) {
+        <span class="type">HashMap</span>&lt;<span class="type">String</span>, <span class="type">Double</span>&gt; precios = <span class="keyword">new</span> <span class="type">HashMap</span>&lt;&gt;();
+        precios.put(<span class="string">"Latte"</span>, <span class="number">55.0</span>);
+        precios.put(<span class="string">"Espresso"</span>, <span class="number">40.0</span>);
+
+        <span class="comment">// Buscar algo que NO existe</span>
+        <span class="type">Double</span> precioMocha = precios.get(<span class="string">"Mocha"</span>);  <span class="comment">// Devuelve null</span>
+
+        <span class="comment">// Intentar usar el null &rarr; BOOM</span>
+        <span class="type">double</span> conIVA = precioMocha * <span class="number">1.16</span>;  <span class="comment">// NullPointerException!!!</span>
+        System.out.println(conIVA);  <span class="comment">// Nunca llega aqu&iacute;</span>
+    }
+}</code></pre>
+        </div>
+
+        <div class="warning-box">
+            <h4>&#9888;&#65039; &iquest;Por qu&eacute; es tan problem&aacute;tico el null?</h4>
+            <ul>
+                <li><strong>Es invisible:</strong> El c&oacute;digo compila perfectamente. El error solo aparece cuando corres el programa.</li>
+                <li><strong>Es contagioso:</strong> Si una funci&oacute;n devuelve null, todo el c&oacute;digo que use ese resultado puede explotar.</li>
+                <li><strong>No es obvio:</strong> No siempre es evidente qu&eacute; m&eacute;todos pueden devolver null y cu&aacute;les no.</li>
+            </ul>
+            <p>La soluci&oacute;n tradicional es agregar <code>if (valor != null)</code> por todas partes, pero es f&aacute;cil olvidarlo. <strong>Optional</strong> te obliga a manejar el caso "no existe" de forma expl&iacute;cita.</p>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 2: ¿QUÉ ES OPTIONAL? -->
+        <!-- ============================================ -->
+        <h2 id="que-es">17.2 &iquest;Qu&eacute; es Optional?</h2>
+
+        <div class="concept-box">
+            <h4>&#128196; Definici&oacute;n</h4>
+            <p>Un <strong>Optional</strong> es un contenedor que puede tener un valor dentro... o puede estar vac&iacute;o. Es como una caja transparente: antes de sacar algo, puedes ver si tiene algo dentro o est&aacute; vac&iacute;a. Java te <strong>obliga</strong> a verificar antes de usar el valor.</p>
+            <ul>
+                <li><code>Optional&lt;String&gt;</code> &mdash; Una caja que puede contener un String, o estar vac&iacute;a.</li>
+                <li><code>Optional&lt;Double&gt;</code> &mdash; Una caja que puede contener un n&uacute;mero decimal, o estar vac&iacute;a.</li>
+            </ul>
+        </div>
+
+        <div class="analogy-box">
+            <h4>&#128049; Analog&iacute;a: La caja de pedido del Michi Caf&eacute;</h4>
+            <p>Cuando buscas el pedido de un cliente en el sistema:</p>
+            <ul>
+                <li><strong>Sin Optional (null):</strong> El sistema te da un papelito. Puede que tenga escrito un pedido... o puede que est&eacute; en blanco. Si no te fijas y tratas de leer un papelito en blanco, te confundes (error).</li>
+                <li><strong>Con Optional:</strong> El sistema te da una <strong>caja</strong>. Si el cliente tiene pedido, la caja tiene el papelito dentro. Si no tiene pedido, la caja est&aacute; visiblemente vac&iacute;a. <strong>No puedes confundirte</strong>: la caja te dice "estoy vac&iacute;a" antes de que intentes sacar algo.</li>
+            </ul>
+        </div>
+
+        <div class="diagram">
+            <h4>null vs Optional</h4>
+            <div class="diagram-row">
+                <div class="diagram-box">null: &iquest;Hay valor?<br>No lo s&eacute; hasta que explota</div>
+                <span class="diagram-arrow">&rarr;</span>
+                <div class="diagram-box accent">Optional: &iquest;Hay valor?<br>La caja me dice ANTES</div>
+            </div>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 3: CREAR UN OPTIONAL -->
+        <!-- ============================================ -->
+        <h2 id="crear">17.3 Crear un Optional</h2>
+
+        <div class="concept-box">
+            <h4>&#128196; Tres formas de crear un Optional</h4>
+<pre><code><span class="keyword">import</span> java.util.Optional;
+
+<span class="comment">// 1. Optional CON valor (la caja tiene algo dentro)</span>
+<span class="type">Optional</span>&lt;<span class="type">String</span>&gt; conValor = Optional.of(<span class="string">"Latte"</span>);
+
+<span class="comment">// 2. Optional VAC&Iacute;O (la caja est&aacute; vac&iacute;a)</span>
+<span class="type">Optional</span>&lt;<span class="type">String</span>&gt; vacio = Optional.empty();
+
+<span class="comment">// 3. Optional que PUEDE ser null (si es null, queda vac&iacute;o; si no, tiene el valor)</span>
+<span class="type">String</span> resultado = buscarAlgo();  <span class="comment">// Puede ser null o un String</span>
+<span class="type">Optional</span>&lt;<span class="type">String</span>&gt; quizas = Optional.ofNullable(resultado);</code></pre>
+            <table>
+                <thead>
+                    <tr><th>M&eacute;todo</th><th>&iquest;Cu&aacute;ndo usarlo?</th><th>Si le pasas null...</th></tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>Optional.of(valor)</code></td>
+                        <td>Est&aacute;s SEGURO de que el valor no es null</td>
+                        <td>Lanza NullPointerException</td>
+                    </tr>
+                    <tr>
+                        <td><code>Optional.empty()</code></td>
+                        <td>Quieres representar "no hay nada"</td>
+                        <td>N/A (no recibe par&aacute;metro)</td>
+                    </tr>
+                    <tr>
+                        <td><code>Optional.ofNullable(valor)</code></td>
+                        <td>No sabes si el valor es null o no</td>
+                        <td>Crea un Optional vac&iacute;o (seguro)</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="info-box">
+            <h4>&#128161; &iquest;Cu&aacute;l usar en la pr&aacute;ctica?</h4>
+            <p>El 90% del tiempo usar&aacute;s <code>Optional.ofNullable()</code> cuando recibes un valor que podr&iacute;a ser null (de un HashMap, de una b&uacute;squeda, de una base de datos). Y <code>Optional.empty()</code> cuando quieres devolver "no encontr&eacute; nada" desde un m&eacute;todo.</p>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 4: VERIFICAR SI TIENE VALOR -->
+        <!-- ============================================ -->
+        <h2 id="verificar">17.4 Verificar si Tiene Valor</h2>
+
+        <div class="concept-box">
+            <h4>&#128196; M&eacute;todos para verificar</h4>
+            <table>
+                <thead>
+                    <tr><th>M&eacute;todo</th><th>&iquest;Qu&eacute; hace?</th><th>Devuelve</th></tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>.isPresent()</code></td>
+                        <td>&iquest;Tiene un valor dentro?</td>
+                        <td><code>true</code> o <code>false</code></td>
+                    </tr>
+                    <tr>
+                        <td><code>.isEmpty()</code></td>
+                        <td>&iquest;Est&aacute; vac&iacute;o? (Java 11+)</td>
+                        <td><code>true</code> o <code>false</code></td>
+                    </tr>
+                    <tr>
+                        <td><code>.ifPresent(lambda)</code></td>
+                        <td>Si tiene valor, ejecuta la lambda con &eacute;l</td>
+                        <td>Nada (void)</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; Verificar antes de usar</h4>
+<pre><code><span class="keyword">import</span> java.util.Optional;
+
+<span class="type">Optional</span>&lt;<span class="type">String</span>&gt; bebida = Optional.of(<span class="string">"Latte"</span>);
+<span class="type">Optional</span>&lt;<span class="type">String</span>&gt; vacio = Optional.empty();
+
+<span class="comment">// isPresent / isEmpty</span>
+System.out.println(bebida.isPresent());  <span class="comment">// true</span>
+System.out.println(vacio.isPresent());   <span class="comment">// false</span>
+System.out.println(vacio.isEmpty());     <span class="comment">// true</span>
+
+<span class="comment">// ifPresent: ejecuta SOLO si tiene valor</span>
+bebida.ifPresent(b -&gt; System.out.println(<span class="string">"Encontr&eacute;: "</span> + b));  <span class="comment">// "Encontr&eacute;: Latte"</span>
+vacio.ifPresent(b -&gt; System.out.println(<span class="string">"Encontr&eacute;: "</span> + b));   <span class="comment">// (no imprime nada)</span></code></pre>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 5: OBTENER EL VALOR -->
+        <!-- ============================================ -->
+        <h2 id="obtener">17.5 Obtener el Valor de Forma Segura</h2>
+
+        <div class="concept-box">
+            <h4>&#128196; Formas de sacar el valor de la caja</h4>
+            <table>
+                <thead>
+                    <tr><th>M&eacute;todo</th><th>Si tiene valor...</th><th>Si est&aacute; vac&iacute;o...</th></tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>.get()</code></td>
+                        <td>Devuelve el valor</td>
+                        <td>&#10060; Lanza excepci&oacute;n (NO lo uses sin verificar)</td>
+                    </tr>
+                    <tr>
+                        <td><code>.orElse(valorDefault)</code></td>
+                        <td>Devuelve el valor</td>
+                        <td>Devuelve el valor por defecto que le diste</td>
+                    </tr>
+                    <tr>
+                        <td><code>.orElseThrow()</code></td>
+                        <td>Devuelve el valor</td>
+                        <td>Lanza una excepci&oacute;n (t&uacute; decides cu&aacute;l)</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="warning-box">
+            <h4>&#9888;&#65039; NUNCA uses <code>.get()</code> sin verificar antes</h4>
+            <p>Si usas <code>.get()</code> en un Optional vac&iacute;o, lanza <code>NoSuchElementException</code>. Es el mismo problema que ten&iacute;amos con null. Usa siempre <code>.orElse()</code> o <code>.ifPresent()</code>.</p>
+<pre><code><span class="comment">// MAL: si est&aacute; vac&iacute;o, explota igual que null</span>
+<span class="type">String</span> valor = optionalVacio.get();  <span class="comment">// NoSuchElementException</span>
+
+<span class="comment">// BIEN: valor por defecto si est&aacute; vac&iacute;o</span>
+<span class="type">String</span> valor = optionalVacio.orElse(<span class="string">"No disponible"</span>);</code></pre>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; orElse: valor por defecto</h4>
+<pre><code><span class="keyword">import</span> java.util.Optional;
+<span class="keyword">import</span> java.util.HashMap;
+
+<span class="type">HashMap</span>&lt;<span class="type">String</span>, <span class="type">Double</span>&gt; precios = <span class="keyword">new</span> <span class="type">HashMap</span>&lt;&gt;();
+precios.put(<span class="string">"Latte"</span>, <span class="number">55.0</span>);
+precios.put(<span class="string">"Espresso"</span>, <span class="number">40.0</span>);
+
+<span class="comment">// Buscar con Optional</span>
+<span class="type">Optional</span>&lt;<span class="type">Double</span>&gt; precioLatte = Optional.ofNullable(precios.get(<span class="string">"Latte"</span>));
+<span class="type">Optional</span>&lt;<span class="type">Double</span>&gt; precioMocha = Optional.ofNullable(precios.get(<span class="string">"Mocha"</span>));
+
+<span class="comment">// orElse: si tiene valor lo usa, si no, usa el default</span>
+<span class="type">double</span> pLatte = precioLatte.orElse(<span class="number">0.0</span>);   <span class="comment">// 55.0 (exist&iacute;a)</span>
+<span class="type">double</span> pMocha = precioMocha.orElse(<span class="number">0.0</span>);   <span class="comment">// 0.0 (no exist&iacute;a, usa default)</span>
+
+System.out.println(<span class="string">"Latte: $"</span> + pLatte);  <span class="comment">// $55.0</span>
+System.out.println(<span class="string">"Mocha: $"</span> + pMocha);  <span class="comment">// $0.0</span></code></pre>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; orElseThrow: lanzar error si no existe</h4>
+<pre><code><span class="comment">// Si es obligatorio que exista (error grave si no)</span>
+<span class="type">double</span> precio = Optional.ofNullable(precios.get(<span class="string">"Mocha"</span>))
+    .orElseThrow(() -&gt; <span class="keyword">new</span> <span class="type">IllegalArgumentException</span>(<span class="string">"Bebida 'Mocha' no existe en la carta"</span>));
+
+<span class="comment">// Si "Mocha" no est&aacute;, lanza IllegalArgumentException con tu mensaje personalizado</span>
+<span class="comment">// Es mejor que un NullPointerException gen&eacute;rico porque T&Uacute; controlas el mensaje</span></code></pre>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 6: ENCADENAR CON OPTIONAL -->
+        <!-- ============================================ -->
+        <h2 id="encadenar">17.6 Encadenar Operaciones con Optional</h2>
+
+        <p>Optional tiene m&eacute;todos similares a Streams (Unidad 16) que permiten encadenar operaciones <strong>solo si hay un valor presente</strong>:</p>
+
+        <div class="concept-box">
+            <h4>&#128196; map() y filter() en Optional</h4>
+            <table>
+                <thead>
+                    <tr><th>M&eacute;todo</th><th>&iquest;Qu&eacute; hace?</th><th>Si est&aacute; vac&iacute;o...</th></tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>.map(lambda)</code></td>
+                        <td>Transforma el valor dentro del Optional</td>
+                        <td>Devuelve Optional vac&iacute;o (no explota)</td>
+                    </tr>
+                    <tr>
+                        <td><code>.filter(lambda)</code></td>
+                        <td>Si el valor cumple la condici&oacute;n, lo mantiene; si no, vac&iacute;a el Optional</td>
+                        <td>Devuelve Optional vac&iacute;o</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; map: transformar el valor dentro del Optional</h4>
+<pre><code><span class="type">Optional</span>&lt;<span class="type">String</span>&gt; bebida = Optional.of(<span class="string">"latte"</span>);
+
+<span class="comment">// Transformar a may&uacute;sculas (solo si tiene valor)</span>
+<span class="type">Optional</span>&lt;<span class="type">String</span>&gt; mayusculas = bebida.map(b -&gt; b.toUpperCase());
+System.out.println(mayusculas.orElse(<span class="string">"?"</span>));  <span class="comment">// "LATTE"</span>
+
+<span class="comment">// Con un Optional vac&iacute;o, map no explota: simplemente devuelve vac&iacute;o</span>
+<span class="type">Optional</span>&lt;<span class="type">String</span>&gt; vacio = Optional.empty();
+<span class="type">Optional</span>&lt;<span class="type">String</span>&gt; resultado = vacio.map(b -&gt; b.toUpperCase());
+System.out.println(resultado.orElse(<span class="string">"No hay bebida"</span>));  <span class="comment">// "No hay bebida"</span></code></pre>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; Encadenamiento completo: buscar, transformar, valor por defecto</h4>
+<pre><code><span class="keyword">import</span> java.util.HashMap;
+<span class="keyword">import</span> java.util.Optional;
+
+<span class="type">HashMap</span>&lt;<span class="type">String</span>, <span class="type">Double</span>&gt; precios = <span class="keyword">new</span> <span class="type">HashMap</span>&lt;&gt;();
+precios.put(<span class="string">"Latte"</span>, <span class="number">55.0</span>);
+precios.put(<span class="string">"Espresso"</span>, <span class="number">40.0</span>);
+
+<span class="comment">// Buscar precio, aplicar IVA, obtener resultado (o 0 si no existe)</span>
+<span class="type">double</span> precioFinal = Optional.ofNullable(precios.get(<span class="string">"Latte"</span>))
+    .map(precio -&gt; precio * <span class="number">1.16</span>)       <span class="comment">// Aplicar IVA</span>
+    .orElse(<span class="number">0.0</span>);                        <span class="comment">// Si no existe, 0</span>
+
+System.out.println(<span class="string">"Latte con IVA: $"</span> + precioFinal);  <span class="comment">// $63.8</span>
+
+<span class="comment">// Si la bebida no existe, todo fluye sin error:</span>
+<span class="type">double</span> precioMocha = Optional.ofNullable(precios.get(<span class="string">"Mocha"</span>))
+    .map(precio -&gt; precio * <span class="number">1.16</span>)
+    .orElse(<span class="number">0.0</span>);
+
+System.out.println(<span class="string">"Mocha con IVA: $"</span> + precioMocha);  <span class="comment">// $0.0 (no explota)</span></code></pre>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; filter: verificar condici&oacute;n sobre el valor</h4>
+<pre><code><span class="type">Optional</span>&lt;<span class="type">Double</span>&gt; precio = Optional.of(<span class="number">55.0</span>);
+
+<span class="comment">// filter: solo mantener si cumple la condici&oacute;n</span>
+<span class="type">Optional</span>&lt;<span class="type">Double</span>&gt; caro = precio.filter(p -&gt; p &gt; <span class="number">50</span>);
+System.out.println(caro.isPresent());  <span class="comment">// true (55 &gt; 50)</span>
+
+<span class="type">Optional</span>&lt;<span class="type">Double</span>&gt; barato = precio.filter(p -&gt; p &lt; <span class="number">30</span>);
+System.out.println(barato.isPresent());  <span class="comment">// false (55 no es &lt; 30, se vaci&oacute;)</span>
+
+<span class="comment">// Uso pr&aacute;ctico: aplicar descuento SOLO si el precio es mayor a $50</span>
+<span class="type">double</span> finalPrice = Optional.of(<span class="number">55.0</span>)
+    .filter(p -&gt; p &gt; <span class="number">50</span>)               <span class="comment">// Solo si &gt; 50</span>
+    .map(p -&gt; p * <span class="number">0.9</span>)                <span class="comment">// Aplicar 10% descuento</span>
+    .orElse(<span class="number">55.0</span>);                    <span class="comment">// Si no califica, precio normal</span>
+
+System.out.println(<span class="string">"Con descuento: $"</span> + finalPrice);  <span class="comment">// $49.5</span></code></pre>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 7: RETORNAR OPTIONAL DESDE MÉTODOS -->
+        <!-- ============================================ -->
+        <h2 id="metodos">17.7 M&eacute;todos que Retornan Optional</h2>
+
+        <div class="concept-box">
+            <h4>&#128196; El patr&oacute;n correcto: devolver Optional en vez de null</h4>
+            <p>Cuando escribes un m&eacute;todo que busca algo y <strong>podr&iacute;a no encontrarlo</strong>, en vez de devolver <code>null</code>, devuelve <code>Optional</code>. As&iacute; quien llame a tu m&eacute;todo sabe que debe manejar el caso "no encontrado".</p>
+        </div>
+
+        <div class="example-box">
+            <h4>&#10060; MAL: devolver null (peligroso)</h4>
+<pre><code><span class="comment">// Quien llame a este m&eacute;todo puede olvidar verificar null</span>
+<span class="keyword">public static</span> <span class="type">String</span> <span class="method">buscarBebida</span>(<span class="type">String</span> nombre) {
+    <span class="comment">// ... buscar ...</span>
+    <span class="keyword">return null</span>;  <span class="comment">// No encontrada: PELIGROSO</span>
+}</code></pre>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; BIEN: devolver Optional (seguro)</h4>
+<pre><code><span class="keyword">import</span> java.util.Optional;
+<span class="keyword">import</span> java.util.ArrayList;
+
+<span class="keyword">public class</span> <span class="type">ServicioBebidas</span> {
+    <span class="keyword">private</span> <span class="type">ArrayList</span>&lt;<span class="type">String</span>&gt; menu = <span class="keyword">new</span> <span class="type">ArrayList</span>&lt;&gt;();
+
+    <span class="comment">// Devuelve Optional: quien llame SABE que puede no existir</span>
+    <span class="keyword">public</span> <span class="type">Optional</span>&lt;<span class="type">String</span>&gt; <span class="method">buscarBebida</span>(<span class="type">String</span> nombre) {
+        <span class="keyword">for</span> (<span class="type">String</span> bebida : menu) {
+            <span class="keyword">if</span> (bebida.equalsIgnoreCase(nombre)) {
+                <span class="keyword">return</span> Optional.of(bebida);    <span class="comment">// Encontrada</span>
+            }
+        }
+        <span class="keyword">return</span> Optional.empty();           <span class="comment">// No encontrada</span>
+    }
+}
+
+<span class="comment">// Uso:</span>
+<span class="type">ServicioBebidas</span> servicio = <span class="keyword">new</span> <span class="type">ServicioBebidas</span>();
+<span class="comment">// ... agregar bebidas ...</span>
+
+<span class="type">Optional</span>&lt;<span class="type">String</span>&gt; resultado = servicio.buscarBebida(<span class="string">"Latte"</span>);
+
+<span class="comment">// El compilador te "recuerda" que puede estar vac&iacute;o</span>
+resultado.ifPresent(b -&gt; System.out.println(<span class="string">"Encontrada: "</span> + b));
+
+<span class="comment">// O con valor por defecto</span>
+<span class="type">String</span> bebida = resultado.orElse(<span class="string">"No encontrada"</span>);
+System.out.println(bebida);</code></pre>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; Ejemplo completo: buscar producto con precio</h4>
+<pre><code><span class="keyword">import</span> java.util.ArrayList;
+<span class="keyword">import</span> java.util.Optional;
+
+<span class="keyword">public class</span> <span class="type">Tienda</span> {
+
+    <span class="keyword">static class</span> <span class="type">Producto</span> {
+        <span class="type">String</span> nombre;
+        <span class="type">double</span> precio;
+
+        <span class="type">Producto</span>(<span class="type">String</span> nombre, <span class="type">double</span> precio) {
+            <span class="keyword">this</span>.nombre = nombre;
+            <span class="keyword">this</span>.precio = precio;
+        }
+    }
+
+    <span class="keyword">private static</span> <span class="type">ArrayList</span>&lt;<span class="type">Producto</span>&gt; menu = <span class="keyword">new</span> <span class="type">ArrayList</span>&lt;&gt;();
+
+    <span class="comment">// Devuelve Optional&lt;Producto&gt;</span>
+    <span class="keyword">public static</span> <span class="type">Optional</span>&lt;<span class="type">Producto</span>&gt; <span class="method">buscar</span>(<span class="type">String</span> nombre) {
+        <span class="keyword">return</span> menu.stream()
+            .filter(p -&gt; p.nombre.equalsIgnoreCase(nombre))
+            .findFirst();  <span class="comment">// findFirst() ya devuelve Optional!</span>
+    }
+
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) {
+        menu.add(<span class="keyword">new</span> <span class="type">Producto</span>(<span class="string">"Latte"</span>, <span class="number">55.0</span>));
+        menu.add(<span class="keyword">new</span> <span class="type">Producto</span>(<span class="string">"Espresso"</span>, <span class="number">40.0</span>));
+        menu.add(<span class="keyword">new</span> <span class="type">Producto</span>(<span class="string">"Mocha"</span>, <span class="number">60.0</span>));
+
+        <span class="comment">// Buscar y obtener precio con IVA (o mensaje de error)</span>
+        <span class="type">String</span> resultado = buscar(<span class="string">"Latte"</span>)
+            .map(p -&gt; p.nombre + <span class="string">": $"</span> + String.format(<span class="string">"%.2f"</span>, p.precio * <span class="number">1.16</span>))
+            .orElse(<span class="string">"Bebida no encontrada"</span>);
+
+        System.out.println(resultado);  <span class="comment">// "Latte: $63.80"</span>
+
+        <span class="comment">// Buscar algo que no existe</span>
+        <span class="type">String</span> noExiste = buscar(<span class="string">"T&eacute;"</span>)
+            .map(p -&gt; p.nombre + <span class="string">": $"</span> + p.precio)
+            .orElse(<span class="string">"Bebida no encontrada"</span>);
+
+        System.out.println(noExiste);  <span class="comment">// "Bebida no encontrada"</span>
+    }
+}</code></pre>
+        </div>
+
+        <div class="info-box">
+            <h4>&#128161; <code>findFirst()</code> de Streams devuelve Optional</h4>
+            <p>En la Unidad 16 usamos <code>.filter()</code> con Streams. Si encadenas <code>.findFirst()</code>, Java te devuelve un <code>Optional</code> con el primer elemento que cumple la condici&oacute;n (o vac&iacute;o si ninguno cumple). Es la forma m&aacute;s com&uacute;n de buscar un solo elemento en una lista.</p>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 8: CUÁNDO USAR -->
+        <!-- ============================================ -->
+        <h2 id="cuando">17.8 Cu&aacute;ndo Usar y Cu&aacute;ndo NO Usar Optional</h2>
+
+        <div class="concept-box">
+            <h4>&#128196; Reglas pr&aacute;cticas</h4>
+            <table>
+                <thead>
+                    <tr><th>&#9989; S&Iacute; usar Optional</th><th>&#10060; NO usar Optional</th></tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Como retorno de m&eacute;todos que pueden no encontrar algo</td>
+                        <td>Como par&aacute;metro de un m&eacute;todo (usa el valor directo o sobrecarga)</td>
+                    </tr>
+                    <tr>
+                        <td>Para evitar devolver null</td>
+                        <td>Como atributo de una clase (usa un valor por defecto en su lugar)</td>
+                    </tr>
+                    <tr>
+                        <td>Con Streams (findFirst, findAny)</td>
+                        <td>Para envolver colecciones (usa una lista vac&iacute;a)</td>
+                    </tr>
+                    <tr>
+                        <td>En combinaci&oacute;n con map/filter para encadenar</td>
+                        <td>Solo para reemplazar un simple <code>if != null</code> (overkill)</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="analogy-box">
+            <h4>&#128049; Resumen simple</h4>
+            <p>Usa Optional como <strong>tipo de retorno</strong> de m&eacute;todos de b&uacute;squeda. No lo uses para todo &mdash; no envuelvas en Optional cosas que nunca ser&aacute;n null. Su prop&oacute;sito es comunicar: <em>"Este m&eacute;todo podr&iacute;a no encontrar lo que buscas, prep&aacute;rate."</em></p>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 9: EJERCICIO INTEGRADOR -->
+        <!-- ============================================ -->
+        <h2 id="ejercicio">17.9 Ejercicio Integrador</h2>
+
+        <div class="example-box">
+            <h4>&#127919; Programa completo: Servicio de b&uacute;squeda del Michi Caf&eacute;</h4>
+<pre><code><span class="keyword">import</span> java.util.ArrayList;
+<span class="keyword">import</span> java.util.Optional;
+<span class="keyword">import</span> java.util.Scanner;
+
+<span class="keyword">public class</span> <span class="type">BuscadorMichiCafe</span> {
+
+    <span class="keyword">static class</span> <span class="type">Bebida</span> {
+        <span class="type">String</span> nombre;
+        <span class="type">double</span> precio;
+        <span class="type">String</span> categoria;
+
+        <span class="type">Bebida</span>(<span class="type">String</span> nombre, <span class="type">double</span> precio, <span class="type">String</span> categoria) {
+            <span class="keyword">this</span>.nombre = nombre;
+            <span class="keyword">this</span>.precio = precio;
+            <span class="keyword">this</span>.categoria = categoria;
+        }
+    }
+
+    <span class="keyword">private static</span> <span class="type">ArrayList</span>&lt;<span class="type">Bebida</span>&gt; menu = <span class="keyword">new</span> <span class="type">ArrayList</span>&lt;&gt;();
+
+    <span class="comment">// Buscar por nombre exacto: devuelve Optional</span>
+    <span class="keyword">public static</span> <span class="type">Optional</span>&lt;<span class="type">Bebida</span>&gt; <span class="method">buscarPorNombre</span>(<span class="type">String</span> nombre) {
+        <span class="keyword">return</span> menu.stream()
+            .filter(b -&gt; b.nombre.equalsIgnoreCase(nombre))
+            .findFirst();
+    }
+
+    <span class="comment">// Buscar la m&aacute;s barata de una categor&iacute;a: devuelve Optional</span>
+    <span class="keyword">public static</span> <span class="type">Optional</span>&lt;<span class="type">Bebida</span>&gt; <span class="method">masBarataDeCategoria</span>(<span class="type">String</span> categoria) {
+        <span class="keyword">return</span> menu.stream()
+            .filter(b -&gt; b.categoria.equalsIgnoreCase(categoria))
+            .sorted((a, b) -&gt; Double.compare(a.precio, b.precio))
+            .findFirst();
+    }
+
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) {
+        <span class="type">Scanner</span> teclado = <span class="keyword">new</span> <span class="type">Scanner</span>(System.in);
+
+        menu.add(<span class="keyword">new</span> <span class="type">Bebida</span>(<span class="string">"Espresso"</span>, <span class="number">40</span>, <span class="string">"caliente"</span>));
+        menu.add(<span class="keyword">new</span> <span class="type">Bebida</span>(<span class="string">"Latte"</span>, <span class="number">55</span>, <span class="string">"caliente"</span>));
+        menu.add(<span class="keyword">new</span> <span class="type">Bebida</span>(<span class="string">"Mocha"</span>, <span class="number">60</span>, <span class="string">"caliente"</span>));
+        menu.add(<span class="keyword">new</span> <span class="type">Bebida</span>(<span class="string">"Frappe"</span>, <span class="number">65</span>, <span class="string">"fria"</span>));
+        menu.add(<span class="keyword">new</span> <span class="type">Bebida</span>(<span class="string">"T&eacute; Helado"</span>, <span class="number">35</span>, <span class="string">"fria"</span>));
+
+        System.out.println(<span class="string">"=== BUSCADOR MICHI CAF&Eacute; ===\n"</span>);
+
+        <span class="comment">// Buscar por nombre</span>
+        System.out.print(<span class="string">"Buscar bebida: "</span>);
+        <span class="type">String</span> busqueda = teclado.nextLine().trim();
+
+        <span class="type">String</span> resultado = buscarPorNombre(busqueda)
+            .map(b -&gt; String.format(<span class="string">"&#9989; %s - $%.2f (%s)"</span>, b.nombre, b.precio, b.categoria))
+            .orElse(<span class="string">"&#10060; '"</span> + busqueda + <span class="string">"' no est&aacute; en el men&uacute;"</span>);
+
+        System.out.println(resultado);
+
+        <span class="comment">// Precio con IVA (si existe)</span>
+        <span class="type">double</span> precioIVA = buscarPorNombre(busqueda)
+            .map(b -&gt; b.precio * <span class="number">1.16</span>)
+            .orElse(<span class="number">0.0</span>);
+
+        <span class="keyword">if</span> (precioIVA &gt; <span class="number">0</span>) {
+            System.out.println(String.format(<span class="string">"  Precio con IVA: $%.2f"</span>, precioIVA));
+        }
+
+        <span class="comment">// Recomendaci&oacute;n: la m&aacute;s barata de su categor&iacute;a</span>
+        buscarPorNombre(busqueda).ifPresent(encontrada -&gt; {
+            <span class="type">Optional</span>&lt;<span class="type">Bebida</span>&gt; recomendacion = masBarataDeCategoria(encontrada.categoria);
+            recomendacion.ifPresent(rec -&gt; {
+                <span class="keyword">if</span> (!rec.nombre.equals(encontrada.nombre)) {
+                    System.out.println(String.format(<span class="string">"  Opci&oacute;n m&aacute;s econ&oacute;mica: %s ($%.0f)"</span>, rec.nombre, rec.precio));
+                }
+            });
+        });
+
+        teclado.close();
+    }
+}</code></pre>
+            <p><strong>Ejecuci&oacute;n (bebida encontrada):</strong></p>
+<pre><code>=== BUSCADOR MICHI CAF&Eacute; ===
+
+Buscar bebida: mocha
+&#9989; Mocha - $60.00 (caliente)
+  Precio con IVA: $69.60
+  Opci&oacute;n m&aacute;s econ&oacute;mica: Espresso ($40)</code></pre>
+            <p><strong>Ejecuci&oacute;n (no encontrada):</strong></p>
+<pre><code>=== BUSCADOR MICHI CAF&Eacute; ===
+
+Buscar bebida: matcha
+&#10060; 'matcha' no est&aacute; en el men&uacute;</code></pre>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- MINI QUIZ -->
+        <!-- ============================================ -->
+        <h2>&#128221; Mini Quiz - Unidad 17</h2>
+        <p>Comprueba tu comprensi&oacute;n antes de avanzar.</p>
+
+        <div id="quiz17" class="quiz-mini">
+            <div class="question" data-correct="c">
+                <h4><span class="q-number">1</span>&iquest;Qu&eacute; es un Optional?</h4>
+                <label><input type="radio" name="u17q1" value="a"> Un tipo de excepci&oacute;n para manejar errores</label>
+                <label><input type="radio" name="u17q1" value="b"> Un tipo de lista que no permite nulls</label>
+                <label><input type="radio" name="u17q1" value="c"> Un contenedor que puede tener un valor o estar vac&iacute;o, obligando a verificar antes de usar</label>
+                <div class="feedback"></div>
+            </div>
+
+            <div class="question" data-correct="b">
+                <h4><span class="q-number">2</span>&iquest;Qu&eacute; hace <code>.orElse("default")</code> en un Optional?</h4>
+                <label><input type="radio" name="u17q2" value="a"> Siempre devuelve "default" sin importar el contenido</label>
+                <label><input type="radio" name="u17q2" value="b"> Devuelve el valor si existe, o "default" si el Optional est&aacute; vac&iacute;o</label>
+                <label><input type="radio" name="u17q2" value="c"> Lanza una excepci&oacute;n con el mensaje "default"</label>
+                <div class="feedback"></div>
+            </div>
+
+            <div class="question" data-correct="a">
+                <h4><span class="q-number">3</span>&iquest;Cu&aacute;l es la forma correcta de crear un Optional cuando el valor podr&iacute;a ser null?</h4>
+                <label><input type="radio" name="u17q3" value="a"> <code>Optional.ofNullable(valor)</code></label>
+                <label><input type="radio" name="u17q3" value="b"> <code>Optional.of(valor)</code></label>
+                <label><input type="radio" name="u17q3" value="c"> <code>Optional.empty(valor)</code></label>
+                <div class="feedback"></div>
+            </div>
+
+            <div class="question" data-correct="b">
+                <h4><span class="q-number">4</span>&iquest;D&oacute;nde se recomienda usar Optional?</h4>
+                <label><input type="radio" name="u17q4" value="a"> Como atributo de todas las clases</label>
+                <label><input type="radio" name="u17q4" value="b"> Como tipo de retorno de m&eacute;todos que pueden no encontrar lo que buscan</label>
+                <label><input type="radio" name="u17q4" value="c"> Como par&aacute;metro de todos los m&eacute;todos</label>
+                <div class="feedback"></div>
+            </div>
+
+            <div style="text-align: center; margin: 1.5rem 0;">
+                <button onclick="checkMiniQuiz('quiz17')" style="padding: 0.7rem 1.5rem; background: #e65100; color: white; border: none; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer;">&#128203; Ver Resultados</button>
+                <button onclick="resetMiniQuiz('quiz17')" style="padding: 0.7rem 1.5rem; background: #616161; color: white; border: none; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; margin-left: 0.5rem;">&#128260; Reintentar</button>
+            </div>
+            <div class="mini-quiz-result" id="quiz17-result" style="display:none; text-align:center; padding:1rem; background:#fff3e0; border-radius:8px; font-weight:600; margin-bottom:1rem;"></div>
+        </div>
+
+        <!-- Navegación -->
+        <div class="page-nav">
+            <a href="unidad16.html">&larr; Unidad 16: Streams</a>
+            <a href="unidad18.html">Unidad 18: Generics &rarr;</a>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <p>Unidad 17 &mdash; Optional | <a href="index.html">Volver al &iacute;ndice</a></p>
+    </footer>
+
+    <script>
+    function checkMiniQuiz(quizId) {
+        const container = document.getElementById(quizId);
+        const questions = container.querySelectorAll('.question');
+        let correct = 0;
+        const total = questions.length;
+
+        questions.forEach((q, i) => {
+            const correctAnswer = q.dataset.correct;
+            const name = q.querySelector('input[type="radio"]').name;
+            const selected = document.querySelector(`input[name="${name}"]:checked`);
+            const feedback = q.querySelector('.feedback');
+
+            q.style.borderLeft = '';
+            feedback.style.display = 'none';
+
+            if (selected && selected.value === correctAnswer) {
+                correct++;
+                q.style.borderLeft = '4px solid #2e7d32';
+                feedback.textContent = '\u2713 \u00a1Correcto!';
+                feedback.style.display = 'block';
+                feedback.style.color = '#1b5e20';
+                feedback.style.background = '#e8f5e9';
+                feedback.style.padding = '0.5rem 1rem';
+                feedback.style.borderRadius = '6px';
+                feedback.style.marginTop = '0.5rem';
+            } else {
+                q.style.borderLeft = '4px solid #c62828';
+                feedback.textContent = '\u2717 Incorrecto. Revisa el tema arriba.';
+                feedback.style.display = 'block';
+                feedback.style.color = '#b71c1c';
+                feedback.style.background = '#ffebee';
+                feedback.style.padding = '0.5rem 1rem';
+                feedback.style.borderRadius = '6px';
+                feedback.style.marginTop = '0.5rem';
+            }
+        });
+
+        const resultEl = document.getElementById(quizId + '-result');
+        resultEl.style.display = 'block';
+        resultEl.textContent = `Resultado: ${correct} de ${total} correctas`;
+        if (correct === total) {
+            resultEl.style.background = '#e8f5e9';
+            resultEl.textContent += ' \uD83C\uDF89 \u00a1Perfecto!';
+        } else if (correct >= total / 2) {
+            resultEl.style.background = '#fff3e0';
+            resultEl.textContent += ' \uD83D\uDC4D \u00a1Buen intento!';
+        } else {
+            resultEl.style.background = '#fffde7';
+            resultEl.textContent += ' \uD83D\uDCD6 Repasa el material e intenta de nuevo.';
+        }
+    }
+
+    function resetMiniQuiz(quizId) {
+        const container = document.getElementById(quizId);
+        container.querySelectorAll('input[type="radio"]').forEach(r => r.checked = false);
+        container.querySelectorAll('.question').forEach(q => {
+            q.style.borderLeft = '';
+            q.querySelector('.feedback').style.display = 'none';
+        });
+        document.getElementById(quizId + '-result').style.display = 'none';
+    }
+    </script>
+    <script src="nav.js"></script>
+</body>
+</html>

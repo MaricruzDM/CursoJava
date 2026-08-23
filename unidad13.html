@@ -1,0 +1,652 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unidad 13 - Enums y Constantes Avanzadas | Java desde Cero</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="main-nav"></div>
+
+    <main class="main-content">
+        <span class="level-badge">Nivel 2: Intermedio</span>
+        <h1>Unidad 13: Enums y Constantes Avanzadas</h1>
+
+        <div class="toc">
+            <h4>&#128203; Contenido de esta unidad</h4>
+            <ol>
+                <li><a href="#problema">El problema: Strings m&aacute;gicos y errores silenciosos</a></li>
+                <li><a href="#que-es">&iquest;Qu&eacute; es un Enum?</a></li>
+                <li><a href="#crear">Crear y usar Enums</a></li>
+                <li><a href="#switch-enum">Enums con switch</a></li>
+                <li><a href="#atributos">Enums con atributos y m&eacute;todos</a></li>
+                <li><a href="#recorrer">Recorrer todos los valores de un Enum</a></li>
+                <li><a href="#donde-usar">&iquest;D&oacute;nde usar Enums en la pr&aacute;ctica?</a></li>
+                <li><a href="#ejercicio">Ejercicio integrador</a></li>
+            </ol>
+        </div>
+
+        <p>En la Unidad 2 aprendiste <code>final</code> para crear constantes simples (<code>final double IVA = 0.16</code>). Pero cuando tienes un conjunto <strong>fijo y limitado</strong> de opciones (tallas: chico/mediano/grande, estados: activo/inactivo/cancelado, niveles: nuevo/plata/oro), un simple <code>final String</code> no es suficiente. Para eso existen los <strong>Enums</strong>.</p>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 1: EL PROBLEMA -->
+        <!-- ============================================ -->
+        <h2 id="problema">13.1 El Problema: Strings M&aacute;gicos y Errores Silenciosos</h2>
+
+        <div class="example-box">
+            <h4>&#9989; El problema con Strings para representar opciones fijas</h4>
+<pre><code><span class="keyword">public class</span> <span class="type">PedidoProblematico</span> {
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) {
+        <span class="type">String</span> talla = <span class="string">"grande"</span>;   <span class="comment">// &iquest;O era "Grande"? &iquest;O "GRANDE"? &iquest;O "lg"?</span>
+        <span class="type">String</span> estado = <span class="string">"actvo"</span>;   <span class="comment">// &iexcl;Error de escritura! Deber&iacute;a ser "activo"</span>
+
+        <span class="comment">// Java NO te avisa del error. El programa compila y ejecuta...</span>
+        <span class="comment">// pero la l&oacute;gica est&aacute; mal y no lo descubres hasta que es tarde.</span>
+
+        <span class="keyword">if</span> (talla.equals(<span class="string">"grande"</span>)) {  <span class="comment">// &iquest;Y si alguien escribi&oacute; "Grande" con may&uacute;scula?</span>
+            System.out.println(<span class="string">"Cobrar extra por talla grande"</span>);
+        }
+    }
+}</code></pre>
+        </div>
+
+        <div class="warning-box">
+            <h4>&#9888;&#65039; Problemas de usar Strings para opciones fijas</h4>
+            <ul>
+                <li><strong>Errores de escritura:</strong> "actvo" en vez de "activo" &mdash; Java no te avisa porque es un String v&aacute;lido.</li>
+                <li><strong>Inconsistencia:</strong> Un programador escribe "grande", otro "Grande", otro "GRANDE". Son diferentes para Java.</li>
+                <li><strong>No hay l&iacute;mite:</strong> Nada impide que alguien ponga <code>talla = "enorme"</code> aunque no exista.</li>
+                <li><strong>No hay autocompletado:</strong> El IDE no puede sugerirte las opciones v&aacute;lidas si son solo Strings.</li>
+            </ul>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 2: ¿QUÉ ES UN ENUM? -->
+        <!-- ============================================ -->
+        <h2 id="que-es">13.2 &iquest;Qu&eacute; es un Enum?</h2>
+
+        <div class="concept-box">
+            <h4>&#128196; Definici&oacute;n</h4>
+            <p>Un <strong>Enum</strong> (enumeraci&oacute;n) es un tipo especial de clase que representa un <strong>conjunto fijo y limitado de valores posibles</strong>. Una vez definido, solo existen esos valores y ninguno m&aacute;s. Java verifica en tiempo de compilaci&oacute;n que solo uses valores v&aacute;lidos &mdash; si escribes mal un valor, el compilador te avisa <strong>antes</strong> de ejecutar.</p>
+        </div>
+
+        <div class="analogy-box">
+            <h4>&#128049; Analog&iacute;a: Las tallas del Michi Caf&eacute;</h4>
+            <p>En el Michi Caf&eacute;, las tallas de bebida son <strong>exactamente tres</strong>: Chico, Mediano y Grande. No existe "Extra Grande", no existe "Peque&ntilde;o", no existe "XL". Son opciones fijas grabadas en piedra.</p>
+            <ul>
+                <li><strong>Sin Enum (String):</strong> Cualquier texto vale. El barista puede escribir lo que quiera en la comanda, incluyendo errores.</li>
+                <li><strong>Con Enum:</strong> Solo puede elegir de las opciones que existen. Es como un men&uacute; desplegable donde solo puedes seleccionar Chico, Mediano o Grande. No hay forma de equivocarse.</li>
+            </ul>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 3: CREAR Y USAR -->
+        <!-- ============================================ -->
+        <h2 id="crear">13.3 Crear y Usar Enums</h2>
+
+        <div class="concept-box">
+            <h4>&#128196; Sintaxis</h4>
+<pre><code><span class="comment">// Definir un Enum (por convenci&oacute;n, valores en MAY&Uacute;SCULAS)</span>
+<span class="keyword">public enum</span> <span class="type">Talla</span> {
+    CHICO, MEDIANO, GRANDE
+}
+
+<span class="comment">// Usar el Enum</span>
+<span class="type">Talla</span> miTalla = <span class="type">Talla</span>.MEDIANO;
+
+<span class="comment">// Comparar (con == funciona perfectamente en Enums)</span>
+<span class="keyword">if</span> (miTalla == <span class="type">Talla</span>.GRANDE) {
+    System.out.println(<span class="string">"Cobrar extra"</span>);
+}</code></pre>
+            <p>Desglose:</p>
+            <ul>
+                <li><code>enum</code> &mdash; Palabra clave que define una enumeraci&oacute;n (similar a <code>class</code>).</li>
+                <li><code>CHICO, MEDIANO, GRANDE</code> &mdash; Los valores posibles. Por convenci&oacute;n se escriben en MAY&Uacute;SCULAS (como constantes).</li>
+                <li><code>Talla.MEDIANO</code> &mdash; C&oacute;mo accedes a un valor espec&iacute;fico: NombreDelEnum.VALOR.</li>
+            </ul>
+        </div>
+
+        <div class="info-box">
+            <h4>&#128161; En Enums S&Iacute; puedes usar <code>==</code> para comparar</h4>
+            <p>Recuerda que con Strings usas <code>.equals()</code> (Unidad 12). Pero con Enums puedes usar <code>==</code> sin problemas, porque cada valor del Enum existe una sola vez en memoria. Es una de las ventajas de usarlos.</p>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; Programa completo: Tallas de bebida</h4>
+<pre><code><span class="comment">// Archivo: Talla.java</span>
+<span class="keyword">public enum</span> <span class="type">Talla</span> {
+    CHICO, MEDIANO, GRANDE
+}
+
+<span class="comment">// Archivo: Main.java</span>
+<span class="keyword">public class</span> <span class="type">Main</span> {
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) {
+        <span class="type">Talla</span> pedido = <span class="type">Talla</span>.GRANDE;
+
+        System.out.println(<span class="string">"Talla elegida: "</span> + pedido);  <span class="comment">// "GRANDE"</span>
+
+        <span class="keyword">if</span> (pedido == <span class="type">Talla</span>.GRANDE) {
+            System.out.println(<span class="string">"Extra: +$20"</span>);
+        } <span class="keyword">else if</span> (pedido == <span class="type">Talla</span>.MEDIANO) {
+            System.out.println(<span class="string">"Extra: +$10"</span>);
+        } <span class="keyword">else</span> {
+            System.out.println(<span class="string">"Sin extra"</span>);
+        }
+
+        <span class="comment">// Esto da ERROR DE COMPILACI&Oacute;N (no existe ese valor):</span>
+        <span class="comment">// Talla t = Talla.ENORME;  // &iexcl;Java te avisa ANTES de ejecutar!</span>
+    }
+}</code></pre>
+            <p><strong>Salida:</strong></p>
+<pre><code>Talla elegida: GRANDE
+Extra: +$20</code></pre>
+        </div>
+
+        <div class="warning-box">
+            <h4>&#9888;&#65039; La gran ventaja: errores detectados por el compilador</h4>
+            <p>Si escribes <code>Talla.ENORMME</code> (con error), Java te marca error <strong>rojo inmediatamente</strong> en IntelliJ, antes siquiera de ejecutar. Con Strings, el error pasa desapercibido hasta que un cliente se queja.</p>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 4: ENUMS CON SWITCH -->
+        <!-- ============================================ -->
+        <h2 id="switch-enum">13.4 Enums con switch</h2>
+
+        <p>Los Enums funcionan perfectamente con <code>switch</code> (que aprendiste en la Unidad 3). De hecho, es una de las combinaciones m&aacute;s comunes:</p>
+
+        <div class="example-box">
+            <h4>&#9989; switch con Enum: calcular precio extra por talla</h4>
+<pre><code><span class="keyword">public static double</span> <span class="method">calcularExtra</span>(<span class="type">Talla</span> talla) {
+    <span class="keyword">switch</span> (talla) {
+        <span class="keyword">case</span> CHICO:
+            <span class="keyword">return</span> <span class="number">0</span>;
+        <span class="keyword">case</span> MEDIANO:
+            <span class="keyword">return</span> <span class="number">10.0</span>;
+        <span class="keyword">case</span> GRANDE:
+            <span class="keyword">return</span> <span class="number">20.0</span>;
+        <span class="keyword">default</span>:
+            <span class="keyword">return</span> <span class="number">0</span>;
+    }
+}
+
+<span class="comment">// Uso:</span>
+<span class="type">double</span> extra = calcularExtra(<span class="type">Talla</span>.GRANDE);  <span class="comment">// 20.0</span></code></pre>
+            <p><strong>Nota:</strong> Dentro del switch NO escribes <code>Talla.GRANDE</code>, solo <code>GRANDE</code>. Java ya sabe que est&aacute;s comparando con una Talla porque la variable del switch es de tipo <code>Talla</code>.</p>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; Otro ejemplo: estados de un pedido</h4>
+<pre><code><span class="keyword">public enum</span> <span class="type">EstadoPedido</span> {
+    PENDIENTE, EN_PREPARACION, LISTO, ENTREGADO, CANCELADO
+}
+
+<span class="keyword">public static</span> <span class="type">String</span> <span class="method">getMensaje</span>(<span class="type">EstadoPedido</span> estado) {
+    <span class="keyword">switch</span> (estado) {
+        <span class="keyword">case</span> PENDIENTE:
+            <span class="keyword">return</span> <span class="string">"Tu pedido fue recibido, espera un momento..."</span>;
+        <span class="keyword">case</span> EN_PREPARACION:
+            <span class="keyword">return</span> <span class="string">"&iexcl;Ya estamos preparando tu bebida! &#9749;"</span>;
+        <span class="keyword">case</span> LISTO:
+            <span class="keyword">return</span> <span class="string">"&iexcl;Tu pedido est&aacute; listo! Pasa a recogerlo."</span>;
+        <span class="keyword">case</span> ENTREGADO:
+            <span class="keyword">return</span> <span class="string">"Pedido entregado. &iexcl;Disfruta! &#128049;"</span>;
+        <span class="keyword">case</span> CANCELADO:
+            <span class="keyword">return</span> <span class="string">"Pedido cancelado."</span>;
+        <span class="keyword">default</span>:
+            <span class="keyword">return</span> <span class="string">"Estado desconocido"</span>;
+    }
+}</code></pre>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 5: ENUMS CON ATRIBUTOS Y MÉTODOS -->
+        <!-- ============================================ -->
+        <h2 id="atributos">13.5 Enums con Atributos y M&eacute;todos</h2>
+
+        <div class="concept-box">
+            <h4>&#128196; Enums avanzados</h4>
+            <p>Un Enum no es solo una lista de nombres. Cada valor puede tener <strong>atributos</strong> (datos asociados) y la enumeraci&oacute;n puede tener <strong>m&eacute;todos</strong>. Esto lo hace much&iacute;simo m&aacute;s &uacute;til que constantes simples.</p>
+        </div>
+
+        <div class="analogy-box">
+            <h4>&#128049; Analog&iacute;a</h4>
+            <p>En la carta del Michi Caf&eacute;, cada talla no solo tiene un <strong>nombre</strong>, sino tambi&eacute;n un <strong>precio extra</strong> y un <strong>volumen en ml</strong>. El Enum puede guardar toda esa informaci&oacute;n junta:</p>
+            <ul>
+                <li>CHICO &rarr; extra $0, 250ml</li>
+                <li>MEDIANO &rarr; extra $10, 350ml</li>
+                <li>GRANDE &rarr; extra $20, 500ml</li>
+            </ul>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; Enum con atributos: Talla con precio y volumen</h4>
+<pre><code><span class="keyword">public enum</span> <span class="type">Talla</span> {
+    <span class="comment">// Cada valor tiene: precioExtra y mililitros</span>
+    CHICO(<span class="number">0</span>, <span class="number">250</span>),
+    MEDIANO(<span class="number">10.0</span>, <span class="number">350</span>),
+    GRANDE(<span class="number">20.0</span>, <span class="number">500</span>);
+
+    <span class="comment">// Atributos que cada valor almacena</span>
+    <span class="keyword">private final</span> <span class="type">double</span> precioExtra;
+    <span class="keyword">private final</span> <span class="type">int</span> mililitros;
+
+    <span class="comment">// Constructor (se ejecuta para cada valor de arriba)</span>
+    <span class="type">Talla</span>(<span class="type">double</span> precioExtra, <span class="type">int</span> mililitros) {
+        <span class="keyword">this</span>.precioExtra = precioExtra;
+        <span class="keyword">this</span>.mililitros = mililitros;
+    }
+
+    <span class="comment">// Getters</span>
+    <span class="keyword">public double</span> <span class="method">getPrecioExtra</span>() { <span class="keyword">return</span> precioExtra; }
+    <span class="keyword">public int</span> <span class="method">getMililitros</span>() { <span class="keyword">return</span> mililitros; }
+
+    <span class="comment">// M&eacute;todo personalizado</span>
+    <span class="keyword">public</span> <span class="type">String</span> <span class="method">getDescripcion</span>() {
+        <span class="keyword">return</span> name() + <span class="string">" ("</span> + mililitros + <span class="string">"ml, +$"</span> + precioExtra + <span class="string">")"</span>;
+    }
+}</code></pre>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; Usando el Enum avanzado</h4>
+<pre><code><span class="keyword">public class</span> <span class="type">Main</span> {
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) {
+        <span class="type">Talla</span> elegida = <span class="type">Talla</span>.GRANDE;
+
+        System.out.println(<span class="string">"Talla: "</span> + elegida);
+        System.out.println(<span class="string">"Volumen: "</span> + elegida.getMililitros() + <span class="string">"ml"</span>);
+        System.out.println(<span class="string">"Extra: $"</span> + elegida.getPrecioExtra());
+        System.out.println(<span class="string">"Descripci&oacute;n: "</span> + elegida.getDescripcion());
+
+        <span class="comment">// Calcular precio total</span>
+        <span class="type">double</span> precioBase = <span class="number">55.0</span>;
+        <span class="type">double</span> total = precioBase + elegida.getPrecioExtra();
+        System.out.println(<span class="string">"Latte "</span> + elegida + <span class="string">": $"</span> + total);
+    }
+}</code></pre>
+            <p><strong>Salida:</strong></p>
+<pre><code>Talla: GRANDE
+Volumen: 500ml
+Extra: $20.0
+Descripci&oacute;n: GRANDE (500ml, +$20.0)
+Latte GRANDE: $75.0</code></pre>
+        </div>
+
+        <div class="info-box">
+            <h4>&#128161; &iquest;Qu&eacute; es <code>name()</code>?</h4>
+            <p>Todos los Enums tienen m&eacute;todos heredados autom&aacute;ticamente:</p>
+            <ul>
+                <li><code>.name()</code> &mdash; Devuelve el nombre del valor como String ("GRANDE", "MEDIANO")</li>
+                <li><code>.ordinal()</code> &mdash; Devuelve la posici&oacute;n (0, 1, 2...)</li>
+                <li><code>.toString()</code> &mdash; Por defecto igual que <code>name()</code> (puedes sobrescribirlo)</li>
+            </ul>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; Ejemplo real: Niveles de cliente</h4>
+<pre><code><span class="keyword">public enum</span> <span class="type">NivelCliente</span> {
+    NUEVO(<span class="number">0</span>, <span class="number">0.0</span>),
+    BRONCE(<span class="number">50</span>, <span class="number">0.05</span>),
+    PLATA(<span class="number">150</span>, <span class="number">0.10</span>),
+    ORO(<span class="number">300</span>, <span class="number">0.20</span>);
+
+    <span class="keyword">private final</span> <span class="type">int</span> puntosMinimos;
+    <span class="keyword">private final</span> <span class="type">double</span> descuento;
+
+    <span class="type">NivelCliente</span>(<span class="type">int</span> puntosMinimos, <span class="type">double</span> descuento) {
+        <span class="keyword">this</span>.puntosMinimos = puntosMinimos;
+        <span class="keyword">this</span>.descuento = descuento;
+    }
+
+    <span class="keyword">public int</span> <span class="method">getPuntosMinimos</span>() { <span class="keyword">return</span> puntosMinimos; }
+    <span class="keyword">public double</span> <span class="method">getDescuento</span>() { <span class="keyword">return</span> descuento; }
+    <span class="keyword">public int</span> <span class="method">getPorcentaje</span>() { <span class="keyword">return</span> (<span class="type">int</span>) (descuento * <span class="number">100</span>); }
+
+    <span class="comment">// M&eacute;todo est&aacute;tico: determinar nivel seg&uacute;n puntos</span>
+    <span class="keyword">public static</span> <span class="type">NivelCliente</span> <span class="method">determinarNivel</span>(<span class="type">int</span> puntos) {
+        <span class="keyword">if</span> (puntos &gt;= ORO.puntosMinimos) <span class="keyword">return</span> ORO;
+        <span class="keyword">if</span> (puntos &gt;= PLATA.puntosMinimos) <span class="keyword">return</span> PLATA;
+        <span class="keyword">if</span> (puntos &gt;= BRONCE.puntosMinimos) <span class="keyword">return</span> BRONCE;
+        <span class="keyword">return</span> NUEVO;
+    }
+}
+
+<span class="comment">// Uso:</span>
+<span class="type">int</span> puntos = <span class="number">200</span>;
+<span class="type">NivelCliente</span> nivel = NivelCliente.determinarNivel(puntos);
+System.out.println(<span class="string">"Con "</span> + puntos + <span class="string">" puntos eres: "</span> + nivel);  <span class="comment">// PLATA</span>
+System.out.println(<span class="string">"Descuento: "</span> + nivel.getPorcentaje() + <span class="string">"%"</span>);  <span class="comment">// 10%</span></code></pre>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 6: RECORRER -->
+        <!-- ============================================ -->
+        <h2 id="recorrer">13.6 Recorrer Todos los Valores de un Enum</h2>
+
+        <div class="concept-box">
+            <h4>&#128196; El m&eacute;todo <code>values()</code></h4>
+            <p>Todos los Enums tienen un m&eacute;todo est&aacute;tico <code>.values()</code> que devuelve un array con <strong>todos los valores posibles</strong>. Es &uacute;til para mostrar opciones al usuario, generar men&uacute;s, o validar entrada.</p>
+<pre><code><span class="type">Talla</span>[] todasLasTallas = <span class="type">Talla</span>.values();
+<span class="comment">// [CHICO, MEDIANO, GRANDE]</span></code></pre>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; Mostrar todas las opciones al usuario</h4>
+<pre><code>System.out.println(<span class="string">"Tallas disponibles:"</span>);
+<span class="keyword">for</span> (<span class="type">Talla</span> t : <span class="type">Talla</span>.values()) {
+    System.out.println(<span class="string">"  - "</span> + t.getDescripcion());
+}</code></pre>
+            <p><strong>Salida:</strong></p>
+<pre><code>Tallas disponibles:
+  - CHICO (250ml, +$0.0)
+  - MEDIANO (350ml, +$10.0)
+  - GRANDE (500ml, +$20.0)</code></pre>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; Convertir un String del usuario a Enum con valueOf()</h4>
+<pre><code><span class="keyword">import</span> java.util.Scanner;
+
+<span class="type">Scanner</span> teclado = <span class="keyword">new</span> <span class="type">Scanner</span>(System.in);
+System.out.print(<span class="string">"Elige talla (CHICO, MEDIANO, GRANDE): "</span>);
+<span class="type">String</span> entrada = teclado.nextLine().toUpperCase().trim();
+
+<span class="keyword">try</span> {
+    <span class="type">Talla</span> talla = <span class="type">Talla</span>.valueOf(entrada);  <span class="comment">// Convierte String &rarr; Enum</span>
+    System.out.println(<span class="string">"Elegiste: "</span> + talla.getDescripcion());
+} <span class="keyword">catch</span> (<span class="type">IllegalArgumentException</span> e) {
+    System.out.println(<span class="string">"Talla inv&aacute;lida. Opciones: CHICO, MEDIANO, GRANDE"</span>);
+}</code></pre>
+        </div>
+
+        <div class="info-box">
+            <h4>&#128161; <code>valueOf()</code> es estricto</h4>
+            <p><code>Talla.valueOf("GRANDE")</code> funciona. Pero <code>Talla.valueOf("grande")</code> falla con <code>IllegalArgumentException</code> porque no coincide exactamente (las may&uacute;sculas importan). Por eso convertimos la entrada a may&uacute;sculas con <code>.toUpperCase()</code> antes de pasarla a <code>valueOf()</code>.</p>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 7: DÓNDE USAR ENUMS -->
+        <!-- ============================================ -->
+        <h2 id="donde-usar">13.7 &iquest;D&oacute;nde Usar Enums en la Pr&aacute;ctica?</h2>
+
+        <div class="concept-box">
+            <h4>&#128196; Regla: usa Enum cuando las opciones son FIJAS y CONOCIDAS</h4>
+            <table>
+                <thead>
+                    <tr><th>Situaci&oacute;n</th><th>&iquest;Usar Enum?</th><th>Ejemplo</th></tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Opciones fijas que nunca cambian</td>
+                        <td>&#9989; S&iacute;</td>
+                        <td>D&iacute;as de la semana, meses, puntos cardinales</td>
+                    </tr>
+                    <tr>
+                        <td>Estados con flujo definido</td>
+                        <td>&#9989; S&iacute;</td>
+                        <td>PENDIENTE &rarr; EN_PROCESO &rarr; COMPLETADO &rarr; CANCELADO</td>
+                    </tr>
+                    <tr>
+                        <td>Categor&iacute;as limitadas</td>
+                        <td>&#9989; S&iacute;</td>
+                        <td>Tallas (S, M, L), Niveles (NUEVO, PLATA, ORO)</td>
+                    </tr>
+                    <tr>
+                        <td>Tipos de producto fijos</td>
+                        <td>&#9989; S&iacute;</td>
+                        <td>BEBIDA_CALIENTE, BEBIDA_FRIA, POSTRE</td>
+                    </tr>
+                    <tr>
+                        <td>Valores que el usuario puede crear libremente</td>
+                        <td>&#10060; No</td>
+                        <td>Nombres de clientes, direcciones, comentarios</td>
+                    </tr>
+                    <tr>
+                        <td>Lista que crece con el tiempo</td>
+                        <td>&#10060; No (usar ArrayList)</td>
+                        <td>Bebidas del men&uacute; (se agregan/quitan)</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="analogy-box">
+            <h4>&#128049; Resumen</h4>
+            <p>Si puedes contar todas las opciones con los dedos y <strong>nunca van a cambiar</strong> mientras el programa corre, usa Enum. Si las opciones pueden variar (el usuario agrega, quita), usa ArrayList o similar.</p>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 8: EJERCICIO INTEGRADOR -->
+        <!-- ============================================ -->
+        <h2 id="ejercicio">13.8 Ejercicio Integrador</h2>
+
+        <div class="example-box">
+            <h4>&#127919; Programa completo: Sistema de pedidos con Enums</h4>
+<pre><code><span class="keyword">import</span> java.util.ArrayList;
+<span class="keyword">import</span> java.util.Scanner;
+
+<span class="comment">// === ENUMS ===</span>
+
+<span class="keyword">enum</span> <span class="type">TipoBebida</span> {
+    ESPRESSO(<span class="string">"Espresso"</span>, <span class="number">40.0</span>),
+    LATTE(<span class="string">"Latte"</span>, <span class="number">55.0</span>),
+    CAPUCCINO(<span class="string">"Capuccino"</span>, <span class="number">50.0</span>),
+    MOCHA(<span class="string">"Mocha"</span>, <span class="number">60.0</span>),
+    AMERICANO(<span class="string">"Americano"</span>, <span class="number">35.0</span>);
+
+    <span class="keyword">private final</span> <span class="type">String</span> nombre;
+    <span class="keyword">private final</span> <span class="type">double</span> precioBase;
+
+    <span class="type">TipoBebida</span>(<span class="type">String</span> nombre, <span class="type">double</span> precioBase) {
+        <span class="keyword">this</span>.nombre = nombre;
+        <span class="keyword">this</span>.precioBase = precioBase;
+    }
+
+    <span class="keyword">public</span> <span class="type">String</span> <span class="method">getNombre</span>() { <span class="keyword">return</span> nombre; }
+    <span class="keyword">public</span> <span class="type">double</span> <span class="method">getPrecioBase</span>() { <span class="keyword">return</span> precioBase; }
+}
+
+<span class="keyword">enum</span> <span class="type">Talla</span> {
+    CHICO(<span class="number">0</span>), MEDIANO(<span class="number">10</span>), GRANDE(<span class="number">20</span>);
+
+    <span class="keyword">private final</span> <span class="type">double</span> extra;
+
+    <span class="type">Talla</span>(<span class="type">double</span> extra) { <span class="keyword">this</span>.extra = extra; }
+    <span class="keyword">public</span> <span class="type">double</span> <span class="method">getExtra</span>() { <span class="keyword">return</span> extra; }
+}
+
+<span class="keyword">enum</span> <span class="type">EstadoPedido</span> {
+    PENDIENTE, EN_PREPARACION, LISTO, ENTREGADO
+}
+
+<span class="comment">// === PROGRAMA PRINCIPAL ===</span>
+
+<span class="keyword">public class</span> <span class="type">SistemaPedidosEnum</span> {
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) {
+        <span class="type">Scanner</span> teclado = <span class="keyword">new</span> <span class="type">Scanner</span>(System.in);
+
+        <span class="comment">// Mostrar men&uacute; usando values()</span>
+        System.out.println(<span class="string">"=== MICHI CAF&Eacute; ==="</span>);
+        System.out.println(<span class="string">"\nBebidas disponibles:"</span>);
+        <span class="type">TipoBebida</span>[] bebidas = <span class="type">TipoBebida</span>.values();
+        <span class="keyword">for</span> (<span class="type">int</span> i = <span class="number">0</span>; i &lt; bebidas.length; i++) {
+            System.out.println(String.format(<span class="string">"  %d. %s - $%.0f"</span>,
+                i + <span class="number">1</span>, bebidas[i].getNombre(), bebidas[i].getPrecioBase()));
+        }
+
+        <span class="comment">// Elegir bebida</span>
+        System.out.print(<span class="string">"\nElige bebida (1-"</span> + bebidas.length + <span class="string">"): "</span>);
+        <span class="type">int</span> opcion = teclado.nextInt() - <span class="number">1</span>;
+        teclado.nextLine();
+        <span class="type">TipoBebida</span> bebidaElegida = bebidas[opcion];
+
+        <span class="comment">// Elegir talla</span>
+        System.out.println(<span class="string">"\nTallas:"</span>);
+        <span class="keyword">for</span> (<span class="type">Talla</span> t : <span class="type">Talla</span>.values()) {
+            System.out.println(<span class="string">"  - "</span> + t.name() + <span class="string">" (+$"</span> + t.getExtra() + <span class="string">")"</span>);
+        }
+        System.out.print(<span class="string">"Elige talla: "</span>);
+        <span class="type">String</span> tallaStr = teclado.nextLine().toUpperCase().trim();
+
+        <span class="type">Talla</span> tallaElegida;
+        <span class="keyword">try</span> {
+            tallaElegida = <span class="type">Talla</span>.valueOf(tallaStr);
+        } <span class="keyword">catch</span> (<span class="type">IllegalArgumentException</span> e) {
+            System.out.println(<span class="string">"Talla inv&aacute;lida, usando MEDIANO por defecto."</span>);
+            tallaElegida = <span class="type">Talla</span>.MEDIANO;
+        }
+
+        <span class="comment">// Calcular precio</span>
+        <span class="type">double</span> precioFinal = bebidaElegida.getPrecioBase() + tallaElegida.getExtra();
+
+        <span class="comment">// Mostrar ticket</span>
+        <span class="type">EstadoPedido</span> estado = <span class="type">EstadoPedido</span>.PENDIENTE;
+
+        System.out.println(<span class="string">"\n==========================="</span>);
+        System.out.println(<span class="string">"  PEDIDO MICHI CAF&Eacute;"</span>);
+        System.out.println(<span class="string">"==========================="</span>);
+        System.out.println(String.format(<span class="string">"  Bebida: %s"</span>, bebidaElegida.getNombre()));
+        System.out.println(String.format(<span class="string">"  Talla:  %s"</span>, tallaElegida));
+        System.out.println(String.format(<span class="string">"  Precio: $%.2f"</span>, precioFinal));
+        System.out.println(String.format(<span class="string">"  Estado: %s"</span>, estado));
+        System.out.println(<span class="string">"==========================="</span>);
+
+        <span class="comment">// Simular cambio de estado</span>
+        estado = <span class="type">EstadoPedido</span>.EN_PREPARACION;
+        System.out.println(<span class="string">"\n&iexcl;Actualizaci&oacute;n! Estado: "</span> + estado);
+
+        estado = <span class="type">EstadoPedido</span>.LISTO;
+        System.out.println(<span class="string">"&iexcl;Actualizaci&oacute;n! Estado: "</span> + estado);
+
+        estado = <span class="type">EstadoPedido</span>.ENTREGADO;
+        System.out.println(<span class="string">"&iexcl;Actualizaci&oacute;n! Estado: "</span> + estado + <span class="string">" &#128049;"</span>);
+
+        teclado.close();
+    }
+}</code></pre>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- MINI QUIZ -->
+        <!-- ============================================ -->
+        <h2>&#128221; Mini Quiz - Unidad 13</h2>
+        <p>Comprueba tu comprensi&oacute;n antes de avanzar.</p>
+
+        <div id="quiz13" class="quiz-mini">
+            <div class="question" data-correct="a">
+                <h4><span class="q-number">1</span>&iquest;Qu&eacute; es un Enum?</h4>
+                <label><input type="radio" name="u13q1" value="a"> Un tipo que representa un conjunto fijo y limitado de valores posibles, verificado por el compilador</label>
+                <label><input type="radio" name="u13q1" value="b"> Una lista din&aacute;mica que crece autom&aacute;ticamente como ArrayList</label>
+                <label><input type="radio" name="u13q1" value="c"> Un tipo de variable que solo puede guardar n&uacute;meros enteros</label>
+                <div class="feedback"></div>
+            </div>
+
+            <div class="question" data-correct="c">
+                <h4><span class="q-number">2</span>&iquest;Cu&aacute;l es la principal ventaja de un Enum sobre un String para representar opciones fijas?</h4>
+                <label><input type="radio" name="u13q2" value="a"> Los Enums usan menos memoria</label>
+                <label><input type="radio" name="u13q2" value="b"> Los Enums son m&aacute;s r&aacute;pidos de ejecutar</label>
+                <label><input type="radio" name="u13q2" value="c"> El compilador detecta errores si escribes un valor que no existe (seguridad en tiempo de compilaci&oacute;n)</label>
+                <div class="feedback"></div>
+            </div>
+
+            <div class="question" data-correct="b">
+                <h4><span class="q-number">3</span>&iquest;Qu&eacute; devuelve <code>Talla.values()</code>?</h4>
+                <label><input type="radio" name="u13q3" value="a"> Un String con todos los nombres separados por coma</label>
+                <label><input type="radio" name="u13q3" value="b"> Un array con todos los valores del Enum (CHICO, MEDIANO, GRANDE)</label>
+                <label><input type="radio" name="u13q3" value="c"> El n&uacute;mero total de valores (3)</label>
+                <div class="feedback"></div>
+            </div>
+
+            <div class="question" data-correct="a">
+                <h4><span class="q-number">4</span>&iquest;Pueden los Enums tener atributos y m&eacute;todos?</h4>
+                <label><input type="radio" name="u13q4" value="a"> S&iacute;, cada valor puede tener datos asociados y la enumeraci&oacute;n puede tener m&eacute;todos</label>
+                <label><input type="radio" name="u13q4" value="b"> No, solo pueden tener nombres sin datos adicionales</label>
+                <label><input type="radio" name="u13q4" value="c"> Solo pueden tener m&eacute;todos, no atributos</label>
+                <div class="feedback"></div>
+            </div>
+
+            <div style="text-align: center; margin: 1.5rem 0;">
+                <button onclick="checkMiniQuiz('quiz13')" style="padding: 0.7rem 1.5rem; background: #e65100; color: white; border: none; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer;">&#128203; Ver Resultados</button>
+                <button onclick="resetMiniQuiz('quiz13')" style="padding: 0.7rem 1.5rem; background: #616161; color: white; border: none; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; margin-left: 0.5rem;">&#128260; Reintentar</button>
+            </div>
+            <div class="mini-quiz-result" id="quiz13-result" style="display:none; text-align:center; padding:1rem; background:#fff3e0; border-radius:8px; font-weight:600; margin-bottom:1rem;"></div>
+        </div>
+
+        <!-- Navegación -->
+        <div class="page-nav">
+            <a href="unidad12.html">&larr; Unidad 12: Strings a Fondo</a>
+            <a href="unidad14.html">Unidad 14: Proyecto Intermedio &rarr;</a>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <p>Unidad 13 &mdash; Enums y Constantes Avanzadas | <a href="index.html">Volver al &iacute;ndice</a></p>
+    </footer>
+
+    <script>
+    function checkMiniQuiz(quizId) {
+        const container = document.getElementById(quizId);
+        const questions = container.querySelectorAll('.question');
+        let correct = 0;
+        const total = questions.length;
+
+        questions.forEach((q, i) => {
+            const correctAnswer = q.dataset.correct;
+            const name = q.querySelector('input[type="radio"]').name;
+            const selected = document.querySelector(`input[name="${name}"]:checked`);
+            const feedback = q.querySelector('.feedback');
+
+            q.style.borderLeft = '';
+            feedback.style.display = 'none';
+
+            if (selected && selected.value === correctAnswer) {
+                correct++;
+                q.style.borderLeft = '4px solid #2e7d32';
+                feedback.textContent = '\u2713 \u00a1Correcto!';
+                feedback.style.display = 'block';
+                feedback.style.color = '#1b5e20';
+                feedback.style.background = '#e8f5e9';
+                feedback.style.padding = '0.5rem 1rem';
+                feedback.style.borderRadius = '6px';
+                feedback.style.marginTop = '0.5rem';
+            } else {
+                q.style.borderLeft = '4px solid #c62828';
+                feedback.textContent = '\u2717 Incorrecto. Revisa el tema arriba.';
+                feedback.style.display = 'block';
+                feedback.style.color = '#b71c1c';
+                feedback.style.background = '#ffebee';
+                feedback.style.padding = '0.5rem 1rem';
+                feedback.style.borderRadius = '6px';
+                feedback.style.marginTop = '0.5rem';
+            }
+        });
+
+        const resultEl = document.getElementById(quizId + '-result');
+        resultEl.style.display = 'block';
+        resultEl.textContent = `Resultado: ${correct} de ${total} correctas`;
+        if (correct === total) {
+            resultEl.style.background = '#e8f5e9';
+            resultEl.textContent += ' \uD83C\uDF89 \u00a1Perfecto!';
+        } else if (correct >= total / 2) {
+            resultEl.style.background = '#fff3e0';
+            resultEl.textContent += ' \uD83D\uDC4D \u00a1Buen intento!';
+        } else {
+            resultEl.style.background = '#fffde7';
+            resultEl.textContent += ' \uD83D\uDCD6 Repasa el material e intenta de nuevo.';
+        }
+    }
+
+    function resetMiniQuiz(quizId) {
+        const container = document.getElementById(quizId);
+        container.querySelectorAll('input[type="radio"]').forEach(r => r.checked = false);
+        container.querySelectorAll('.question').forEach(q => {
+            q.style.borderLeft = '';
+            q.querySelector('.feedback').style.display = 'none';
+        });
+        document.getElementById(quizId + '-result').style.display = 'none';
+    }
+    </script>
+    <script src="nav.js"></script>
+</body>
+</html>

@@ -1,0 +1,715 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unidad 11 - Paquetes, Imports y Organización | Java desde Cero</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="main-nav"></div>
+
+    <main class="main-content">
+        <span class="level-badge">Nivel 2: Intermedio</span>
+        <h1>Unidad 11: Paquetes, Imports y Organizaci&oacute;n de Proyectos</h1>
+
+        <div class="toc">
+            <h4>&#128203; Contenido de esta unidad</h4>
+            <ol>
+                <li><a href="#problema">El problema: todo en un solo archivo</a></li>
+                <li><a href="#que-son-paquetes">&iquest;Qu&eacute; son los paquetes?</a></li>
+                <li><a href="#crear-paquetes">Crear y usar paquetes</a></li>
+                <li><a href="#imports">&iquest;Qu&eacute; es un import?</a></li>
+                <li><a href="#estructura">Estructura de un proyecto real en Java</a></li>
+                <li><a href="#multiples-clases">Trabajar con m&uacute;ltiples clases</a></li>
+                <li><a href="#acceso">Modificadores de acceso entre paquetes</a></li>
+                <li><a href="#ejercicio">Ejercicio integrador</a></li>
+            </ol>
+        </div>
+
+        <p>Hasta ahora has puesto todo tu c&oacute;digo en un solo archivo o, cuando mucho, en dos o tres clases sueltas. Pero un proyecto real tiene <strong>decenas o cientos de clases</strong>. Sin una forma de organizarlas, ser&iacute;a imposible encontrar algo. Los <strong>paquetes</strong> son la forma de organizar tu c&oacute;digo en carpetas l&oacute;gicas.</p>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 1: EL PROBLEMA -->
+        <!-- ============================================ -->
+        <h2 id="problema">11.1 El Problema: Todo en un Solo Archivo</h2>
+
+        <div class="analogy-box">
+            <h4>&#128049; Analog&iacute;a: La cocina desordenada</h4>
+            <p>Imagina que en el Michi Caf&eacute; todo est&aacute; en un solo caj&oacute;n: los vasos, las servilletas, los granos de caf&eacute;, las facturas, las recetas y los ingredientes de limpieza. &iquest;Encontrar&iacute;as algo r&aacute;pido? Imposible.</p>
+            <p>La soluci&oacute;n es obvia: organizar por &aacute;reas. Un estante para bebidas, otro para ingredientes, un archivero para facturas, un folder para recetas. En Java, esos "estantes" son los <strong>paquetes</strong>.</p>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; Proyecto peque&ntilde;o vs proyecto real</h4>
+<pre><code><span class="comment">// Proyecto peque&ntilde;o (lo que has hecho hasta ahora):</span>
+<span class="comment">// src/</span>
+<span class="comment">//   Main.java</span>
+<span class="comment">//   Bebida.java</span>
+<span class="comment">//   Cliente.java</span>
+<span class="comment">//   (todo junto, sin organizaci&oacute;n)</span>
+
+<span class="comment">// Proyecto real organizado con paquetes:</span>
+<span class="comment">// src/</span>
+<span class="comment">//   com/michicafe/</span>
+<span class="comment">//     Main.java</span>
+<span class="comment">//     modelo/</span>
+<span class="comment">//       Bebida.java</span>
+<span class="comment">//       Cliente.java</span>
+<span class="comment">//       Pedido.java</span>
+<span class="comment">//     servicio/</span>
+<span class="comment">//       ServicioBebidas.java</span>
+<span class="comment">//       ServicioClientes.java</span>
+<span class="comment">//     utilidad/</span>
+<span class="comment">//       Validador.java</span>
+<span class="comment">//       Formateador.java</span></code></pre>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 2: ¿QUÉ SON LOS PAQUETES? -->
+        <!-- ============================================ -->
+        <h2 id="que-son-paquetes">11.2 &iquest;Qu&eacute; son los Paquetes?</h2>
+
+        <div class="concept-box">
+            <h4>&#128196; Definici&oacute;n</h4>
+            <p>Un <strong>paquete</strong> (package) en Java es una <strong>carpeta que agrupa clases relacionadas</strong>. Sirve para:</p>
+            <ul>
+                <li><strong>Organizar:</strong> Saber d&oacute;nde est&aacute; cada cosa (las clases de "modelo" van juntas, las de "servicio" van juntas)</li>
+                <li><strong>Evitar conflictos de nombres:</strong> Puedes tener una clase <code>Cliente</code> en el paquete <code>modelo</code> y otra <code>Cliente</code> en el paquete <code>externo</code> sin que choquen</li>
+                <li><strong>Controlar acceso:</strong> Decidir qu&eacute; clases pueden ver otras (encapsulamiento a nivel de proyecto)</li>
+            </ul>
+        </div>
+
+        <div class="analogy-box">
+            <h4>&#128049; Analog&iacute;a detallada</h4>
+            <p>El Michi Caf&eacute; tiene departamentos:</p>
+            <table>
+                <thead>
+                    <tr><th>Departamento (paquete)</th><th>Contiene (clases)</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td><code>modelo</code> (qu&eacute; cosas existen)</td><td>Bebida, Cliente, Pedido, Ingrediente</td></tr>
+                    <tr><td><code>servicio</code> (qu&eacute; acciones se hacen)</td><td>ServicioBebidas, ServicioClientes, ServicioPedidos</td></tr>
+                    <tr><td><code>utilidad</code> (herramientas auxiliares)</td><td>Validador, Formateador, CalculadoraPrecios</td></tr>
+                </tbody>
+            </table>
+            <p>Cada departamento sabe d&oacute;nde encontrar lo que necesita de los otros: si el ServicioPedidos necesita un Cliente, lo busca en el paquete <code>modelo</code>.</p>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 3: CREAR Y USAR PAQUETES -->
+        <!-- ============================================ -->
+        <h2 id="crear-paquetes">11.3 Crear y Usar Paquetes</h2>
+
+        <div class="concept-box">
+            <h4>&#128196; Sintaxis</h4>
+            <p>Para que una clase pertenezca a un paquete, la <strong>primera l&iacute;nea</strong> del archivo debe ser:</p>
+<pre><code><span class="keyword">package</span> nombre.del.paquete;
+
+<span class="comment">// Ejemplo:</span>
+<span class="keyword">package</span> com.michicafe.modelo;</code></pre>
+            <p>Reglas:</p>
+            <ul>
+                <li>La declaraci&oacute;n <code>package</code> debe ser la <strong>primera l&iacute;nea</strong> del archivo (antes de cualquier import o clase)</li>
+                <li>Los nombres de paquetes se escriben en <strong>min&uacute;sculas</strong></li>
+                <li>Los puntos (<code>.</code>) representan <strong>subcarpetas</strong>: <code>com.michicafe.modelo</code> = carpeta <code>com/michicafe/modelo/</code></li>
+                <li>El archivo debe estar f&iacute;sicamente en la carpeta correspondiente</li>
+            </ul>
+        </div>
+
+        <div class="info-box">
+            <h4>&#128161; &iquest;Por qu&eacute; nombres como <code>com.michicafe</code>?</h4>
+            <p>La convenci&oacute;n en Java es nombrar paquetes con el <strong>dominio de la empresa al rev&eacute;s</strong>:</p>
+            <ul>
+                <li>Empresa: michicafe.com &rarr; paquete base: <code>com.michicafe</code></li>
+                <li>Empresa: google.com &rarr; paquete base: <code>com.google</code></li>
+            </ul>
+            <p>Esto garantiza nombres &uacute;nicos a nivel mundial. Para proyectos personales o de estudio, puedes usar nombres simples como <code>modelo</code>, <code>servicio</code>, etc.</p>
+        </div>
+
+        <h3>Creando un paquete en IntelliJ IDEA</h3>
+
+        <div class="example-box">
+            <h4>&#9989; Paso a paso en IntelliJ</h4>
+            <ol>
+                <li>Clic derecho sobre la carpeta <code>src</code> &rarr; <strong>New</strong> &rarr; <strong>Package</strong></li>
+                <li>Escribe el nombre del paquete: <code>modelo</code></li>
+                <li>Clic derecho sobre el paquete <code>modelo</code> &rarr; <strong>New</strong> &rarr; <strong>Java Class</strong></li>
+                <li>Escribe el nombre de la clase: <code>Bebida</code></li>
+            </ol>
+            <p>IntelliJ autom&aacute;ticamente agrega <code>package modelo;</code> como primera l&iacute;nea del archivo.</p>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; Clase dentro de un paquete</h4>
+<pre><code><span class="comment">// Archivo: src/modelo/Bebida.java</span>
+<span class="keyword">package</span> modelo;  <span class="comment">// Primera l&iacute;nea: declara a qu&eacute; paquete pertenece</span>
+
+<span class="keyword">public class</span> <span class="type">Bebida</span> {
+    <span class="keyword">private</span> <span class="type">String</span> nombre;
+    <span class="keyword">private</span> <span class="type">double</span> precio;
+
+    <span class="keyword">public</span> <span class="method">Bebida</span>(<span class="type">String</span> nombre, <span class="type">double</span> precio) {
+        <span class="keyword">this</span>.nombre = nombre;
+        <span class="keyword">this</span>.precio = precio;
+    }
+
+    <span class="keyword">public</span> <span class="type">String</span> <span class="method">getNombre</span>() { <span class="keyword">return</span> nombre; }
+    <span class="keyword">public</span> <span class="type">double</span> <span class="method">getPrecio</span>() { <span class="keyword">return</span> precio; }
+
+    <span class="keyword">public</span> <span class="type">String</span> <span class="method">toString</span>() {
+        <span class="keyword">return</span> nombre + <span class="string">" ($"</span> + precio + <span class="string">")"</span>;
+    }
+}</code></pre>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 4: IMPORTS -->
+        <!-- ============================================ -->
+        <h2 id="imports">11.4 &iquest;Qu&eacute; es un Import?</h2>
+
+        <div class="concept-box">
+            <h4>&#128196; Definici&oacute;n</h4>
+            <p>Un <strong>import</strong> le dice a Java: <em>"Voy a usar una clase que vive en otro paquete, aqu&iacute; te digo cu&aacute;l es para que la encuentres."</em> Sin el import, Java no sabe d&oacute;nde buscar esa clase.</p>
+<pre><code><span class="comment">// Importar una clase espec&iacute;fica de otro paquete</span>
+<span class="keyword">import</span> modelo.Bebida;
+
+<span class="comment">// Importar TODAS las clases de un paquete (con *)</span>
+<span class="keyword">import</span> modelo.*;
+
+<span class="comment">// Importar clases de la librer&iacute;a est&aacute;ndar de Java</span>
+<span class="keyword">import</span> java.util.ArrayList;
+<span class="keyword">import</span> java.util.HashMap;</code></pre>
+        </div>
+
+        <div class="analogy-box">
+            <h4>&#128049; Analog&iacute;a</h4>
+            <p>El import es como decirle al mesero: <em>"Para esta receta necesito el frasco de canela que est&aacute; en el estante de especias."</em> Si no le dices d&oacute;nde est&aacute;, no lo encuentra.</p>
+            <ul>
+                <li><code>import modelo.Bebida;</code> = "Trae la Bebida del estante de modelos"</li>
+                <li><code>import modelo.*;</code> = "Trae TODO lo que est&aacute; en el estante de modelos"</li>
+            </ul>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; Usar una clase de otro paquete</h4>
+<pre><code><span class="comment">// Archivo: src/Main.java (sin paquete, o en otro paquete)</span>
+<span class="keyword">import</span> modelo.Bebida;  <span class="comment">// Importar la clase Bebida del paquete modelo</span>
+<span class="keyword">import</span> java.util.ArrayList;
+
+<span class="keyword">public class</span> <span class="type">Main</span> {
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) {
+        <span class="comment">// Ahora puedo usar Bebida (viene del paquete "modelo")</span>
+        <span class="type">ArrayList</span>&lt;<span class="type">Bebida</span>&gt; menu = <span class="keyword">new</span> <span class="type">ArrayList</span>&lt;&gt;();
+        menu.add(<span class="keyword">new</span> <span class="type">Bebida</span>(<span class="string">"Latte"</span>, <span class="number">55.0</span>));
+        menu.add(<span class="keyword">new</span> <span class="type">Bebida</span>(<span class="string">"Espresso"</span>, <span class="number">40.0</span>));
+
+        <span class="keyword">for</span> (<span class="type">Bebida</span> b : menu) {
+            System.out.println(b);
+        }
+    }
+}</code></pre>
+        </div>
+
+        <div class="warning-box">
+            <h4>&#9888;&#65039; &iquest;Cu&aacute;ndo NO necesitas import?</h4>
+            <ul>
+                <li><strong>Clases del mismo paquete:</strong> Si dos clases est&aacute;n en el mismo paquete, se ven entre s&iacute; sin import.</li>
+                <li><strong>Clases de <code>java.lang</code>:</strong> Las clases b&aacute;sicas de Java (String, Integer, Math, System) se importan autom&aacute;ticamente. Por eso nunca has escrito <code>import java.lang.String;</code>.</li>
+            </ul>
+        </div>
+
+        <div class="info-box">
+            <h4>&#128161; import espec&iacute;fico vs import con asterisco (*)</h4>
+            <table>
+                <thead>
+                    <tr><th><code>import modelo.Bebida;</code></th><th><code>import modelo.*;</code></th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>Importa solo la clase Bebida</td><td>Importa TODAS las clases del paquete</td></tr>
+                    <tr><td>M&aacute;s claro: sabes exactamente qu&eacute; usas</td><td>M&aacute;s c&oacute;modo si usas muchas clases del mismo paquete</td></tr>
+                    <tr><td><strong>Recomendado</strong> en la pr&aacute;ctica</td><td>Aceptable, pero menos preciso</td></tr>
+                </tbody>
+            </table>
+            <p>IntelliJ maneja los imports autom&aacute;ticamente: cuando usas una clase de otro paquete, te sugiere agregarla con Alt+Enter.</p>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 5: ESTRUCTURA DE PROYECTO -->
+        <!-- ============================================ -->
+        <h2 id="estructura">11.5 Estructura de un Proyecto Real en Java</h2>
+
+        <div class="concept-box">
+            <h4>&#128196; Estructura est&aacute;ndar</h4>
+            <p>La mayor&iacute;a de los proyectos Java profesionales siguen esta organizaci&oacute;n:</p>
+<pre><code><span class="comment">MichiCafe/                    &larr; Carpeta del proyecto</span>
+<span class="comment">&boxvr;&boxh;&boxh; src/                     &larr; C&oacute;digo fuente</span>
+<span class="comment">&boxv;   &boxvr;&boxh;&boxh; modelo/              &larr; Clases que representan "cosas" (datos)</span>
+<span class="comment">&boxv;   &boxv;   &boxvr;&boxh;&boxh; Bebida.java</span>
+<span class="comment">&boxv;   &boxv;   &boxvr;&boxh;&boxh; Cliente.java</span>
+<span class="comment">&boxv;   &boxv;   &boxur;&boxh;&boxh; Pedido.java</span>
+<span class="comment">&boxv;   &boxvr;&boxh;&boxh; servicio/            &larr; Clases que hacen "acciones" (l&oacute;gica)</span>
+<span class="comment">&boxv;   &boxv;   &boxvr;&boxh;&boxh; ServicioBebidas.java</span>
+<span class="comment">&boxv;   &boxv;   &boxur;&boxh;&boxh; ServicioClientes.java</span>
+<span class="comment">&boxv;   &boxvr;&boxh;&boxh; utilidad/            &larr; Herramientas auxiliares</span>
+<span class="comment">&boxv;   &boxv;   &boxur;&boxh;&boxh; Validador.java</span>
+<span class="comment">&boxv;   &boxur;&boxh;&boxh; Main.java            &larr; Punto de entrada</span>
+<span class="comment">&boxur;&boxh;&boxh; README.md                &larr; Documentaci&oacute;n</span></code></pre>
+        </div>
+
+        <div class="analogy-box">
+            <h4>&#128049; Analog&iacute;a: El organigrama del Michi Caf&eacute;</h4>
+            <table>
+                <thead>
+                    <tr><th>Paquete</th><th>Responsabilidad</th><th>Analog&iacute;a en el caf&eacute;</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td><code>modelo</code></td><td>Define qu&eacute; cosas existen (datos)</td><td>Las fichas de inventario: qu&eacute; es una bebida, qu&eacute; es un cliente</td></tr>
+                    <tr><td><code>servicio</code></td><td>Define qu&eacute; acciones se pueden hacer</td><td>Los manuales de procedimiento: c&oacute;mo tomar un pedido, c&oacute;mo registrar un cliente</td></tr>
+                    <tr><td><code>utilidad</code></td><td>Herramientas que usan los dem&aacute;s</td><td>La calculadora de precios, el validador de datos</td></tr>
+                    <tr><td><code>Main</code></td><td>Punto de entrada (arranca el programa)</td><td>El gerente que abre el caf&eacute; y pone todo en marcha</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="info-box">
+            <h4>&#128161; &iquest;Qui&eacute;n decide qu&eacute; va en cada paquete?</h4>
+            <p>La regla general es <strong>separar por responsabilidad</strong>:</p>
+            <ul>
+                <li>&iquest;Define datos (atributos, constructores)? &rarr; <code>modelo</code></li>
+                <li>&iquest;Tiene l&oacute;gica de negocio (calcular, buscar, procesar)? &rarr; <code>servicio</code></li>
+                <li>&iquest;Es una herramienta gen&eacute;rica (validar, formatear, convertir)? &rarr; <code>utilidad</code></li>
+            </ul>
+            <p>No hay una &uacute;nica forma "correcta". Lo importante es que sea <strong>consistente y predecible</strong>: que alguien nuevo pueda adivinar d&oacute;nde buscar algo.</p>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 6: MÚLTIPLES CLASES -->
+        <!-- ============================================ -->
+        <h2 id="multiples-clases">11.6 Trabajar con M&uacute;ltiples Clases</h2>
+
+        <p>Vamos a crear un mini-proyecto organizado con paquetes. Cada clase en su propio archivo, cada archivo en su paquete correspondiente.</p>
+
+        <div class="example-box">
+            <h4>&#9989; Archivo 1: modelo/Bebida.java</h4>
+<pre><code><span class="keyword">package</span> modelo;
+
+<span class="keyword">public class</span> <span class="type">Bebida</span> {
+    <span class="keyword">private</span> <span class="type">String</span> nombre;
+    <span class="keyword">private</span> <span class="type">double</span> precio;
+    <span class="keyword">private</span> <span class="type">boolean</span> disponible;
+
+    <span class="keyword">public</span> <span class="method">Bebida</span>(<span class="type">String</span> nombre, <span class="type">double</span> precio) {
+        <span class="keyword">this</span>.nombre = nombre;
+        <span class="keyword">this</span>.precio = precio;
+        <span class="keyword">this</span>.disponible = <span class="keyword">true</span>;
+    }
+
+    <span class="keyword">public</span> <span class="type">String</span> <span class="method">getNombre</span>() { <span class="keyword">return</span> nombre; }
+    <span class="keyword">public</span> <span class="type">double</span> <span class="method">getPrecio</span>() { <span class="keyword">return</span> precio; }
+    <span class="keyword">public</span> <span class="type">boolean</span> <span class="method">isDisponible</span>() { <span class="keyword">return</span> disponible; }
+    <span class="keyword">public void</span> <span class="method">setDisponible</span>(<span class="type">boolean</span> disponible) { <span class="keyword">this</span>.disponible = disponible; }
+
+    <span class="keyword">public</span> <span class="type">String</span> <span class="method">toString</span>() {
+        <span class="type">String</span> estado = disponible ? <span class="string">"&#9989;"</span> : <span class="string">"&#10060;"</span>;
+        <span class="keyword">return</span> estado + <span class="string">" "</span> + nombre + <span class="string">" - $"</span> + precio;
+    }
+}</code></pre>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; Archivo 2: modelo/Cliente.java</h4>
+<pre><code><span class="keyword">package</span> modelo;
+
+<span class="keyword">public class</span> <span class="type">Cliente</span> {
+    <span class="keyword">private</span> <span class="type">String</span> nombre;
+    <span class="keyword">private</span> <span class="type">int</span> puntos;
+
+    <span class="keyword">public</span> <span class="method">Cliente</span>(<span class="type">String</span> nombre) {
+        <span class="keyword">this</span>.nombre = nombre;
+        <span class="keyword">this</span>.puntos = <span class="number">0</span>;
+    }
+
+    <span class="keyword">public</span> <span class="type">String</span> <span class="method">getNombre</span>() { <span class="keyword">return</span> nombre; }
+    <span class="keyword">public</span> <span class="type">int</span> <span class="method">getPuntos</span>() { <span class="keyword">return</span> puntos; }
+
+    <span class="keyword">public void</span> <span class="method">agregarPuntos</span>(<span class="type">int</span> nuevos) {
+        <span class="keyword">if</span> (nuevos &gt; <span class="number">0</span>) puntos += nuevos;
+    }
+
+    <span class="keyword">public</span> <span class="type">String</span> <span class="method">toString</span>() {
+        <span class="keyword">return</span> nombre + <span class="string">" ("</span> + puntos + <span class="string">" pts)"</span>;
+    }
+}</code></pre>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; Archivo 3: servicio/ServicioBebidas.java</h4>
+<pre><code><span class="keyword">package</span> servicio;
+
+<span class="keyword">import</span> modelo.Bebida;         <span class="comment">// Importar del paquete modelo</span>
+<span class="keyword">import</span> java.util.ArrayList;
+
+<span class="keyword">public class</span> <span class="type">ServicioBebidas</span> {
+    <span class="keyword">private</span> <span class="type">ArrayList</span>&lt;<span class="type">Bebida</span>&gt; menu;
+
+    <span class="keyword">public</span> <span class="method">ServicioBebidas</span>() {
+        menu = <span class="keyword">new</span> <span class="type">ArrayList</span>&lt;&gt;();
+    }
+
+    <span class="keyword">public void</span> <span class="method">agregar</span>(<span class="type">Bebida</span> bebida) {
+        menu.add(bebida);
+    }
+
+    <span class="keyword">public void</span> <span class="method">mostrarMenu</span>() {
+        System.out.println(<span class="string">"=== MEN&Uacute; ==="</span>);
+        <span class="keyword">for</span> (<span class="type">int</span> i = <span class="number">0</span>; i &lt; menu.size(); i++) {
+            System.out.println((i + <span class="number">1</span>) + <span class="string">". "</span> + menu.get(i));
+        }
+    }
+
+    <span class="keyword">public</span> <span class="type">Bebida</span> <span class="method">buscarPorNombre</span>(<span class="type">String</span> nombre) {
+        <span class="keyword">for</span> (<span class="type">Bebida</span> b : menu) {
+            <span class="keyword">if</span> (b.getNombre().equalsIgnoreCase(nombre)) {
+                <span class="keyword">return</span> b;
+            }
+        }
+        <span class="keyword">return null</span>;  <span class="comment">// No encontrada</span>
+    }
+
+    <span class="keyword">public</span> <span class="type">ArrayList</span>&lt;<span class="type">Bebida</span>&gt; <span class="method">getDisponibles</span>() {
+        <span class="type">ArrayList</span>&lt;<span class="type">Bebida</span>&gt; disponibles = <span class="keyword">new</span> <span class="type">ArrayList</span>&lt;&gt;();
+        <span class="keyword">for</span> (<span class="type">Bebida</span> b : menu) {
+            <span class="keyword">if</span> (b.isDisponible()) {
+                disponibles.add(b);
+            }
+        }
+        <span class="keyword">return</span> disponibles;
+    }
+}</code></pre>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; Archivo 4: Main.java (punto de entrada)</h4>
+<pre><code><span class="keyword">import</span> modelo.Bebida;             <span class="comment">// Clase del paquete modelo</span>
+<span class="keyword">import</span> modelo.Cliente;            <span class="comment">// Clase del paquete modelo</span>
+<span class="keyword">import</span> servicio.ServicioBebidas;  <span class="comment">// Clase del paquete servicio</span>
+
+<span class="keyword">public class</span> <span class="type">Main</span> {
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) {
+        <span class="comment">// Crear servicio de bebidas</span>
+        <span class="type">ServicioBebidas</span> servicio = <span class="keyword">new</span> <span class="type">ServicioBebidas</span>();
+        servicio.agregar(<span class="keyword">new</span> <span class="type">Bebida</span>(<span class="string">"Espresso"</span>, <span class="number">40.0</span>));
+        servicio.agregar(<span class="keyword">new</span> <span class="type">Bebida</span>(<span class="string">"Latte"</span>, <span class="number">55.0</span>));
+        servicio.agregar(<span class="keyword">new</span> <span class="type">Bebida</span>(<span class="string">"Mocha"</span>, <span class="number">60.0</span>));
+
+        <span class="comment">// Mostrar men&uacute;</span>
+        servicio.mostrarMenu();
+
+        <span class="comment">// Buscar una bebida</span>
+        <span class="type">Bebida</span> encontrada = servicio.buscarPorNombre(<span class="string">"Latte"</span>);
+        <span class="keyword">if</span> (encontrada != <span class="keyword">null</span>) {
+            System.out.println(<span class="string">"\nEncontrada: "</span> + encontrada);
+        }
+
+        <span class="comment">// Crear un cliente</span>
+        <span class="type">Cliente</span> daniel = <span class="keyword">new</span> <span class="type">Cliente</span>(<span class="string">"Daniel"</span>);
+        daniel.agregarPuntos(<span class="number">50</span>);
+        System.out.println(<span class="string">"Cliente: "</span> + daniel);
+    }
+}</code></pre>
+            <p><strong>Salida:</strong></p>
+<pre><code>=== MEN&Uacute; ===
+1. &#9989; Espresso - $40.0
+2. &#9989; Latte - $55.0
+3. &#9989; Mocha - $60.0
+
+Encontrada: &#9989; Latte - $55.0
+Cliente: Daniel (50 pts)</code></pre>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 7: MODIFICADORES DE ACCESO -->
+        <!-- ============================================ -->
+        <h2 id="acceso">11.7 Modificadores de Acceso entre Paquetes</h2>
+
+        <p>En la Unidad 6 aprendiste <code>private</code> y <code>public</code>. Ahora que tienes m&uacute;ltiples paquetes, los modificadores de acceso toman m&aacute;s importancia:</p>
+
+        <div class="concept-box">
+            <h4>&#128196; Los 4 niveles de acceso en Java</h4>
+            <table>
+                <thead>
+                    <tr><th>Modificador</th><th>Misma clase</th><th>Mismo paquete</th><th>Clases hijas</th><th>Cualquier lugar</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td><code>private</code></td><td>&#9989;</td><td>&#10060;</td><td>&#10060;</td><td>&#10060;</td></tr>
+                    <tr><td>(sin modificador)</td><td>&#9989;</td><td>&#9989;</td><td>&#10060;</td><td>&#10060;</td></tr>
+                    <tr><td><code>protected</code></td><td>&#9989;</td><td>&#9989;</td><td>&#9989;</td><td>&#10060;</td></tr>
+                    <tr><td><code>public</code></td><td>&#9989;</td><td>&#9989;</td><td>&#9989;</td><td>&#9989;</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="info-box">
+            <h4>&#128161; &iquest;Qu&eacute; es "sin modificador" (package-private)?</h4>
+            <p>Si no pones ni public, ni private, ni protected, Java usa un acceso llamado <strong>package-private</strong> (tambi&eacute;n llamado "default"): la clase o m&eacute;todo es visible solo dentro de su propio paquete. Es como decir "esto es interno de este departamento".</p>
+<pre><code><span class="comment">// Esta clase solo es visible dentro del paquete "modelo"</span>
+<span class="comment">// (no tiene "public" antes de "class")</span>
+<span class="keyword">class</span> <span class="type">HelperInterno</span> {
+    <span class="comment">// Solo las clases del paquete "modelo" la pueden usar</span>
+}</code></pre>
+        </div>
+
+        <div class="warning-box">
+            <h4>&#9888;&#65039; Regla pr&aacute;ctica para principiantes</h4>
+            <p>Mientras est&eacute;s aprendiendo, usa esta gu&iacute;a simple:</p>
+            <ul>
+                <li><strong>Clases:</strong> <code>public</code> (para que otros paquetes las puedan usar)</li>
+                <li><strong>Atributos:</strong> <code>private</code> (encapsulamiento, como en la Unidad 6)</li>
+                <li><strong>M&eacute;todos que otros necesitan usar:</strong> <code>public</code></li>
+                <li><strong>M&eacute;todos auxiliares internos:</strong> <code>private</code></li>
+            </ul>
+            <p>Cuando trabajes con herencia entre paquetes, usar&aacute;s <code>protected</code> para atributos que las clases hijas necesitan.</p>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 8: EJERCICIO INTEGRADOR -->
+        <!-- ============================================ -->
+        <h2 id="ejercicio">11.8 Ejercicio Integrador</h2>
+
+        <div class="example-box">
+            <h4>&#127919; Proyecto organizado: Michi Caf&eacute; con paquetes</h4>
+            <p>Estructura del proyecto:</p>
+<pre><code><span class="comment">src/</span>
+<span class="comment">&boxvr;&boxh;&boxh; modelo/</span>
+<span class="comment">&boxv;   &boxvr;&boxh;&boxh; Bebida.java      (ya mostrada arriba)</span>
+<span class="comment">&boxv;   &boxur;&boxh;&boxh; Cliente.java     (ya mostrada arriba)</span>
+<span class="comment">&boxvr;&boxh;&boxh; servicio/</span>
+<span class="comment">&boxv;   &boxur;&boxh;&boxh; ServicioBebidas.java (ya mostrada arriba)</span>
+<span class="comment">&boxvr;&boxh;&boxh; utilidad/</span>
+<span class="comment">&boxv;   &boxur;&boxh;&boxh; Validador.java   (nueva)</span>
+<span class="comment">&boxur;&boxh;&boxh; Main.java</span></code></pre>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; utilidad/Validador.java</h4>
+<pre><code><span class="keyword">package</span> utilidad;
+
+<span class="keyword">import</span> java.util.Scanner;
+<span class="keyword">import</span> java.util.InputMismatchException;
+
+<span class="keyword">public class</span> <span class="type">Validador</span> {
+
+    <span class="comment">// Lee un entero de forma segura (no se rompe con texto)</span>
+    <span class="keyword">public static int</span> <span class="method">leerEntero</span>(<span class="type">Scanner</span> teclado, <span class="type">String</span> mensaje) {
+        <span class="keyword">while</span> (<span class="keyword">true</span>) {
+            <span class="keyword">try</span> {
+                System.out.print(mensaje);
+                <span class="type">int</span> valor = teclado.nextInt();
+                teclado.nextLine();  <span class="comment">// Limpiar buffer</span>
+                <span class="keyword">return</span> valor;
+            } <span class="keyword">catch</span> (<span class="type">InputMismatchException</span> e) {
+                System.out.println(<span class="string">"  Error: escribe un n&uacute;mero."</span>);
+                teclado.nextLine();  <span class="comment">// Descartar la entrada inv&aacute;lida</span>
+            }
+        }
+    }
+
+    <span class="comment">// Lee un entero dentro de un rango</span>
+    <span class="keyword">public static int</span> <span class="method">leerEnteroEnRango</span>(<span class="type">Scanner</span> teclado, <span class="type">String</span> mensaje, <span class="type">int</span> min, <span class="type">int</span> max) {
+        <span class="keyword">while</span> (<span class="keyword">true</span>) {
+            <span class="type">int</span> valor = leerEntero(teclado, mensaje);
+            <span class="keyword">if</span> (valor &gt;= min &amp;&amp; valor &lt;= max) {
+                <span class="keyword">return</span> valor;
+            }
+            System.out.println(<span class="string">"  Debe ser entre "</span> + min + <span class="string">" y "</span> + max);
+        }
+    }
+
+    <span class="comment">// Lee un texto no vac&iacute;o</span>
+    <span class="keyword">public static</span> <span class="type">String</span> <span class="method">leerTexto</span>(<span class="type">Scanner</span> teclado, <span class="type">String</span> mensaje) {
+        <span class="keyword">while</span> (<span class="keyword">true</span>) {
+            System.out.print(mensaje);
+            <span class="type">String</span> texto = teclado.nextLine().trim();
+            <span class="keyword">if</span> (!texto.isEmpty()) {
+                <span class="keyword">return</span> texto;
+            }
+            System.out.println(<span class="string">"  No puede estar vac&iacute;o."</span>);
+        }
+    }
+}</code></pre>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; Main.java completo usando todos los paquetes</h4>
+<pre><code><span class="keyword">import</span> modelo.Bebida;
+<span class="keyword">import</span> modelo.Cliente;
+<span class="keyword">import</span> servicio.ServicioBebidas;
+<span class="keyword">import</span> utilidad.Validador;
+<span class="keyword">import</span> java.util.Scanner;
+
+<span class="keyword">public class</span> <span class="type">Main</span> {
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) {
+        <span class="type">Scanner</span> teclado = <span class="keyword">new</span> <span class="type">Scanner</span>(System.in);
+
+        <span class="comment">// Configurar men&uacute;</span>
+        <span class="type">ServicioBebidas</span> servicio = <span class="keyword">new</span> <span class="type">ServicioBebidas</span>();
+        servicio.agregar(<span class="keyword">new</span> <span class="type">Bebida</span>(<span class="string">"Espresso"</span>, <span class="number">40.0</span>));
+        servicio.agregar(<span class="keyword">new</span> <span class="type">Bebida</span>(<span class="string">"Latte"</span>, <span class="number">55.0</span>));
+        servicio.agregar(<span class="keyword">new</span> <span class="type">Bebida</span>(<span class="string">"Capuccino"</span>, <span class="number">50.0</span>));
+        servicio.agregar(<span class="keyword">new</span> <span class="type">Bebida</span>(<span class="string">"Mocha"</span>, <span class="number">60.0</span>));
+
+        <span class="comment">// Registrar cliente (usando Validador para entrada segura)</span>
+        <span class="type">String</span> nombre = Validador.leerTexto(teclado, <span class="string">"Nombre del cliente: "</span>);
+        <span class="type">Cliente</span> cliente = <span class="keyword">new</span> <span class="type">Cliente</span>(nombre);
+
+        <span class="comment">// Tomar pedido</span>
+        servicio.mostrarMenu();
+        <span class="type">int</span> opcion = Validador.leerEnteroEnRango(teclado, <span class="string">"Elige bebida (1-4): "</span>, <span class="number">1</span>, <span class="number">4</span>);
+
+        System.out.println(<span class="string">"\n&iexcl;Pedido registrado!"</span>);
+        System.out.println(<span class="string">"Cliente: "</span> + cliente);
+        System.out.println(<span class="string">"Bebida elegida: opci&oacute;n "</span> + opcion);
+
+        <span class="comment">// Dar puntos</span>
+        cliente.agregarPuntos(<span class="number">10</span>);
+        System.out.println(<span class="string">"Puntos actualizados: "</span> + cliente);
+
+        teclado.close();
+    }
+}</code></pre>
+        </div>
+
+        <div class="info-box">
+            <h4>&#128161; Lo que debes notar en este ejercicio</h4>
+            <ul>
+                <li>Cada clase tiene <strong>una sola responsabilidad</strong>: Bebida solo define datos, Validador solo valida entrada, ServicioBebidas solo gestiona el men&uacute;.</li>
+                <li>Main es <strong>corto y limpio</strong>: solo coordina, no tiene l&oacute;gica compleja.</li>
+                <li>Si necesitas cambiar c&oacute;mo se valida la entrada, solo tocas <code>Validador.java</code>. Las dem&aacute;s clases no se ven afectadas.</li>
+                <li>Esto es c&oacute;mo se organiza el c&oacute;digo en <strong>proyectos profesionales reales</strong>.</li>
+            </ul>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- MINI QUIZ -->
+        <!-- ============================================ -->
+        <h2>&#128221; Mini Quiz - Unidad 11</h2>
+        <p>Comprueba tu comprensi&oacute;n antes de avanzar.</p>
+
+        <div id="quiz11" class="quiz-mini">
+            <div class="question" data-correct="a">
+                <h4><span class="q-number">1</span>&iquest;Qu&eacute; es un paquete (package) en Java?</h4>
+                <label><input type="radio" name="u11q1" value="a"> Una carpeta que agrupa clases relacionadas para organizar el proyecto</label>
+                <label><input type="radio" name="u11q1" value="b"> Un archivo que contiene m&uacute;ltiples clases juntas</label>
+                <label><input type="radio" name="u11q1" value="c"> Un programa externo que se descarga de internet</label>
+                <div class="feedback"></div>
+            </div>
+
+            <div class="question" data-correct="c">
+                <h4><span class="q-number">2</span>&iquest;Para qu&eacute; sirve un <code>import</code>?</h4>
+                <label><input type="radio" name="u11q2" value="a"> Para eliminar una clase del proyecto</label>
+                <label><input type="radio" name="u11q2" value="b"> Para copiar el c&oacute;digo de una clase dentro de otra</label>
+                <label><input type="radio" name="u11q2" value="c"> Para indicarle a Java d&oacute;nde encontrar una clase de otro paquete que vas a usar</label>
+                <div class="feedback"></div>
+            </div>
+
+            <div class="question" data-correct="b">
+                <h4><span class="q-number">3</span>&iquest;Cu&aacute;ndo NO necesitas escribir un import?</h4>
+                <label><input type="radio" name="u11q3" value="a"> Cuando la clase es muy peque&ntilde;a</label>
+                <label><input type="radio" name="u11q3" value="b"> Cuando la clase que usas est&aacute; en el mismo paquete, o es de java.lang (como String)</label>
+                <label><input type="radio" name="u11q3" value="c"> Cuando la clase es public</label>
+                <div class="feedback"></div>
+            </div>
+
+            <div class="question" data-correct="a">
+                <h4><span class="q-number">4</span>&iquest;Qu&eacute; visibilidad tiene una clase o m&eacute;todo si no pones ning&uacute;n modificador (ni public, ni private)?</h4>
+                <label><input type="radio" name="u11q4" value="a"> Solo es visible dentro de su propio paquete (package-private)</label>
+                <label><input type="radio" name="u11q4" value="b"> Es visible desde cualquier lugar (como public)</label>
+                <label><input type="radio" name="u11q4" value="c"> Solo es visible dentro de su propia clase (como private)</label>
+                <div class="feedback"></div>
+            </div>
+
+            <div style="text-align: center; margin: 1.5rem 0;">
+                <button onclick="checkMiniQuiz('quiz11')" style="padding: 0.7rem 1.5rem; background: #e65100; color: white; border: none; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer;">&#128203; Ver Resultados</button>
+                <button onclick="resetMiniQuiz('quiz11')" style="padding: 0.7rem 1.5rem; background: #616161; color: white; border: none; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; margin-left: 0.5rem;">&#128260; Reintentar</button>
+            </div>
+            <div class="mini-quiz-result" id="quiz11-result" style="display:none; text-align:center; padding:1rem; background:#fff3e0; border-radius:8px; font-weight:600; margin-bottom:1rem;"></div>
+        </div>
+
+        <!-- Navegación -->
+        <div class="page-nav">
+            <a href="unidad10.html">&larr; Unidad 10: Excepciones</a>
+            <a href="unidad12.html">Unidad 12: Strings a Fondo &rarr;</a>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <p>Unidad 11 &mdash; Paquetes, Imports y Organizaci&oacute;n | <a href="index.html">Volver al &iacute;ndice</a></p>
+    </footer>
+
+    <script>
+    function checkMiniQuiz(quizId) {
+        const container = document.getElementById(quizId);
+        const questions = container.querySelectorAll('.question');
+        let correct = 0;
+        const total = questions.length;
+
+        questions.forEach((q, i) => {
+            const correctAnswer = q.dataset.correct;
+            const name = q.querySelector('input[type="radio"]').name;
+            const selected = document.querySelector(`input[name="${name}"]:checked`);
+            const feedback = q.querySelector('.feedback');
+
+            q.style.borderLeft = '';
+            feedback.style.display = 'none';
+
+            if (selected && selected.value === correctAnswer) {
+                correct++;
+                q.style.borderLeft = '4px solid #2e7d32';
+                feedback.textContent = '\u2713 \u00a1Correcto!';
+                feedback.style.display = 'block';
+                feedback.style.color = '#1b5e20';
+                feedback.style.background = '#e8f5e9';
+                feedback.style.padding = '0.5rem 1rem';
+                feedback.style.borderRadius = '6px';
+                feedback.style.marginTop = '0.5rem';
+            } else {
+                q.style.borderLeft = '4px solid #c62828';
+                feedback.textContent = '\u2717 Incorrecto. Revisa el tema arriba.';
+                feedback.style.display = 'block';
+                feedback.style.color = '#b71c1c';
+                feedback.style.background = '#ffebee';
+                feedback.style.padding = '0.5rem 1rem';
+                feedback.style.borderRadius = '6px';
+                feedback.style.marginTop = '0.5rem';
+            }
+        });
+
+        const resultEl = document.getElementById(quizId + '-result');
+        resultEl.style.display = 'block';
+        resultEl.textContent = `Resultado: ${correct} de ${total} correctas`;
+        if (correct === total) {
+            resultEl.style.background = '#e8f5e9';
+            resultEl.textContent += ' \uD83C\uDF89 \u00a1Perfecto!';
+        } else if (correct >= total / 2) {
+            resultEl.style.background = '#fff3e0';
+            resultEl.textContent += ' \uD83D\uDC4D \u00a1Buen intento!';
+        } else {
+            resultEl.style.background = '#fffde7';
+            resultEl.textContent += ' \uD83D\uDCD6 Repasa el material e intenta de nuevo.';
+        }
+    }
+
+    function resetMiniQuiz(quizId) {
+        const container = document.getElementById(quizId);
+        container.querySelectorAll('input[type="radio"]').forEach(r => r.checked = false);
+        container.querySelectorAll('.question').forEach(q => {
+            q.style.borderLeft = '';
+            q.querySelector('.feedback').style.display = 'none';
+        });
+        document.getElementById(quizId + '-result').style.display = 'none';
+    }
+    </script>
+    <script src="nav.js"></script>
+</body>
+</html>

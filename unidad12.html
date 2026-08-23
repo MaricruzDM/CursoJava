@@ -1,0 +1,765 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unidad 12 - Strings a Fondo | Java desde Cero</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="main-nav"></div>
+
+    <main class="main-content">
+        <span class="level-badge">Nivel 2: Intermedio</span>
+        <h1>Unidad 12: Strings a Fondo</h1>
+
+        <div class="toc">
+            <h4>&#128203; Contenido de esta unidad</h4>
+            <ol>
+                <li><a href="#repaso">Repaso: &iquest;qu&eacute; es un String?</a></li>
+                <li><a href="#inmutables">Strings son inmutables</a></li>
+                <li><a href="#metodos-basicos">M&eacute;todos b&aacute;sicos de String</a></li>
+                <li><a href="#buscar">Buscar dentro de un String</a></li>
+                <li><a href="#extraer">Extraer partes de un String (substring)</a></li>
+                <li><a href="#transformar">Transformar Strings</a></li>
+                <li><a href="#comparar">Comparar Strings correctamente</a></li>
+                <li><a href="#formato">Formatear texto con String.format()</a></li>
+                <li><a href="#split-join">Dividir y unir: split() y join()</a></li>
+                <li><a href="#ejercicio">Ejercicio integrador</a></li>
+            </ol>
+        </div>
+
+        <p>Has usado Strings desde la Unidad 2, pero solo para guardar texto y concatenar con <code>+</code>. En la vida real, necesitas hacer mucho m&aacute;s con el texto: buscar palabras, extraer partes, convertir a may&uacute;sculas, validar formatos, dividir un texto en pedazos. Esta unidad te da las herramientas para <strong>manipular texto como profesional</strong>.</p>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 1: REPASO -->
+        <!-- ============================================ -->
+        <h2 id="repaso">12.1 Repaso: &iquest;Qu&eacute; es un String?</h2>
+
+        <div class="concept-box">
+            <h4>&#128196; Recordatorio (Unidad 2)</h4>
+            <p>Un <strong>String</strong> es una secuencia de caracteres (letras, n&uacute;meros, s&iacute;mbolos, espacios) encerrada entre comillas dobles. En Java, String es una <strong>clase</strong> (no un tipo primitivo como <code>int</code>), por eso se escribe con may&uacute;scula y tiene m&eacute;todos.</p>
+<pre><code><span class="type">String</span> nombre = <span class="string">"Michi Caf&eacute;"</span>;
+<span class="type">String</span> vacio = <span class="string">""</span>;             <span class="comment">// String vac&iacute;o (0 caracteres)</span>
+<span class="type">String</span> espacio = <span class="string">" "</span>;          <span class="comment">// String con un espacio</span></code></pre>
+        </div>
+
+        <div class="info-box">
+            <h4>&#128161; Cada car&aacute;cter tiene una posici&oacute;n (index)</h4>
+            <p>Al igual que un array, cada car&aacute;cter dentro de un String tiene una posici&oacute;n que empieza en <strong>0</strong>:</p>
+<pre><code><span class="type">String</span> texto = <span class="string">"Latte"</span>;
+<span class="comment">// Posiciones:  0 1 2 3 4</span>
+<span class="comment">// Caracteres:  L a t t e</span>
+
+<span class="type">char</span> primera = texto.charAt(<span class="number">0</span>);  <span class="comment">// 'L'</span>
+<span class="type">char</span> ultima = texto.charAt(<span class="number">4</span>);   <span class="comment">// 'e'</span>
+<span class="type">int</span> longitud = texto.length();    <span class="comment">// 5</span></code></pre>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 2: INMUTABLES -->
+        <!-- ============================================ -->
+        <h2 id="inmutables">12.2 Strings son Inmutables</h2>
+
+        <div class="concept-box">
+            <h4>&#128196; Definici&oacute;n</h4>
+            <p><strong>Inmutable</strong> significa que <strong>no se puede modificar</strong> despu&eacute;s de crearse. Cuando haces algo como <code>nombre.toUpperCase()</code>, Java NO cambia el String original; crea uno <strong>nuevo</strong> con el resultado. El original queda intacto.</p>
+        </div>
+
+        <div class="analogy-box">
+            <h4>&#128049; Analog&iacute;a</h4>
+            <p>Un String es como un <strong>letrero de madera grabado</strong> en el Michi Caf&eacute;. No puedes borrar una letra y cambiarla. Si quieres uno diferente, tienes que hacer un letrero nuevo. El viejo sigue existiendo hasta que lo tires (el recolector de basura de Java lo elimina eventualmente).</p>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; Demostraci&oacute;n de inmutabilidad</h4>
+<pre><code><span class="type">String</span> nombre = <span class="string">"latte"</span>;
+
+<span class="comment">// Esto NO modifica "nombre"</span>
+nombre.toUpperCase();
+System.out.println(nombre);  <span class="comment">// "latte" (sin cambio)</span>
+
+<span class="comment">// Para obtener el resultado, GUARDA en una variable</span>
+<span class="type">String</span> mayusculas = nombre.toUpperCase();
+System.out.println(mayusculas);  <span class="comment">// "LATTE" (nuevo String)</span>
+System.out.println(nombre);      <span class="comment">// "latte" (original intacto)</span>
+
+<span class="comment">// O reasigna la misma variable</span>
+nombre = nombre.toUpperCase();
+System.out.println(nombre);  <span class="comment">// "LATTE" (ahora nombre apunta al nuevo)</span></code></pre>
+        </div>
+
+        <div class="warning-box">
+            <h4>&#9888;&#65039; Error com&uacute;n: olvidar guardar el resultado</h4>
+            <p>Este es uno de los errores m&aacute;s frecuentes con Strings. Recuerda: <strong>todos los m&eacute;todos de String devuelven un String nuevo</strong>. Si no guardas el resultado, se pierde.</p>
+<pre><code><span class="comment">// MAL: el resultado se pierde</span>
+nombre.trim();  <span class="comment">// No hace nada visible</span>
+
+<span class="comment">// BIEN: guardar el resultado</span>
+nombre = nombre.trim();  <span class="comment">// Ahora nombre tiene el texto sin espacios</span></code></pre>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 3: MÉTODOS BÁSICOS -->
+        <!-- ============================================ -->
+        <h2 id="metodos-basicos">12.3 M&eacute;todos B&aacute;sicos de String</h2>
+
+        <div class="concept-box">
+            <h4>&#128196; M&eacute;todos que usar&aacute;s constantemente</h4>
+            <table>
+                <thead>
+                    <tr><th>M&eacute;todo</th><th>&iquest;Qu&eacute; hace?</th><th>Ejemplo</th><th>Resultado</th></tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>.length()</code></td>
+                        <td>N&uacute;mero de caracteres</td>
+                        <td><code>"Latte".length()</code></td>
+                        <td><code>5</code></td>
+                    </tr>
+                    <tr>
+                        <td><code>.charAt(i)</code></td>
+                        <td>Car&aacute;cter en la posici&oacute;n i</td>
+                        <td><code>"Latte".charAt(0)</code></td>
+                        <td><code>'L'</code></td>
+                    </tr>
+                    <tr>
+                        <td><code>.toUpperCase()</code></td>
+                        <td>Todo a MAY&Uacute;SCULAS</td>
+                        <td><code>"Latte".toUpperCase()</code></td>
+                        <td><code>"LATTE"</code></td>
+                    </tr>
+                    <tr>
+                        <td><code>.toLowerCase()</code></td>
+                        <td>Todo a min&uacute;sculas</td>
+                        <td><code>"LATTE".toLowerCase()</code></td>
+                        <td><code>"latte"</code></td>
+                    </tr>
+                    <tr>
+                        <td><code>.trim()</code></td>
+                        <td>Quita espacios al inicio y final</td>
+                        <td><code>"  Latte  ".trim()</code></td>
+                        <td><code>"Latte"</code></td>
+                    </tr>
+                    <tr>
+                        <td><code>.isEmpty()</code></td>
+                        <td>&iquest;Tiene 0 caracteres?</td>
+                        <td><code>"".isEmpty()</code></td>
+                        <td><code>true</code></td>
+                    </tr>
+                    <tr>
+                        <td><code>.isBlank()</code></td>
+                        <td>&iquest;Est&aacute; vac&iacute;o o solo tiene espacios?</td>
+                        <td><code>"   ".isBlank()</code></td>
+                        <td><code>true</code></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; M&eacute;todos b&aacute;sicos en acci&oacute;n</h4>
+<pre><code><span class="type">String</span> entrada = <span class="string">"  Latte Vainilla  "</span>;
+
+System.out.println(<span class="string">"Original: '"</span> + entrada + <span class="string">"'"</span>);
+System.out.println(<span class="string">"Longitud: "</span> + entrada.length());       <span class="comment">// 18 (incluye espacios)</span>
+System.out.println(<span class="string">"Trim: '"</span> + entrada.trim() + <span class="string">"'"</span>);      <span class="comment">// "Latte Vainilla"</span>
+System.out.println(<span class="string">"Upper: "</span> + entrada.trim().toUpperCase()); <span class="comment">// "LATTE VAINILLA"</span>
+System.out.println(<span class="string">"Lower: "</span> + entrada.trim().toLowerCase()); <span class="comment">// "latte vainilla"</span>
+System.out.println(<span class="string">"Char 2: "</span> + entrada.trim().charAt(<span class="number">2</span>));   <span class="comment">// 't'</span></code></pre>
+        </div>
+
+        <div class="info-box">
+            <h4>&#128161; Encadenar m&eacute;todos (method chaining)</h4>
+            <p>Como cada m&eacute;todo devuelve un String nuevo, puedes <strong>encadenarlos</strong>: llamar uno tras otro en la misma l&iacute;nea. Se lee de izquierda a derecha:</p>
+<pre><code><span class="type">String</span> limpio = <span class="string">"  latte VAINILLA  "</span>.trim().toLowerCase();
+<span class="comment">// Paso 1: trim() quita espacios &rarr; "latte VAINILLA"</span>
+<span class="comment">// Paso 2: toLowerCase() &rarr; "latte vainilla"</span></code></pre>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 4: BUSCAR -->
+        <!-- ============================================ -->
+        <h2 id="buscar">12.4 Buscar Dentro de un String</h2>
+
+        <div class="concept-box">
+            <h4>&#128196; M&eacute;todos de b&uacute;squeda</h4>
+            <table>
+                <thead>
+                    <tr><th>M&eacute;todo</th><th>&iquest;Qu&eacute; hace?</th><th>Ejemplo</th><th>Resultado</th></tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>.contains(texto)</code></td>
+                        <td>&iquest;Contiene este texto?</td>
+                        <td><code>"Latte Vainilla".contains("Vainilla")</code></td>
+                        <td><code>true</code></td>
+                    </tr>
+                    <tr>
+                        <td><code>.startsWith(texto)</code></td>
+                        <td>&iquest;Empieza con este texto?</td>
+                        <td><code>"Latte".startsWith("La")</code></td>
+                        <td><code>true</code></td>
+                    </tr>
+                    <tr>
+                        <td><code>.endsWith(texto)</code></td>
+                        <td>&iquest;Termina con este texto?</td>
+                        <td><code>"foto.png".endsWith(".png")</code></td>
+                        <td><code>true</code></td>
+                    </tr>
+                    <tr>
+                        <td><code>.indexOf(texto)</code></td>
+                        <td>&iquest;En qu&eacute; posici&oacute;n est&aacute;?</td>
+                        <td><code>"Espresso doble".indexOf("doble")</code></td>
+                        <td><code>9</code></td>
+                    </tr>
+                    <tr>
+                        <td><code>.indexOf(texto)</code></td>
+                        <td>(-1 si no lo encuentra)</td>
+                        <td><code>"Latte".indexOf("xyz")</code></td>
+                        <td><code>-1</code></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; Validar un correo electr&oacute;nico (simplificado)</h4>
+<pre><code><span class="type">String</span> email = <span class="string">"daniel@michicafe.com"</span>;
+
+<span class="keyword">if</span> (email.contains(<span class="string">"@"</span>) &amp;&amp; email.endsWith(<span class="string">".com"</span>)) {
+    System.out.println(<span class="string">"Email v&aacute;lido: "</span> + email);
+} <span class="keyword">else</span> {
+    System.out.println(<span class="string">"Email inv&aacute;lido"</span>);
+}</code></pre>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; Buscar bebidas que contengan "Latte"</h4>
+<pre><code><span class="keyword">import</span> java.util.ArrayList;
+
+<span class="type">ArrayList</span>&lt;<span class="type">String</span>&gt; menu = <span class="keyword">new</span> <span class="type">ArrayList</span>&lt;&gt;();
+menu.add(<span class="string">"Latte Cl&aacute;sico"</span>);
+menu.add(<span class="string">"Espresso"</span>);
+menu.add(<span class="string">"Latte Vainilla"</span>);
+menu.add(<span class="string">"Mocha"</span>);
+menu.add(<span class="string">"Latte Caramelo"</span>);
+
+System.out.println(<span class="string">"Bebidas con 'Latte':"</span>);
+<span class="keyword">for</span> (<span class="type">String</span> bebida : menu) {
+    <span class="keyword">if</span> (bebida.contains(<span class="string">"Latte"</span>)) {
+        System.out.println(<span class="string">"  - "</span> + bebida);
+    }
+}</code></pre>
+            <p><strong>Salida:</strong></p>
+<pre><code>Bebidas con 'Latte':
+  - Latte Cl&aacute;sico
+  - Latte Vainilla
+  - Latte Caramelo</code></pre>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 5: EXTRAER -->
+        <!-- ============================================ -->
+        <h2 id="extraer">12.5 Extraer Partes de un String (substring)</h2>
+
+        <div class="concept-box">
+            <h4>&#128196; El m&eacute;todo substring()</h4>
+            <p><code>.substring()</code> extrae una porci&oacute;n del texto. Tiene dos formas:</p>
+<pre><code><span class="comment">// Forma 1: desde una posici&oacute;n hasta el final</span>
+<span class="string">"Michi Caf&eacute;"</span>.substring(<span class="number">6</span>)     <span class="comment">// "Caf&eacute;" (desde posici&oacute;n 6 al final)</span>
+
+<span class="comment">// Forma 2: desde una posici&oacute;n hasta otra (sin incluir la final)</span>
+<span class="string">"Michi Caf&eacute;"</span>.substring(<span class="number">0</span>, <span class="number">5</span>)  <span class="comment">// "Michi" (posiciones 0,1,2,3,4)</span></code></pre>
+            <p>El segundo n&uacute;mero es <strong>exclusivo</strong>: no se incluye esa posici&oacute;n. Piensa en ello como "desde aqu&iacute; hasta ANTES de all&aacute;".</p>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; Ejemplos de substring</h4>
+<pre><code><span class="type">String</span> pedido = <span class="string">"Pedido #1234 - Latte Grande"</span>;
+
+<span class="comment">// Extraer el n&uacute;mero de pedido</span>
+<span class="type">String</span> numero = pedido.substring(<span class="number">8</span>, <span class="number">12</span>);
+System.out.println(<span class="string">"N&uacute;mero: "</span> + numero);  <span class="comment">// "1234"</span>
+
+<span class="comment">// Extraer la bebida (desde " - " en adelante)</span>
+<span class="type">int</span> posGuion = pedido.indexOf(<span class="string">" - "</span>);
+<span class="type">String</span> bebida = pedido.substring(posGuion + <span class="number">3</span>);
+System.out.println(<span class="string">"Bebida: "</span> + bebida);  <span class="comment">// "Latte Grande"</span></code></pre>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 6: TRANSFORMAR -->
+        <!-- ============================================ -->
+        <h2 id="transformar">12.6 Transformar Strings</h2>
+
+        <div class="concept-box">
+            <h4>&#128196; M&eacute;todos de transformaci&oacute;n</h4>
+            <table>
+                <thead>
+                    <tr><th>M&eacute;todo</th><th>&iquest;Qu&eacute; hace?</th><th>Ejemplo</th><th>Resultado</th></tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>.replace(viejo, nuevo)</code></td>
+                        <td>Reemplaza todas las ocurrencias</td>
+                        <td><code>"Latte con leche".replace("leche", "avena")</code></td>
+                        <td><code>"Latte con avena"</code></td>
+                    </tr>
+                    <tr>
+                        <td><code>.replaceAll(regex, nuevo)</code></td>
+                        <td>Reemplaza usando patrones</td>
+                        <td><code>"a1b2c3".replaceAll("[0-9]", "")</code></td>
+                        <td><code>"abc"</code></td>
+                    </tr>
+                    <tr>
+                        <td><code>.repeat(n)</code></td>
+                        <td>Repite el texto n veces</td>
+                        <td><code>"&#9749; ".repeat(3)</code></td>
+                        <td><code>"&#9749; &#9749; &#9749; "</code></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; Limpiar y normalizar entrada del usuario</h4>
+<pre><code><span class="type">String</span> entrada = <span class="string">"   LATTE   vainilla   "</span>;
+
+<span class="comment">// Paso 1: quitar espacios de los extremos</span>
+<span class="type">String</span> limpio = entrada.trim();
+System.out.println(<span class="string">"Trim: '"</span> + limpio + <span class="string">"'"</span>);  <span class="comment">// "LATTE   vainilla"</span>
+
+<span class="comment">// Paso 2: todo a min&uacute;sculas (normalizar)</span>
+limpio = limpio.toLowerCase();
+System.out.println(<span class="string">"Lower: '"</span> + limpio + <span class="string">"'"</span>);  <span class="comment">// "latte   vainilla"</span>
+
+<span class="comment">// Paso 3: reemplazar m&uacute;ltiples espacios por uno solo</span>
+limpio = limpio.replaceAll(<span class="string">"\\s+"</span>, <span class="string">" "</span>);
+System.out.println(<span class="string">"Final: '"</span> + limpio + <span class="string">"'"</span>);  <span class="comment">// "latte vainilla"</span></code></pre>
+        </div>
+
+        <div class="info-box">
+            <h4>&#128161; &iquest;Qu&eacute; es <code>"\\s+"</code>?</h4>
+            <p>Es una <strong>expresi&oacute;n regular</strong> (regex): un patr&oacute;n de b&uacute;squeda. <code>\\s+</code> significa "uno o m&aacute;s espacios en blanco". Las expresiones regulares son un tema avanzado; por ahora solo necesitas saber este patr&oacute;n com&uacute;n para limpiar espacios m&uacute;ltiples. Aprender&aacute;s m&aacute;s sobre regex en niveles posteriores si lo necesitas.</p>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 7: COMPARAR -->
+        <!-- ============================================ -->
+        <h2 id="comparar">12.7 Comparar Strings Correctamente</h2>
+
+        <div class="warning-box">
+            <h4>&#9888;&#65039; Recordatorio cr&iacute;tico (Unidad 3): NUNCA uses <code>==</code> para comparar Strings</h4>
+            <p><code>==</code> compara si son el <strong>mismo objeto en memoria</strong>, no si tienen el mismo texto. Dos Strings pueden tener el mismo texto pero ser objetos diferentes. Siempre usa <code>.equals()</code>.</p>
+<pre><code><span class="type">String</span> a = <span class="string">"Latte"</span>;
+<span class="type">String</span> b = <span class="keyword">new</span> <span class="type">String</span>(<span class="string">"Latte"</span>);
+
+System.out.println(a == b);       <span class="comment">// false (!!) son objetos diferentes</span>
+System.out.println(a.equals(b));  <span class="comment">// true (tienen el mismo texto)</span></code></pre>
+        </div>
+
+        <div class="concept-box">
+            <h4>&#128196; Formas de comparar Strings</h4>
+            <table>
+                <thead>
+                    <tr><th>M&eacute;todo</th><th>&iquest;Qu&eacute; hace?</th><th>Ejemplo</th></tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>.equals(otro)</code></td>
+                        <td>&iquest;Tienen exactamente el mismo texto?</td>
+                        <td><code>"Latte".equals("Latte")</code> &rarr; true</td>
+                    </tr>
+                    <tr>
+                        <td><code>.equalsIgnoreCase(otro)</code></td>
+                        <td>&iquest;Mismo texto ignorando may&uacute;sculas?</td>
+                        <td><code>"LATTE".equalsIgnoreCase("latte")</code> &rarr; true</td>
+                    </tr>
+                    <tr>
+                        <td><code>.compareTo(otro)</code></td>
+                        <td>Compara alfab&eacute;ticamente (para ordenar)</td>
+                        <td><code>"A".compareTo("B")</code> &rarr; negativo (A va antes)</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; Buscar una bebida sin importar may&uacute;sculas</h4>
+<pre><code><span class="keyword">import</span> java.util.Scanner;
+
+<span class="type">Scanner</span> teclado = <span class="keyword">new</span> <span class="type">Scanner</span>(System.in);
+System.out.print(<span class="string">"Buscar bebida: "</span>);
+<span class="type">String</span> busqueda = teclado.nextLine().trim();
+
+<span class="type">String</span>[] menu = {<span class="string">"Espresso"</span>, <span class="string">"Latte"</span>, <span class="string">"Capuccino"</span>, <span class="string">"Mocha"</span>};
+
+<span class="type">boolean</span> encontrada = <span class="keyword">false</span>;
+<span class="keyword">for</span> (<span class="type">String</span> bebida : menu) {
+    <span class="keyword">if</span> (bebida.equalsIgnoreCase(busqueda)) {
+        System.out.println(<span class="string">"&iexcl;Encontrada: "</span> + bebida);
+        encontrada = <span class="keyword">true</span>;
+        <span class="keyword">break</span>;
+    }
+}
+
+<span class="keyword">if</span> (!encontrada) {
+    System.out.println(<span class="string">"'"</span> + busqueda + <span class="string">"' no est&aacute; en el men&uacute;"</span>);
+}</code></pre>
+            <p>As&iacute; el usuario puede escribir "latte", "LATTE" o "Latte" y funciona igual.</p>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 8: FORMATO -->
+        <!-- ============================================ -->
+        <h2 id="formato">12.8 Formatear Texto con String.format()</h2>
+
+        <div class="concept-box">
+            <h4>&#128196; &iquest;Qu&eacute; es String.format()?</h4>
+            <p><code>String.format()</code> permite construir un String insertando valores en posiciones espec&iacute;ficas, con control sobre c&oacute;mo se muestran (decimales, alineaci&oacute;n, etc.). Es mucho m&aacute;s limpio que concatenar con <code>+</code> cuando tienes muchos valores.</p>
+<pre><code><span class="comment">// En vez de esto (concatenaci&oacute;n fea):</span>
+<span class="string">"Cliente: "</span> + nombre + <span class="string">" | Puntos: "</span> + puntos + <span class="string">" | Total: $"</span> + total
+
+<span class="comment">// Usas esto (formato limpio):</span>
+String.format(<span class="string">"Cliente: %s | Puntos: %d | Total: $%.2f"</span>, nombre, puntos, total)</code></pre>
+        </div>
+
+        <div class="info-box">
+            <h4>&#128161; Los marcadores de formato (placeholders)</h4>
+            <table>
+                <thead>
+                    <tr><th>Marcador</th><th>Tipo de dato</th><th>Ejemplo</th><th>Resultado</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td><code>%s</code></td><td>String (texto)</td><td><code>String.format("Hola %s", "Daniel")</code></td><td><code>"Hola Daniel"</code></td></tr>
+                    <tr><td><code>%d</code></td><td>int (entero)</td><td><code>String.format("Edad: %d", 25)</code></td><td><code>"Edad: 25"</code></td></tr>
+                    <tr><td><code>%f</code></td><td>double (decimal)</td><td><code>String.format("Precio: %f", 55.0)</code></td><td><code>"Precio: 55.000000"</code></td></tr>
+                    <tr><td><code>%.2f</code></td><td>double con 2 decimales</td><td><code>String.format("$%.2f", 55.5)</code></td><td><code>"$55.50"</code></td></tr>
+                    <tr><td><code>%n</code></td><td>Salto de l&iacute;nea</td><td><code>String.format("L&iacute;nea1%nL&iacute;nea2")</code></td><td>Dos l&iacute;neas</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; Ticket formateado del Michi Caf&eacute;</h4>
+<pre><code><span class="type">String</span> cliente = <span class="string">"Daniel"</span>;
+<span class="type">String</span> bebida = <span class="string">"Latte Vainilla"</span>;
+<span class="type">int</span> cantidad = <span class="number">2</span>;
+<span class="type">double</span> precio = <span class="number">55.0</span>;
+<span class="type">double</span> total = precio * cantidad;
+
+<span class="type">String</span> ticket = String.format(
+    <span class="string">"==========================%n"</span> +
+    <span class="string">"  MICHI CAF&Eacute;%n"</span> +
+    <span class="string">"==========================%n"</span> +
+    <span class="string">"Cliente: %s%n"</span> +
+    <span class="string">"Bebida:  %s x%d%n"</span> +
+    <span class="string">"Precio:  $%.2f c/u%n"</span> +
+    <span class="string">"--------------------------%n"</span> +
+    <span class="string">"TOTAL:   $%.2f%n"</span> +
+    <span class="string">"==========================%n"</span>,
+    cliente, bebida, cantidad, precio, total
+);
+
+System.out.println(ticket);</code></pre>
+            <p><strong>Salida:</strong></p>
+<pre><code>==========================
+  MICHI CAF&Eacute;
+==========================
+Cliente: Daniel
+Bebida:  Latte Vainilla x2
+Precio:  $55.00 c/u
+--------------------------
+TOTAL:   $110.00
+==========================</code></pre>
+        </div>
+
+        <div class="info-box">
+            <h4>&#128161; printf() = print + format</h4>
+            <p>Si quieres imprimir directamente con formato (sin guardar en variable), puedes usar <code>System.out.printf()</code> que combina print + format en uno:</p>
+<pre><code><span class="comment">// Equivalentes:</span>
+System.out.println(String.format(<span class="string">"Total: $%.2f"</span>, <span class="number">110.0</span>));
+System.out.printf(<span class="string">"Total: $%.2f%n"</span>, <span class="number">110.0</span>);  <span class="comment">// M&aacute;s directo</span></code></pre>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 9: SPLIT Y JOIN -->
+        <!-- ============================================ -->
+        <h2 id="split-join">12.9 Dividir y Unir: split() y join()</h2>
+
+        <div class="concept-box">
+            <h4>&#128196; split(): dividir un String en partes</h4>
+            <p><code>.split(separador)</code> divide un String en un <strong>array de Strings</strong> usando el separador que le indiques.</p>
+<pre><code><span class="type">String</span> pedido = <span class="string">"Latte,Espresso,Mocha"</span>;
+<span class="type">String</span>[] bebidas = pedido.split(<span class="string">","</span>);
+<span class="comment">// bebidas = ["Latte", "Espresso", "Mocha"]</span></code></pre>
+        </div>
+
+        <div class="concept-box">
+            <h4>&#128196; String.join(): unir un array en un solo String</h4>
+            <p><code>String.join(separador, array)</code> hace lo contrario: toma un array y lo une en un solo String con el separador entre cada elemento.</p>
+<pre><code><span class="type">String</span>[] bebidas = {<span class="string">"Latte"</span>, <span class="string">"Espresso"</span>, <span class="string">"Mocha"</span>};
+<span class="type">String</span> resultado = String.join(<span class="string">" | "</span>, bebidas);
+<span class="comment">// resultado = "Latte | Espresso | Mocha"</span></code></pre>
+        </div>
+
+        <div class="analogy-box">
+            <h4>&#128049; Analog&iacute;a</h4>
+            <ul>
+                <li><strong>split:</strong> Tienes una comanda escrita "Latte, Espresso, Mocha" y la <em>separas</em> en pedidos individuales.</li>
+                <li><strong>join:</strong> Tienes 3 pedidos individuales y los <em>unes</em> en una sola l&iacute;nea para imprimir el ticket.</li>
+            </ul>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; Programa: Procesar una lista separada por comas</h4>
+<pre><code><span class="keyword">import</span> java.util.Scanner;
+
+<span class="keyword">public class</span> <span class="type">ProcesarPedido</span> {
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) {
+        <span class="type">Scanner</span> teclado = <span class="keyword">new</span> <span class="type">Scanner</span>(System.in);
+
+        System.out.println(<span class="string">"Escribe las bebidas separadas por coma:"</span>);
+        System.out.print(<span class="string">"&gt; "</span>);
+        <span class="type">String</span> entrada = teclado.nextLine();
+
+        <span class="comment">// Dividir por coma</span>
+        <span class="type">String</span>[] bebidas = entrada.split(<span class="string">","</span>);
+
+        System.out.println(<span class="string">"\nPedido recibido ("<span class="number">"</span> + bebidas.length + " bebidas):"</span>);
+        <span class="keyword">for</span> (<span class="type">int</span> i = <span class="number">0</span>; i &lt; bebidas.length; i++) {
+            <span class="comment">// trim() cada elemento para quitar espacios extra</span>
+            <span class="type">String</span> bebida = bebidas[i].trim();
+            System.out.println(<span class="string">"  "</span> + (i + <span class="number">1</span>) + <span class="string">". "</span> + bebida);
+        }
+
+        <span class="comment">// Unir de nuevo con otro separador</span>
+        <span class="type">String</span> resumen = String.join(<span class="string">" + "</span>, bebidas);
+        System.out.println(<span class="string">"\nResumen: "</span> + resumen.trim());
+
+        teclado.close();
+    }
+}</code></pre>
+            <p><strong>Ejecuci&oacute;n:</strong></p>
+<pre><code>Escribe las bebidas separadas por coma:
+&gt; Latte, Espresso, Mocha grande
+  
+Pedido recibido (3 bebidas):
+  1. Latte
+  2. Espresso
+  3. Mocha grande
+
+Resumen: Latte +  Espresso +  Mocha grande</code></pre>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 10: EJERCICIO INTEGRADOR -->
+        <!-- ============================================ -->
+        <h2 id="ejercicio">12.10 Ejercicio Integrador</h2>
+
+        <div class="example-box">
+            <h4>&#127919; Programa completo: Procesador de comandos del Michi Caf&eacute;</h4>
+            <p>Un mini sistema que interpreta comandos de texto escritos por el usuario.</p>
+<pre><code><span class="keyword">import</span> java.util.ArrayList;
+<span class="keyword">import</span> java.util.Scanner;
+
+<span class="keyword">public class</span> <span class="type">ProcesadorComandos</span> {
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) {
+        <span class="type">Scanner</span> teclado = <span class="keyword">new</span> <span class="type">Scanner</span>(System.in);
+        <span class="type">ArrayList</span>&lt;<span class="type">String</span>&gt; menu = <span class="keyword">new</span> <span class="type">ArrayList</span>&lt;&gt;();
+        menu.add(<span class="string">"Espresso"</span>);
+        menu.add(<span class="string">"Latte"</span>);
+        menu.add(<span class="string">"Capuccino"</span>);
+        menu.add(<span class="string">"Mocha"</span>);
+
+        System.out.println(<span class="string">"=== MICHI CAF&Eacute; - TERMINAL ==="</span>);
+        System.out.println(<span class="string">"Comandos: menu | buscar [nombre] | agregar [nombre] | quitar [nombre] | salir"</span>);
+
+        <span class="keyword">while</span> (<span class="keyword">true</span>) {
+            System.out.print(<span class="string">"\n&gt; "</span>);
+            <span class="type">String</span> entrada = teclado.nextLine().trim().toLowerCase();
+
+            <span class="keyword">if</span> (entrada.isEmpty()) {
+                <span class="keyword">continue</span>;
+            }
+
+            <span class="keyword">if</span> (entrada.equals(<span class="string">"salir"</span>)) {
+                System.out.println(<span class="string">"&iexcl;Hasta luego! &#128049;"</span>);
+                <span class="keyword">break</span>;
+
+            } <span class="keyword">else if</span> (entrada.equals(<span class="string">"menu"</span>)) {
+                System.out.println(<span class="string">"=== MEN&Uacute; ("</span> + menu.size() + <span class="string">" bebidas) ==="</span>);
+                <span class="keyword">for</span> (<span class="type">int</span> i = <span class="number">0</span>; i &lt; menu.size(); i++) {
+                    System.out.println(String.format(<span class="string">"  %d. %s"</span>, i + <span class="number">1</span>, menu.get(i)));
+                }
+
+            } <span class="keyword">else if</span> (entrada.startsWith(<span class="string">"buscar "</span>)) {
+                <span class="type">String</span> busqueda = entrada.substring(<span class="number">7</span>);  <span class="comment">// Quitar "buscar "</span>
+                <span class="type">boolean</span> encontrada = <span class="keyword">false</span>;
+                <span class="keyword">for</span> (<span class="type">String</span> bebida : menu) {
+                    <span class="keyword">if</span> (bebida.toLowerCase().contains(busqueda)) {
+                        System.out.println(<span class="string">"  Encontrada: "</span> + bebida);
+                        encontrada = <span class="keyword">true</span>;
+                    }
+                }
+                <span class="keyword">if</span> (!encontrada) {
+                    System.out.println(<span class="string">"  No se encontr&oacute; '"</span> + busqueda + <span class="string">"'"</span>);
+                }
+
+            } <span class="keyword">else if</span> (entrada.startsWith(<span class="string">"agregar "</span>)) {
+                <span class="type">String</span> nueva = entrada.substring(<span class="number">8</span>);
+                <span class="comment">// Capitalizar primera letra</span>
+                nueva = nueva.substring(<span class="number">0</span>, <span class="number">1</span>).toUpperCase() + nueva.substring(<span class="number">1</span>);
+                menu.add(nueva);
+                System.out.println(<span class="string">"  Agregada: "</span> + nueva);
+
+            } <span class="keyword">else if</span> (entrada.startsWith(<span class="string">"quitar "</span>)) {
+                <span class="type">String</span> quitar = entrada.substring(<span class="number">7</span>);
+                <span class="type">boolean</span> quitada = <span class="keyword">false</span>;
+                <span class="keyword">for</span> (<span class="type">int</span> i = <span class="number">0</span>; i &lt; menu.size(); i++) {
+                    <span class="keyword">if</span> (menu.get(i).toLowerCase().equals(quitar)) {
+                        System.out.println(<span class="string">"  Quitada: "</span> + menu.get(i));
+                        menu.remove(i);
+                        quitada = <span class="keyword">true</span>;
+                        <span class="keyword">break</span>;
+                    }
+                }
+                <span class="keyword">if</span> (!quitada) {
+                    System.out.println(<span class="string">"  '"</span> + quitar + <span class="string">"' no est&aacute; en el men&uacute;"</span>);
+                }
+
+            } <span class="keyword">else</span> {
+                System.out.println(<span class="string">"  Comando no reconocido. Escribe: menu, buscar, agregar, quitar o salir"</span>);
+            }
+        }
+
+        teclado.close();
+    }
+}</code></pre>
+            <p><strong>Lo que practica este ejercicio:</strong> trim(), toLowerCase(), equals(), startsWith(), substring(), contains(), String.format(). Todo lo de esta unidad en un programa real y &uacute;til.</p>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- MINI QUIZ -->
+        <!-- ============================================ -->
+        <h2>&#128221; Mini Quiz - Unidad 12</h2>
+        <p>Comprueba tu comprensi&oacute;n antes de avanzar.</p>
+
+        <div id="quiz12" class="quiz-mini">
+            <div class="question" data-correct="b">
+                <h4><span class="q-number">1</span>&iquest;Qu&eacute; significa que un String sea "inmutable"?</h4>
+                <label><input type="radio" name="u12q1" value="a"> Que no puedes crear Strings nuevos</label>
+                <label><input type="radio" name="u12q1" value="b"> Que no se puede modificar despu&eacute;s de crearse; los m&eacute;todos devuelven un String NUEVO</label>
+                <label><input type="radio" name="u12q1" value="c"> Que solo puede contener letras, no n&uacute;meros</label>
+                <div class="feedback"></div>
+            </div>
+
+            <div class="question" data-correct="a">
+                <h4><span class="q-number">2</span>&iquest;C&oacute;mo comparas correctamente si dos Strings tienen el mismo texto?</h4>
+                <label><input type="radio" name="u12q2" value="a"> Con <code>.equals()</code> o <code>.equalsIgnoreCase()</code></label>
+                <label><input type="radio" name="u12q2" value="b"> Con <code>==</code></label>
+                <label><input type="radio" name="u12q2" value="c"> Con <code>.compareTo()</code></label>
+                <div class="feedback"></div>
+            </div>
+
+            <div class="question" data-correct="c">
+                <h4><span class="q-number">3</span>&iquest;Qu&eacute; hace <code>"Latte,Espresso,Mocha".split(",")</code>?</h4>
+                <label><input type="radio" name="u12q3" value="a"> Quita todas las comas del texto</label>
+                <label><input type="radio" name="u12q3" value="b"> Cuenta cu&aacute;ntas comas hay</label>
+                <label><input type="radio" name="u12q3" value="c"> Divide el texto en un array de 3 elementos: ["Latte", "Espresso", "Mocha"]</label>
+                <div class="feedback"></div>
+            </div>
+
+            <div class="question" data-correct="b">
+                <h4><span class="q-number">4</span>&iquest;Qu&eacute; marcador usas en String.format() para un n&uacute;mero decimal con 2 decimales?</h4>
+                <label><input type="radio" name="u12q4" value="a"> <code>%d</code></label>
+                <label><input type="radio" name="u12q4" value="b"> <code>%.2f</code></label>
+                <label><input type="radio" name="u12q4" value="c"> <code>%s</code></label>
+                <div class="feedback"></div>
+            </div>
+
+            <div style="text-align: center; margin: 1.5rem 0;">
+                <button onclick="checkMiniQuiz('quiz12')" style="padding: 0.7rem 1.5rem; background: #e65100; color: white; border: none; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer;">&#128203; Ver Resultados</button>
+                <button onclick="resetMiniQuiz('quiz12')" style="padding: 0.7rem 1.5rem; background: #616161; color: white; border: none; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; margin-left: 0.5rem;">&#128260; Reintentar</button>
+            </div>
+            <div class="mini-quiz-result" id="quiz12-result" style="display:none; text-align:center; padding:1rem; background:#fff3e0; border-radius:8px; font-weight:600; margin-bottom:1rem;"></div>
+        </div>
+
+        <!-- Navegación -->
+        <div class="page-nav">
+            <a href="unidad11.html">&larr; Unidad 11: Paquetes e Imports</a>
+            <a href="unidad13.html">Unidad 13: Enums &rarr;</a>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <p>Unidad 12 &mdash; Strings a Fondo | <a href="index.html">Volver al &iacute;ndice</a></p>
+    </footer>
+
+    <script>
+    function checkMiniQuiz(quizId) {
+        const container = document.getElementById(quizId);
+        const questions = container.querySelectorAll('.question');
+        let correct = 0;
+        const total = questions.length;
+
+        questions.forEach((q, i) => {
+            const correctAnswer = q.dataset.correct;
+            const name = q.querySelector('input[type="radio"]').name;
+            const selected = document.querySelector(`input[name="${name}"]:checked`);
+            const feedback = q.querySelector('.feedback');
+
+            q.style.borderLeft = '';
+            feedback.style.display = 'none';
+
+            if (selected && selected.value === correctAnswer) {
+                correct++;
+                q.style.borderLeft = '4px solid #2e7d32';
+                feedback.textContent = '\u2713 \u00a1Correcto!';
+                feedback.style.display = 'block';
+                feedback.style.color = '#1b5e20';
+                feedback.style.background = '#e8f5e9';
+                feedback.style.padding = '0.5rem 1rem';
+                feedback.style.borderRadius = '6px';
+                feedback.style.marginTop = '0.5rem';
+            } else {
+                q.style.borderLeft = '4px solid #c62828';
+                feedback.textContent = '\u2717 Incorrecto. Revisa el tema arriba.';
+                feedback.style.display = 'block';
+                feedback.style.color = '#b71c1c';
+                feedback.style.background = '#ffebee';
+                feedback.style.padding = '0.5rem 1rem';
+                feedback.style.borderRadius = '6px';
+                feedback.style.marginTop = '0.5rem';
+            }
+        });
+
+        const resultEl = document.getElementById(quizId + '-result');
+        resultEl.style.display = 'block';
+        resultEl.textContent = `Resultado: ${correct} de ${total} correctas`;
+        if (correct === total) {
+            resultEl.style.background = '#e8f5e9';
+            resultEl.textContent += ' \uD83C\uDF89 \u00a1Perfecto!';
+        } else if (correct >= total / 2) {
+            resultEl.style.background = '#fff3e0';
+            resultEl.textContent += ' \uD83D\uDC4D \u00a1Buen intento!';
+        } else {
+            resultEl.style.background = '#fffde7';
+            resultEl.textContent += ' \uD83D\uDCD6 Repasa el material e intenta de nuevo.';
+        }
+    }
+
+    function resetMiniQuiz(quizId) {
+        const container = document.getElementById(quizId);
+        container.querySelectorAll('input[type="radio"]').forEach(r => r.checked = false);
+        container.querySelectorAll('.question').forEach(q => {
+            q.style.borderLeft = '';
+            q.querySelector('.feedback').style.display = 'none';
+        });
+        document.getElementById(quizId + '-result').style.display = 'none';
+    }
+    </script>
+    <script src="nav.js"></script>
+</body>
+</html>

@@ -1,122 +1,308 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Curso Java desde Cero — Michi Café</title>
+    <title>Java — De Cero a Dominio Completo | Michi Café</title>
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-    <header class="site-header">
-        <nav class="nav-container">
-            <a href="index.html" class="nav-brand">&#9749; Java desde Cero</a>
-            <ul class="nav-links">
-                <li><a href="index.html">Inicio</a></li>
-                <li><a href="unidad1.html">U1</a></li>
-                <li><a href="unidad2.html">U2</a></li>
-                <li><a href="unidad3.html">U3</a></li>
-                <li><a href="unidad4.html">U4</a></li>
-                <li><a href="unidad5.html">U5</a></li>
-                <li><a href="unidad6.html">U6</a></li>
-                <li><a href="unidad7.html">U7</a></li>
-                <li><a href="evaluacion.html">Evaluaci&oacute;n</a></li>
-            </ul>
-        </nav>
-    </header>
+    <div id="main-nav"></div>
 
     <main class="main-content">
         <section class="hero">
-            <h1>&#9749; Java desde Cero</h1>
-            <p>Aprende a programar desde cero usando Java. Sin experiencia previa necesaria. Con la analogía del Michi Caf&eacute; como gu&iacute;a, construir&aacute;s programas reales paso a paso.</p>
+            <h1>&#9749; Java &mdash; De Cero a Dominio Completo</h1>
+            <p>Aprende Java desde cero hasta dominarlo con soltura. Sin experiencia previa necesaria. Formato bootcamp intensivo orientado a empleabilidad. Con la analog&iacute;a del Michi Caf&eacute; como gu&iacute;a, construir&aacute;s programas reales paso a paso.</p>
         </section>
 
         <section>
             <h2>&#128203; Sobre este curso</h2>
-            <p>Este es el <strong>Curso 1</strong> de una serie de 4 cursos progresivos que te llevar&aacute;n desde no saber nada de programaci&oacute;n hasta construir un sistema completo de microservicios. Aqu&iacute; empezamos por lo m&aacute;s importante: aprender a pensar como programador.</p>
+            <p>Este curso te lleva desde <strong>no saber nada de programaci&oacute;n</strong> hasta <strong>dominar Java a nivel profesional</strong>, listo para entrar a frameworks como Spring Boot sin fricci&oacute;n. Est&aacute; dividido en 4 niveles progresivos, donde cada uno refuerza el anterior y agrega nuevas herramientas.</p>
 
             <ul>
                 <li><strong>Definiciones claras</strong> &mdash; Cada concepto explicado sin jerga innecesaria</li>
                 <li><strong>Analog&iacute;as del Michi Caf&eacute;</strong> &mdash; Conceptos abstractos aterrizados a situaciones reales</li>
                 <li><strong>C&oacute;digo comentado l&iacute;nea por l&iacute;nea</strong> &mdash; Nada se da por sentado</li>
                 <li><strong>Ejercicios progresivos</strong> &mdash; Cada unidad construye sobre la anterior</li>
-                <li><strong>Mini quizzes</strong> &mdash; Para verificar que vas entendiendo antes de avanzar</li>
+                <li><strong>Evaluaci&oacute;n por nivel</strong> &mdash; Para verificar que dominaste antes de avanzar</li>
+                <li><strong>Orientado a empleo</strong> &mdash; Solo lo que necesitas para trabajar como desarrollador</li>
             </ul>
-
-            <div class="info-box">
-                <h4>&#128161; ¿C&oacute;mo leer este curso?</h4>
-                <p>Lee las unidades en orden. Cada una depende de la anterior. Si ya sabes programar en otro lenguaje, puedes leer r&aacute;pido las primeras unidades y enfocarte en la sintaxis de Java.</p>
-            </div>
         </section>
 
-        <section>
-            <h2>&#128218; Contenido del Curso</h2>
+        <!-- ============================================ -->
+        <!-- NIVEL 1: BÁSICO -->
+        <!-- ============================================ -->
+        <section id="nivel1">
+            <h2>&#127793; Nivel 1 &mdash; B&aacute;sico (Fundamentos de programaci&oacute;n)</h2>
+            <p>El alumno puede escribir programas simples con l&oacute;gica clara: variables, condicionales, ciclos, m&eacute;todos, arrays y POO b&aacute;sica.</p>
+
             <div class="units-grid">
                 <div class="unit-card">
                     <span class="unit-number">1</span>
                     <h3>&iquest;Qu&eacute; es programar? + Instalaci&oacute;n</h3>
-                    <p>Qu&eacute; es un programa, c&oacute;mo piensa una computadora, y c&oacute;mo instalar Java 17 e IntelliJ IDEA para empezar a escribir c&oacute;digo.</p>
-                    <a href="unidad1.html" class="card-link">Comenzar Unidad 1 &rarr;</a>
+                    <p>Qu&eacute; es un programa, c&oacute;mo piensa una computadora, instalar Java 17 e IntelliJ IDEA.</p>
+                    <a href="unidad1.html" class="card-link">Unidad 1 &rarr;</a>
                 </div>
 
                 <div class="unit-card">
                     <span class="unit-number">2</span>
                     <h3>Variables, Tipos de Datos y Operadores</h3>
-                    <p>C&oacute;mo guardar informaci&oacute;n en tu programa: n&uacute;meros, texto, verdadero/falso. C&oacute;mo hacer c&aacute;lculos y combinar datos.</p>
-                    <a href="unidad2.html" class="card-link">Comenzar Unidad 2 &rarr;</a>
+                    <p>Guardar informaci&oacute;n, tipos de datos, c&aacute;lculos y leer datos del usuario.</p>
+                    <a href="unidad2.html" class="card-link">Unidad 2 &rarr;</a>
                 </div>
 
                 <div class="unit-card">
                     <span class="unit-number">3</span>
                     <h3>Condicionales</h3>
-                    <p>Ense&ntilde;ar a tu programa a tomar decisiones: if, else, else if y switch. L&oacute;gica booleana aplicada.</p>
-                    <a href="unidad3.html" class="card-link">Comenzar Unidad 3 &rarr;</a>
+                    <p>Tomar decisiones: if, else, switch. L&oacute;gica booleana aplicada.</p>
+                    <a href="unidad3.html" class="card-link">Unidad 3 &rarr;</a>
                 </div>
 
                 <div class="unit-card">
                     <span class="unit-number">4</span>
                     <h3>Ciclos (Loops)</h3>
-                    <p>Repetir acciones sin escribir c&oacute;digo repetido: for, while, do-while. Iterar sobre listas y contar.</p>
-                    <a href="unidad4.html" class="card-link">Comenzar Unidad 4 &rarr;</a>
+                    <p>Repetir acciones: for, while, do-while. Break, continue y ciclos anidados.</p>
+                    <a href="unidad4.html" class="card-link">Unidad 4 &rarr;</a>
                 </div>
 
                 <div class="unit-card">
                     <span class="unit-number">5</span>
                     <h3>M&eacute;todos y Arrays</h3>
-                    <p>Organizar tu c&oacute;digo en bloques reutilizables (m&eacute;todos) y manejar colecciones de datos (arrays).</p>
-                    <a href="unidad5.html" class="card-link">Comenzar Unidad 5 &rarr;</a>
+                    <p>Organizar c&oacute;digo en bloques reutilizables y manejar colecciones fijas.</p>
+                    <a href="unidad5.html" class="card-link">Unidad 5 &rarr;</a>
                 </div>
 
                 <div class="unit-card">
                     <span class="unit-number">6</span>
                     <h3>POO: Clases y Objetos</h3>
-                    <p>Programaci&oacute;n Orientada a Objetos: clases, objetos, atributos, m&eacute;todos, constructores. El coraz&oacute;n de Java.</p>
-                    <a href="unidad6.html" class="card-link">Comenzar Unidad 6 &rarr;</a>
+                    <p>Clases, objetos, atributos, m&eacute;todos, constructores y encapsulamiento.</p>
+                    <a href="unidad6.html" class="card-link">Unidad 6 &rarr;</a>
                 </div>
 
                 <div class="unit-card">
                     <span class="unit-number">7</span>
                     <h3>Herencia, Interfaces y Polimorfismo</h3>
-                    <p>Reutilizar y extender c&oacute;digo: herencia entre clases, interfaces como contratos, y polimorfismo en acci&oacute;n.</p>
-                    <a href="unidad7.html" class="card-link">Comenzar Unidad 7 &rarr;</a>
+                    <p>Reutilizar c&oacute;digo, contratos y tratar objetos diferentes de forma uniforme.</p>
+                    <a href="unidad7.html" class="card-link">Unidad 7 &rarr;</a>
+                </div>
+
+                <div class="unit-card" style="background: #e8f5e9; border-color: #2e7d32;">
+                    <span class="unit-number" style="background: #2e7d32; color: white;">&#10003;</span>
+                    <h3>Evaluaci&oacute;n Nivel 1</h3>
+                    <p>28 preguntas que cubren las 7 unidades del nivel b&aacute;sico.</p>
+                    <a href="evaluacion.html" class="card-link">Evaluaci&oacute;n &rarr;</a>
                 </div>
             </div>
         </section>
 
+        <!-- ============================================ -->
+        <!-- NIVEL 2: INTERMEDIO -->
+        <!-- ============================================ -->
+        <section id="nivel2">
+            <h2>&#128293; Nivel 2 &mdash; Intermedio (Java como se usa en la industria)</h2>
+            <p>Refuerza el b&aacute;sico e introduce las herramientas que se usan en proyectos reales: colecciones din&aacute;micas, manejo de errores, organizaci&oacute;n profesional.</p>
+
+            <div class="units-grid">
+                <div class="unit-card">
+                    <span class="unit-number">8</span>
+                    <h3>ArrayList &mdash; Listas Din&aacute;micas</h3>
+                    <p>Listas que crecen y encogen. Agregar, quitar, buscar y recorrer elementos.</p>
+                    <a href="unidad8.html" class="card-link">Unidad 8 &rarr;</a>
+                </div>
+
+                <div class="unit-card">
+                    <span class="unit-number">9</span>
+                    <h3>HashMap &mdash; Diccionarios de Datos</h3>
+                    <p>Pares clave-valor. Buscar por nombre en vez de por posici&oacute;n.</p>
+                    <a href="unidad9.html" class="card-link">Unidad 9 &rarr;</a>
+                </div>
+
+                <div class="unit-card">
+                    <span class="unit-number">10</span>
+                    <h3>Excepciones</h3>
+                    <p>Manejar errores sin que el programa explote. try/catch/finally/throw.</p>
+                    <a href="unidad10.html" class="card-link">Unidad 10 &rarr;</a>
+                </div>
+
+                <div class="unit-card">
+                    <span class="unit-number">11</span>
+                    <h3>Paquetes, Imports y Organizaci&oacute;n</h3>
+                    <p>Estructurar proyectos como profesional. Paquetes, imports y acceso.</p>
+                    <a href="unidad11.html" class="card-link">Unidad 11 &rarr;</a>
+                </div>
+
+                <div class="unit-card">
+                    <span class="unit-number">12</span>
+                    <h3>Strings a Fondo</h3>
+                    <p>Buscar, extraer, transformar, comparar y formatear texto como profesional.</p>
+                    <a href="unidad12.html" class="card-link">Unidad 12 &rarr;</a>
+                </div>
+
+                <div class="unit-card">
+                    <span class="unit-number">13</span>
+                    <h3>Enums y Constantes Avanzadas</h3>
+                    <p>Conjuntos fijos de opciones verificados por el compilador.</p>
+                    <a href="unidad13.html" class="card-link">Unidad 13 &rarr;</a>
+                </div>
+
+                <div class="unit-card">
+                    <span class="unit-number">14</span>
+                    <h3>Proyecto: Sistema de Inventario</h3>
+                    <p>Proyecto guiado que integra TODO el Nivel 2 en un sistema funcional.</p>
+                    <a href="unidad14.html" class="card-link">Unidad 14 &rarr;</a>
+                </div>
+
+                <div class="unit-card" style="background: #e8f5e9; border-color: #2e7d32;">
+                    <span class="unit-number" style="background: #2e7d32; color: white;">&#10003;</span>
+                    <h3>Evaluaci&oacute;n Nivel 2</h3>
+                    <p>24 preguntas que cubren las 6 unidades te&oacute;ricas del nivel intermedio.</p>
+                    <a href="evaluacion2.html" class="card-link">Evaluaci&oacute;n &rarr;</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================ -->
+        <!-- NIVEL 3: AVANZADO (PRÓXIMAMENTE) -->
+        <!-- ============================================ -->
+        <section id="nivel3">
+            <h2>&#128640; Nivel 3 &mdash; Avanzado (Java moderno)</h2>
+            <p>Refuerza el intermedio e introduce patrones de Java moderno que se usan en Spring y la industria: lambdas, streams, optional, generics, I/O.</p>
+
+            <div class="units-grid">
+                <div class="unit-card">
+                    <span class="unit-number">15</span>
+                    <h3>Interfaces Funcionales y Lambdas</h3>
+                    <p>Funciones como datos. Sintaxis moderna de Java 8+.</p>
+                    <a href="unidad15.html" class="card-link">Unidad 15 &rarr;</a>
+                </div>
+                <div class="unit-card">
+                    <span class="unit-number">16</span>
+                    <h3>Streams</h3>
+                    <p>Filtrar, transformar y procesar colecciones de forma declarativa.</p>
+                    <a href="unidad16.html" class="card-link">Unidad 16 &rarr;</a>
+                </div>
+                <div class="unit-card">
+                    <span class="unit-number">17</span>
+                    <h3>Optional</h3>
+                    <p>Manejo elegante de valores nulos. Adi&oacute;s NullPointerException.</p>
+                    <a href="unidad17.html" class="card-link">Unidad 17 &rarr;</a>
+                </div>
+                <div class="unit-card">
+                    <span class="unit-number">18</span>
+                    <h3>Generics B&aacute;sicos</h3>
+                    <p>Entender List&lt;String&gt;, Map&lt;K,V&gt; y crear clases gen&eacute;ricas.</p>
+                    <a href="unidad18.html" class="card-link">Unidad 18 &rarr;</a>
+                </div>
+                <div class="unit-card">
+                    <span class="unit-number">19</span>
+                    <h3>Lectura y Escritura de Archivos</h3>
+                    <p>Leer y escribir archivos de texto. Input/Output b&aacute;sico.</p>
+                    <a href="unidad19.html" class="card-link">Unidad 19 &rarr;</a>
+                </div>
+                <div class="unit-card">
+                    <span class="unit-number">20</span>
+                    <h3>Fechas y Tiempo</h3>
+                    <p>LocalDate, LocalDateTime. Calcular duraciones y formatear.</p>
+                    <a href="unidad20.html" class="card-link">Unidad 20 &rarr;</a>
+                </div>
+                <div class="unit-card">
+                    <span class="unit-number">21</span>
+                    <h3>Proyecto Avanzado</h3>
+                    <p>Reportes y procesamiento de datos del Michi Caf&eacute;.</p>
+                    <a href="unidad21.html" class="card-link">Unidad 21 &rarr;</a>
+                </div>
+                <div class="unit-card" style="background: #e8f5e9; border-color: #2e7d32;">
+                    <span class="unit-number" style="background: #2e7d32; color: white;">&#10003;</span>
+                    <h3>Evaluaci&oacute;n Nivel 3</h3>
+                    <p>24 preguntas que cubren las 6 unidades te&oacute;ricas del nivel avanzado.</p>
+                    <a href="evaluacion3.html" class="card-link">Evaluaci&oacute;n &rarr;</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================ -->
+        <!-- NIVEL 4: INTEGRACIÓN -->
+        <!-- ============================================ -->
+        <section id="nivel4">
+            <h2>&#127942; Nivel 4 &mdash; Integraci&oacute;n (Mundo real)</h2>
+            <p>Refuerza el avanzado y conecta con las herramientas del ecosistema profesional Java: Maven, anotaciones, testing y patrones de dise&ntilde;o.</p>
+
+            <div class="units-grid">
+                <div class="unit-card">
+                    <span class="unit-number">22</span>
+                    <h3>Maven</h3>
+                    <p>Gesti&oacute;n de proyectos y dependencias.</p>
+                    <a href="unidad22.html" class="card-link">Unidad 22 &rarr;</a>
+                </div>
+                <div class="unit-card">
+                    <span class="unit-number">23</span>
+                    <h3>Anotaciones</h3>
+                    <p>Qu&eacute; son y c&oacute;mo funcionan. Base para Spring.</p>
+                    <a href="unidad23.html" class="card-link">Unidad 23 &rarr;</a>
+                </div>
+                <div class="unit-card">
+                    <span class="unit-number">24</span>
+                    <h3>Patrones de Dise&ntilde;o</h3>
+                    <p>Singleton, Factory, Builder. Soluciones probadas.</p>
+                    <a href="unidad24.html" class="card-link">Unidad 24 &rarr;</a>
+                </div>
+                <div class="unit-card">
+                    <span class="unit-number">25</span>
+                    <h3>Testing con JUnit</h3>
+                    <p>Probar tu c&oacute;digo autom&aacute;ticamente.</p>
+                    <a href="unidad25.html" class="card-link">Unidad 25 &rarr;</a>
+                </div>
+                <div class="unit-card">
+                    <span class="unit-number">26</span>
+                    <h3>Proyecto Final</h3>
+                    <p>Aplicaci&oacute;n completa "Michi Caf&eacute;" con todo lo aprendido.</p>
+                    <a href="unidad26.html" class="card-link">Unidad 26 &rarr;</a>
+                </div>
+                <div class="unit-card" style="background: #e8f5e9; border-color: #2e7d32;">
+                    <span class="unit-number" style="background: #2e7d32; color: white;">&#10003;</span>
+                    <h3>Evaluaci&oacute;n Final</h3>
+                    <p>24 preguntas que cubren las 4 unidades te&oacute;ricas del nivel de integraci&oacute;n.</p>
+                    <a href="evaluacion4.html" class="card-link">Evaluaci&oacute;n &rarr;</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================ -->
+        <!-- RUTA DE APRENDIZAJE -->
+        <!-- ============================================ -->
         <section>
             <h2>&#127919; &iquest;Qu&eacute; vas a lograr?</h2>
-            <p>Al terminar este curso podr&aacute;s:</p>
+            <p>Al terminar los 4 niveles podr&aacute;s:</p>
             <ul>
-                <li>Entender c&oacute;mo piensa una computadora y c&oacute;mo darle instrucciones</li>
-                <li>Escribir programas en Java desde cero sin copiar y pegar</li>
-                <li>Usar variables, condicionales, ciclos y m&eacute;todos con soltura</li>
-                <li>Crear tus propias clases y objetos (POO)</li>
-                <li>Leer c&oacute;digo Java de otros y entender qu&eacute; hace</li>
-                <li>Estar listo para el <strong>Curso 2: Spring Boot y APIs REST</strong></li>
+                <li>Escribir programas Java desde cero con soltura</li>
+                <li>Usar colecciones, excepciones y organizaci&oacute;n profesional</li>
+                <li>Escribir Java moderno (lambdas, streams, optional)</li>
+                <li>Gestionar proyectos con Maven y escribir tests</li>
+                <li>Leer y modificar c&oacute;digo Java ajeno sin problemas</li>
+                <li>Entrar al <strong>Curso 2: Spring Boot y APIs REST</strong> sin fricci&oacute;n</li>
             </ul>
 
-            <div class="analogy-box">
-                <h4>&#128049; El Michi Caf&eacute;</h4>
-                <p>A lo largo del curso usaremos la analog&iacute;a de <strong>Michi Caf&eacute;</strong>, una cafeter&iacute;a tem&aacute;tica de gatitos. Cada concepto de programaci&oacute;n se explica con situaciones del caf&eacute;: los pedidos son datos, el mesero es el programa, el men&uacute; es un array, las recetas son m&eacute;todos... As&iacute; lo abstracto se vuelve concreto.</p>
+            <div class="diagram">
+                <h4>Ruta de aprendizaje completa</h4>
+                <div class="diagram-row">
+                    <div class="diagram-box"><strong>Nivel 1</strong><br>B&aacute;sico<br><small>U1-U7</small></div>
+                    <span class="diagram-arrow">&rarr;</span>
+                    <div class="diagram-box secondary"><strong>Nivel 2</strong><br>Intermedio<br><small>U8-U14</small></div>
+                    <span class="diagram-arrow">&rarr;</span>
+                    <div class="diagram-box secondary"><strong>Nivel 3</strong><br>Avanzado<br><small>U15-U21</small></div>
+                    <span class="diagram-arrow">&rarr;</span>
+                    <div class="diagram-box accent"><strong>Nivel 4</strong><br>Integraci&oacute;n<br><small>U22-U26</small></div>
+                </div>
+            </div>
+
+            <div class="info-box">
+                <h4>&#128161; Despu&eacute;s de este curso</h4>
+                <p>Una vez que completes los 4 niveles, est&aacute;s listo para la siguiente serie:</p>
+                <ul>
+                    <li><strong>Curso 2:</strong> Spring Boot y APIs REST</li>
+                    <li><strong>Curso 3:</strong> MongoDB + Spring Data</li>
+                    <li><strong>Curso 4:</strong> Microservicios + Docker</li>
+                </ul>
             </div>
         </section>
 
@@ -131,32 +317,16 @@
                 <li>Computadora con Windows, Mac o Linux</li>
             </ul>
 
-            <h3>Ruta de aprendizaje completa</h3>
-            <div class="diagram">
-                <div class="diagram-row">
-                    <div class="diagram-box"><strong>Curso 1</strong><br>Java desde Cero<br><small>(est&aacute;s aqu&iacute;)</small></div>
-                    <span class="diagram-arrow">&rarr;</span>
-                    <div class="diagram-box secondary"><strong>Curso 2</strong><br>Spring Boot<br>y APIs REST</div>
-                    <span class="diagram-arrow">&rarr;</span>
-                    <div class="diagram-box secondary"><strong>Curso 3</strong><br>MongoDB +<br>Spring Data</div>
-                    <span class="diagram-arrow">&rarr;</span>
-                    <div class="diagram-box accent"><strong>Curso 4</strong><br>Microservicios<br>+ Docker</div>
-                </div>
-            </div>
-
-            <div class="info-box">
-                <h4>&#128187; Herramientas que instalaremos en la Unidad 1</h4>
-                <ul>
-                    <li><strong>Java JDK 17</strong> &mdash; El lenguaje de programaci&oacute;n (gratuito)</li>
-                    <li><strong>IntelliJ IDEA Community</strong> &mdash; El editor donde escribir&aacute;s c&oacute;digo (gratuito)</li>
-                </ul>
-                <p>No necesitas instalar nada antes de empezar. La Unidad 1 te gu&iacute;a paso a paso.</p>
+            <div class="analogy-box">
+                <h4>&#128049; El Michi Caf&eacute;</h4>
+                <p>A lo largo del curso usamos la analog&iacute;a de <strong>Michi Caf&eacute;</strong>, una cafeter&iacute;a tem&aacute;tica de gatitos. Cada concepto de programaci&oacute;n se explica con situaciones del caf&eacute;: los pedidos son datos, el mesero es el programa, el men&uacute; es una lista, las recetas son m&eacute;todos... As&iacute; lo abstracto se vuelve concreto.</p>
             </div>
         </section>
     </main>
 
     <footer class="site-footer">
-        <p>Curso 1: Java desde Cero &mdash; Serie Michi Caf&eacute; | Creado como material de aprendizaje progresivo</p>
+        <p>Java &mdash; De Cero a Dominio Completo | Serie Michi Caf&eacute; | Formato bootcamp intensivo orientado a empleabilidad</p>
     </footer>
+    <script src="nav.js"></script>
 </body>
 </html>

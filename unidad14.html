@@ -1,0 +1,580 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unidad 14 - Proyecto Intermedio | Java desde Cero</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="main-nav"></div>
+
+    <main class="main-content">
+        <span class="level-badge">Nivel 2: Intermedio</span>
+        <h1>Unidad 14: Proyecto Intermedio &mdash; Sistema de Inventario del Michi Caf&eacute;</h1>
+
+        <div class="toc">
+            <h4>&#128203; Contenido de esta unidad</h4>
+            <ol>
+                <li><a href="#objetivo">Objetivo del proyecto</a></li>
+                <li><a href="#estructura">Estructura del proyecto</a></li>
+                <li><a href="#enums">Paso 1: Los Enums (Categoria y Estado)</a></li>
+                <li><a href="#modelo">Paso 2: La clase Producto</a></li>
+                <li><a href="#servicio">Paso 3: El servicio de inventario</a></li>
+                <li><a href="#utilidad">Paso 4: Utilidades (Validador)</a></li>
+                <li><a href="#main">Paso 5: El programa principal (Main)</a></li>
+                <li><a href="#resumen">Resumen: qu&eacute; practicaste</a></li>
+            </ol>
+        </div>
+
+        <p>Esta unidad es diferente a las anteriores: no hay conceptos nuevos. Es un <strong>proyecto guiado</strong> donde aplicas <strong>todo lo que aprendiste en el Nivel 2</strong> (ArrayList, HashMap, Excepciones, Paquetes, Strings, Enums) en un solo sistema funcional. Si puedes entender y reproducir este proyecto, est&aacute;s listo para la evaluaci&oacute;n y para el siguiente nivel.</p>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 1: OBJETIVO -->
+        <!-- ============================================ -->
+        <h2 id="objetivo">14.1 Objetivo del Proyecto</h2>
+
+        <div class="concept-box">
+            <h4>&#128196; &iquest;Qu&eacute; vas a construir?</h4>
+            <p>Un <strong>sistema de inventario para el Michi Caf&eacute;</strong> que permite:</p>
+            <ul>
+                <li>Agregar productos al inventario (con nombre, precio, categor&iacute;a y stock)</li>
+                <li>Ver el inventario completo o filtrado por categor&iacute;a</li>
+                <li>Buscar productos por nombre</li>
+                <li>Actualizar el stock (reabastecer o vender)</li>
+                <li>Ver estad&iacute;sticas (total de productos, valor del inventario, productos agotados)</li>
+            </ul>
+            <p>Todo desde la consola, con manejo de errores robusto (no se rompe con entrada inv&aacute;lida).</p>
+        </div>
+
+        <div class="info-box">
+            <h4>&#128161; Conceptos que aplica este proyecto</h4>
+            <table>
+                <thead>
+                    <tr><th>Concepto (Unidad)</th><th>C&oacute;mo se usa aqu&iacute;</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>ArrayList (U8)</td><td>Lista de productos del inventario</td></tr>
+                    <tr><td>HashMap (U9)</td><td>Conteo r&aacute;pido por categor&iacute;a</td></tr>
+                    <tr><td>Excepciones (U10)</td><td>Entrada del usuario a prueba de errores</td></tr>
+                    <tr><td>Paquetes (U11)</td><td>Organizaci&oacute;n en modelo/servicio/utilidad</td></tr>
+                    <tr><td>Strings (U12)</td><td>B&uacute;squeda por nombre, formateo de ticket</td></tr>
+                    <tr><td>Enums (U13)</td><td>Categor&iacute;as y estados del producto</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 2: ESTRUCTURA -->
+        <!-- ============================================ -->
+        <h2 id="estructura">14.2 Estructura del Proyecto</h2>
+
+        <div class="example-box">
+            <h4>&#9989; Organizaci&oacute;n de archivos</h4>
+<pre><code><span class="comment">src/</span>
+<span class="comment">&boxvr;&boxh;&boxh; modelo/</span>
+<span class="comment">&boxv;   &boxvr;&boxh;&boxh; Categoria.java       (Enum: BEBIDA_CALIENTE, BEBIDA_FRIA, POSTRE, SNACK)</span>
+<span class="comment">&boxv;   &boxur;&boxh;&boxh; Producto.java        (Clase: nombre, precio, categor&iacute;a, stock)</span>
+<span class="comment">&boxvr;&boxh;&boxh; servicio/</span>
+<span class="comment">&boxv;   &boxur;&boxh;&boxh; ServicioInventario.java  (L&oacute;gica: agregar, buscar, vender, estad&iacute;sticas)</span>
+<span class="comment">&boxvr;&boxh;&boxh; utilidad/</span>
+<span class="comment">&boxv;   &boxur;&boxh;&boxh; Validador.java       (Entrada segura del usuario)</span>
+<span class="comment">&boxur;&boxh;&boxh; Main.java                (Men&uacute; principal)</span></code></pre>
+            <p>Recuerda (Unidad 11): cada paquete es una carpeta. Las clases relacionadas van juntas.</p>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 3: ENUMS -->
+        <!-- ============================================ -->
+        <h2 id="enums">14.3 Paso 1: Los Enums</h2>
+
+        <div class="example-box">
+            <h4>&#9989; modelo/Categoria.java</h4>
+<pre><code><span class="keyword">package</span> modelo;
+
+<span class="keyword">public enum</span> <span class="type">Categoria</span> {
+    BEBIDA_CALIENTE(<span class="string">"Bebida Caliente"</span>),
+    BEBIDA_FRIA(<span class="string">"Bebida Fr&iacute;a"</span>),
+    POSTRE(<span class="string">"Postre"</span>),
+    SNACK(<span class="string">"Snack"</span>);
+
+    <span class="keyword">private final</span> <span class="type">String</span> nombreMostrar;
+
+    <span class="type">Categoria</span>(<span class="type">String</span> nombreMostrar) {
+        <span class="keyword">this</span>.nombreMostrar = nombreMostrar;
+    }
+
+    <span class="keyword">public</span> <span class="type">String</span> <span class="method">getNombreMostrar</span>() {
+        <span class="keyword">return</span> nombreMostrar;
+    }
+}</code></pre>
+            <p><strong>&iquest;Por qu&eacute; un Enum?</strong> Las categor&iacute;as son fijas (Unidad 13): el Michi Caf&eacute; solo vende estos 4 tipos de productos. No cambian durante la ejecuci&oacute;n.</p>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 4: MODELO -->
+        <!-- ============================================ -->
+        <h2 id="modelo">14.4 Paso 2: La Clase Producto</h2>
+
+        <div class="example-box">
+            <h4>&#9989; modelo/Producto.java</h4>
+<pre><code><span class="keyword">package</span> modelo;
+
+<span class="keyword">public class</span> <span class="type">Producto</span> {
+    <span class="keyword">private</span> <span class="type">String</span> nombre;
+    <span class="keyword">private</span> <span class="type">double</span> precio;
+    <span class="keyword">private</span> <span class="type">Categoria</span> categoria;
+    <span class="keyword">private</span> <span class="type">int</span> stock;
+
+    <span class="keyword">public</span> <span class="method">Producto</span>(<span class="type">String</span> nombre, <span class="type">double</span> precio, <span class="type">Categoria</span> categoria, <span class="type">int</span> stockInicial) {
+        <span class="keyword">this</span>.nombre = nombre;
+        <span class="keyword">this</span>.precio = precio;
+        <span class="keyword">this</span>.categoria = categoria;
+        <span class="keyword">this</span>.stock = stockInicial;
+    }
+
+    <span class="comment">// Getters</span>
+    <span class="keyword">public</span> <span class="type">String</span> <span class="method">getNombre</span>() { <span class="keyword">return</span> nombre; }
+    <span class="keyword">public</span> <span class="type">double</span> <span class="method">getPrecio</span>() { <span class="keyword">return</span> precio; }
+    <span class="keyword">public</span> <span class="type">Categoria</span> <span class="method">getCategoria</span>() { <span class="keyword">return</span> categoria; }
+    <span class="keyword">public</span> <span class="type">int</span> <span class="method">getStock</span>() { <span class="keyword">return</span> stock; }
+
+    <span class="comment">// M&eacute;todos de negocio</span>
+    <span class="keyword">public boolean</span> <span class="method">hayStock</span>() {
+        <span class="keyword">return</span> stock &gt; <span class="number">0</span>;
+    }
+
+    <span class="keyword">public void</span> <span class="method">vender</span>(<span class="type">int</span> cantidad) {
+        <span class="keyword">if</span> (cantidad &lt;= <span class="number">0</span>) {
+            <span class="keyword">throw new</span> <span class="type">IllegalArgumentException</span>(<span class="string">"La cantidad debe ser mayor a 0"</span>);
+        }
+        <span class="keyword">if</span> (cantidad &gt; stock) {
+            <span class="keyword">throw new</span> <span class="type">IllegalArgumentException</span>(
+                <span class="string">"Stock insuficiente. Disponible: "</span> + stock + <span class="string">", solicitado: "</span> + cantidad);
+        }
+        stock -= cantidad;
+    }
+
+    <span class="keyword">public void</span> <span class="method">reabastecer</span>(<span class="type">int</span> cantidad) {
+        <span class="keyword">if</span> (cantidad &lt;= <span class="number">0</span>) {
+            <span class="keyword">throw new</span> <span class="type">IllegalArgumentException</span>(<span class="string">"La cantidad debe ser mayor a 0"</span>);
+        }
+        stock += cantidad;
+    }
+
+    <span class="keyword">public</span> <span class="type">String</span> <span class="method">toString</span>() {
+        <span class="type">String</span> estadoStock = stock == <span class="number">0</span> ? <span class="string">" [AGOTADO]"</span> : <span class="string">""</span>;
+        <span class="keyword">return</span> String.format(<span class="string">"%-20s | $%6.2f | %-16s | Stock: %3d%s"</span>,
+            nombre, precio, categoria.getNombreMostrar(), stock, estadoStock);
+    }
+}</code></pre>
+            <p><strong>Conceptos aplicados:</strong></p>
+            <ul>
+                <li>Encapsulamiento con private + getters (Unidad 6)</li>
+                <li>Enum como tipo de atributo (Unidad 13)</li>
+                <li>throw para validar datos (Unidad 10)</li>
+                <li>String.format() para formato limpio (Unidad 12)</li>
+            </ul>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 5: SERVICIO -->
+        <!-- ============================================ -->
+        <h2 id="servicio">14.5 Paso 3: El Servicio de Inventario</h2>
+
+        <div class="example-box">
+            <h4>&#9989; servicio/ServicioInventario.java</h4>
+<pre><code><span class="keyword">package</span> servicio;
+
+<span class="keyword">import</span> modelo.Producto;
+<span class="keyword">import</span> modelo.Categoria;
+<span class="keyword">import</span> java.util.ArrayList;
+<span class="keyword">import</span> java.util.HashMap;
+
+<span class="keyword">public class</span> <span class="type">ServicioInventario</span> {
+    <span class="keyword">private</span> <span class="type">ArrayList</span>&lt;<span class="type">Producto</span>&gt; productos;
+
+    <span class="keyword">public</span> <span class="method">ServicioInventario</span>() {
+        productos = <span class="keyword">new</span> <span class="type">ArrayList</span>&lt;&gt;();
+    }
+
+    <span class="comment">// --- AGREGAR ---</span>
+    <span class="keyword">public void</span> <span class="method">agregar</span>(<span class="type">Producto</span> producto) {
+        productos.add(producto);
+    }
+
+    <span class="comment">// --- LISTAR TODOS ---</span>
+    <span class="keyword">public void</span> <span class="method">mostrarInventario</span>() {
+        <span class="keyword">if</span> (productos.isEmpty()) {
+            System.out.println(<span class="string">"  El inventario est&aacute; vac&iacute;o."</span>);
+            <span class="keyword">return</span>;
+        }
+        System.out.println(String.format(<span class="string">"%-20s | %8s | %-16s | %s"</span>,
+            <span class="string">"NOMBRE"</span>, <span class="string">"PRECIO"</span>, <span class="string">"CATEGOR&Iacute;A"</span>, <span class="string">"STOCK"</span>));
+        System.out.println(<span class="string">"-"</span>.repeat(<span class="number">70</span>));
+        <span class="keyword">for</span> (<span class="type">Producto</span> p : productos) {
+            System.out.println(p);
+        }
+        System.out.println(<span class="string">"-"</span>.repeat(<span class="number">70</span>));
+        System.out.println(<span class="string">"Total: "</span> + productos.size() + <span class="string">" productos"</span>);
+    }
+
+    <span class="comment">// --- FILTRAR POR CATEGOR&Iacute;A ---</span>
+    <span class="keyword">public void</span> <span class="method">mostrarPorCategoria</span>(<span class="type">Categoria</span> categoria) {
+        System.out.println(<span class="string">"\n--- "</span> + categoria.getNombreMostrar() + <span class="string">" ---"</span>);
+        <span class="type">boolean</span> encontro = <span class="keyword">false</span>;
+        <span class="keyword">for</span> (<span class="type">Producto</span> p : productos) {
+            <span class="keyword">if</span> (p.getCategoria() == categoria) {
+                System.out.println(<span class="string">"  "</span> + p);
+                encontro = <span class="keyword">true</span>;
+            }
+        }
+        <span class="keyword">if</span> (!encontro) {
+            System.out.println(<span class="string">"  No hay productos en esta categor&iacute;a."</span>);
+        }
+    }
+
+    <span class="comment">// --- BUSCAR POR NOMBRE ---</span>
+    <span class="keyword">public</span> <span class="type">Producto</span> <span class="method">buscarPorNombre</span>(<span class="type">String</span> nombre) {
+        <span class="keyword">for</span> (<span class="type">Producto</span> p : productos) {
+            <span class="keyword">if</span> (p.getNombre().toLowerCase().contains(nombre.toLowerCase())) {
+                <span class="keyword">return</span> p;
+            }
+        }
+        <span class="keyword">return null</span>;
+    }
+
+    <span class="comment">// --- BUSCAR TODOS LOS QUE COINCIDAN ---</span>
+    <span class="keyword">public</span> <span class="type">ArrayList</span>&lt;<span class="type">Producto</span>&gt; <span class="method">buscarTodos</span>(<span class="type">String</span> nombre) {
+        <span class="type">ArrayList</span>&lt;<span class="type">Producto</span>&gt; resultados = <span class="keyword">new</span> <span class="type">ArrayList</span>&lt;&gt;();
+        <span class="keyword">for</span> (<span class="type">Producto</span> p : productos) {
+            <span class="keyword">if</span> (p.getNombre().toLowerCase().contains(nombre.toLowerCase())) {
+                resultados.add(p);
+            }
+        }
+        <span class="keyword">return</span> resultados;
+    }
+
+    <span class="comment">// --- ESTAD&Iacute;STICAS ---</span>
+    <span class="keyword">public void</span> <span class="method">mostrarEstadisticas</span>() {
+        <span class="keyword">if</span> (productos.isEmpty()) {
+            System.out.println(<span class="string">"  No hay productos para mostrar estad&iacute;sticas."</span>);
+            <span class="keyword">return</span>;
+        }
+
+        <span class="type">double</span> valorTotal = <span class="number">0</span>;
+        <span class="type">int</span> agotados = <span class="number">0</span>;
+        <span class="type">Producto</span> masCaro = productos.get(<span class="number">0</span>);
+        <span class="type">Producto</span> masBarato = productos.get(<span class="number">0</span>);
+
+        <span class="comment">// Conteo por categor&iacute;a usando HashMap</span>
+        <span class="type">HashMap</span>&lt;<span class="type">Categoria</span>, <span class="type">Integer</span>&gt; conteoCategoria = <span class="keyword">new</span> <span class="type">HashMap</span>&lt;&gt;();
+
+        <span class="keyword">for</span> (<span class="type">Producto</span> p : productos) {
+            valorTotal += p.getPrecio() * p.getStock();
+
+            <span class="keyword">if</span> (!p.hayStock()) agotados++;
+            <span class="keyword">if</span> (p.getPrecio() &gt; masCaro.getPrecio()) masCaro = p;
+            <span class="keyword">if</span> (p.getPrecio() &lt; masBarato.getPrecio()) masBarato = p;
+
+            <span class="comment">// Contar por categor&iacute;a</span>
+            <span class="type">Categoria</span> cat = p.getCategoria();
+            conteoCategoria.put(cat, conteoCategoria.getOrDefault(cat, <span class="number">0</span>) + <span class="number">1</span>);
+        }
+
+        System.out.println(<span class="string">"\n=== ESTAD&Iacute;STICAS DEL INVENTARIO ==="</span>);
+        System.out.println(String.format(<span class="string">"  Total de productos: %d"</span>, productos.size()));
+        System.out.println(String.format(<span class="string">"  Valor total del inventario: $%.2f"</span>, valorTotal));
+        System.out.println(String.format(<span class="string">"  Productos agotados: %d"</span>, agotados));
+        System.out.println(String.format(<span class="string">"  M&aacute;s caro: %s ($%.2f)"</span>, masCaro.getNombre(), masCaro.getPrecio()));
+        System.out.println(String.format(<span class="string">"  M&aacute;s barato: %s ($%.2f)"</span>, masBarato.getNombre(), masBarato.getPrecio()));
+
+        System.out.println(<span class="string">"\n  Por categor&iacute;a:"</span>);
+        <span class="keyword">for</span> (<span class="type">Categoria</span> cat : conteoCategoria.keySet()) {
+            System.out.println(String.format(<span class="string">"    %s: %d productos"</span>,
+                cat.getNombreMostrar(), conteoCategoria.get(cat)));
+        }
+    }
+
+    <span class="comment">// --- GETTERS ---</span>
+    <span class="keyword">public int</span> <span class="method">getCantidadProductos</span>() {
+        <span class="keyword">return</span> productos.size();
+    }
+}</code></pre>
+            <p><strong>Conceptos aplicados:</strong></p>
+            <ul>
+                <li>ArrayList para la lista de productos (U8)</li>
+                <li>HashMap para conteo por categor&iacute;a con getOrDefault (U9)</li>
+                <li>String.format() para salida formateada (U12)</li>
+                <li>String.repeat() y toLowerCase().contains() para b&uacute;squeda flexible (U12)</li>
+                <li>Enum como par&aacute;metro y para comparar con == (U13)</li>
+                <li>Paquete servicio separado del modelo (U11)</li>
+            </ul>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 6: UTILIDAD -->
+        <!-- ============================================ -->
+        <h2 id="utilidad">14.6 Paso 4: Utilidades</h2>
+
+        <div class="example-box">
+            <h4>&#9989; utilidad/Validador.java</h4>
+<pre><code><span class="keyword">package</span> utilidad;
+
+<span class="keyword">import</span> java.util.Scanner;
+<span class="keyword">import</span> java.util.InputMismatchException;
+
+<span class="keyword">public class</span> <span class="type">Validador</span> {
+
+    <span class="keyword">public static int</span> <span class="method">leerEntero</span>(<span class="type">Scanner</span> teclado, <span class="type">String</span> mensaje) {
+        <span class="keyword">while</span> (<span class="keyword">true</span>) {
+            <span class="keyword">try</span> {
+                System.out.print(mensaje);
+                <span class="type">int</span> valor = teclado.nextInt();
+                teclado.nextLine();
+                <span class="keyword">return</span> valor;
+            } <span class="keyword">catch</span> (<span class="type">InputMismatchException</span> e) {
+                System.out.println(<span class="string">"  Error: escribe un n&uacute;mero entero."</span>);
+                teclado.nextLine();
+            }
+        }
+    }
+
+    <span class="keyword">public static int</span> <span class="method">leerEnteroEnRango</span>(<span class="type">Scanner</span> teclado, <span class="type">String</span> mensaje, <span class="type">int</span> min, <span class="type">int</span> max) {
+        <span class="keyword">while</span> (<span class="keyword">true</span>) {
+            <span class="type">int</span> valor = leerEntero(teclado, mensaje);
+            <span class="keyword">if</span> (valor &gt;= min &amp;&amp; valor &lt;= max) <span class="keyword">return</span> valor;
+            System.out.println(<span class="string">"  Debe ser entre "</span> + min + <span class="string">" y "</span> + max);
+        }
+    }
+
+    <span class="keyword">public static double</span> <span class="method">leerDecimal</span>(<span class="type">Scanner</span> teclado, <span class="type">String</span> mensaje) {
+        <span class="keyword">while</span> (<span class="keyword">true</span>) {
+            <span class="keyword">try</span> {
+                System.out.print(mensaje);
+                <span class="type">double</span> valor = teclado.nextDouble();
+                teclado.nextLine();
+                <span class="keyword">if</span> (valor &gt; <span class="number">0</span>) <span class="keyword">return</span> valor;
+                System.out.println(<span class="string">"  Debe ser mayor a 0."</span>);
+            } <span class="keyword">catch</span> (<span class="type">InputMismatchException</span> e) {
+                System.out.println(<span class="string">"  Error: escribe un n&uacute;mero."</span>);
+                teclado.nextLine();
+            }
+        }
+    }
+
+    <span class="keyword">public static</span> <span class="type">String</span> <span class="method">leerTexto</span>(<span class="type">Scanner</span> teclado, <span class="type">String</span> mensaje) {
+        <span class="keyword">while</span> (<span class="keyword">true</span>) {
+            System.out.print(mensaje);
+            <span class="type">String</span> texto = teclado.nextLine().trim();
+            <span class="keyword">if</span> (!texto.isEmpty()) <span class="keyword">return</span> texto;
+            System.out.println(<span class="string">"  No puede estar vac&iacute;o."</span>);
+        }
+    }
+}</code></pre>
+            <p><strong>Conceptos aplicados:</strong> try/catch para entrada robusta (U10), trim() e isEmpty() (U12), paquete utilidad separado (U11).</p>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 7: MAIN -->
+        <!-- ============================================ -->
+        <h2 id="main">14.7 Paso 5: El Programa Principal</h2>
+
+        <div class="example-box">
+            <h4>&#9989; Main.java</h4>
+<pre><code><span class="keyword">import</span> modelo.Producto;
+<span class="keyword">import</span> modelo.Categoria;
+<span class="keyword">import</span> servicio.ServicioInventario;
+<span class="keyword">import</span> utilidad.Validador;
+<span class="keyword">import</span> java.util.ArrayList;
+<span class="keyword">import</span> java.util.Scanner;
+
+<span class="keyword">public class</span> <span class="type">Main</span> {
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) {
+        <span class="type">Scanner</span> teclado = <span class="keyword">new</span> <span class="type">Scanner</span>(System.in);
+        <span class="type">ServicioInventario</span> inventario = <span class="keyword">new</span> <span class="type">ServicioInventario</span>();
+
+        <span class="comment">// Cargar productos iniciales</span>
+        cargarDatosIniciales(inventario);
+
+        <span class="type">int</span> opcion;
+
+        <span class="keyword">do</span> {
+            System.out.println(<span class="string">"\n&#9749; === MICHI CAF&Eacute; - INVENTARIO ==="</span>);
+            System.out.println(<span class="string">"1. Ver inventario completo"</span>);
+            System.out.println(<span class="string">"2. Ver por categor&iacute;a"</span>);
+            System.out.println(<span class="string">"3. Buscar producto"</span>);
+            System.out.println(<span class="string">"4. Agregar producto"</span>);
+            System.out.println(<span class="string">"5. Vender (reducir stock)"</span>);
+            System.out.println(<span class="string">"6. Reabastecer (aumentar stock)"</span>);
+            System.out.println(<span class="string">"7. Estad&iacute;sticas"</span>);
+            System.out.println(<span class="string">"0. Salir"</span>);
+
+            opcion = Validador.leerEnteroEnRango(teclado, <span class="string">"Opci&oacute;n: "</span>, <span class="number">0</span>, <span class="number">7</span>);
+
+            <span class="keyword">switch</span> (opcion) {
+                <span class="keyword">case</span> <span class="number">1</span>: inventario.mostrarInventario(); <span class="keyword">break</span>;
+                <span class="keyword">case</span> <span class="number">2</span>: menuPorCategoria(teclado, inventario); <span class="keyword">break</span>;
+                <span class="keyword">case</span> <span class="number">3</span>: menuBuscar(teclado, inventario); <span class="keyword">break</span>;
+                <span class="keyword">case</span> <span class="number">4</span>: menuAgregar(teclado, inventario); <span class="keyword">break</span>;
+                <span class="keyword">case</span> <span class="number">5</span>: menuVender(teclado, inventario); <span class="keyword">break</span>;
+                <span class="keyword">case</span> <span class="number">6</span>: menuReabastecer(teclado, inventario); <span class="keyword">break</span>;
+                <span class="keyword">case</span> <span class="number">7</span>: inventario.mostrarEstadisticas(); <span class="keyword">break</span>;
+                <span class="keyword">case</span> <span class="number">0</span>: System.out.println(<span class="string">"\n&iexcl;Hasta ma&ntilde;ana! &#128049;"</span>); <span class="keyword">break</span>;
+            }
+        } <span class="keyword">while</span> (opcion != <span class="number">0</span>);
+
+        teclado.close();
+    }
+
+    <span class="comment">// --- M&Eacute;TODOS AUXILIARES DEL MEN&Uacute; ---</span>
+
+    <span class="keyword">private static void</span> <span class="method">menuPorCategoria</span>(<span class="type">Scanner</span> teclado, <span class="type">ServicioInventario</span> inv) {
+        System.out.println(<span class="string">"\nCategor&iacute;as:"</span>);
+        <span class="type">Categoria</span>[] categorias = <span class="type">Categoria</span>.values();
+        <span class="keyword">for</span> (<span class="type">int</span> i = <span class="number">0</span>; i &lt; categorias.length; i++) {
+            System.out.println(<span class="string">"  "</span> + (i + <span class="number">1</span>) + <span class="string">". "</span> + categorias[i].getNombreMostrar());
+        }
+        <span class="type">int</span> op = Validador.leerEnteroEnRango(teclado, <span class="string">"Elige categor&iacute;a: "</span>, <span class="number">1</span>, categorias.length);
+        inv.mostrarPorCategoria(categorias[op - <span class="number">1</span>]);
+    }
+
+    <span class="keyword">private static void</span> <span class="method">menuBuscar</span>(<span class="type">Scanner</span> teclado, <span class="type">ServicioInventario</span> inv) {
+        <span class="type">String</span> nombre = Validador.leerTexto(teclado, <span class="string">"Buscar: "</span>);
+        <span class="type">ArrayList</span>&lt;<span class="type">Producto</span>&gt; resultados = inv.buscarTodos(nombre);
+
+        <span class="keyword">if</span> (resultados.isEmpty()) {
+            System.out.println(<span class="string">"  No se encontraron productos con '"</span> + nombre + <span class="string">"'"</span>);
+        } <span class="keyword">else</span> {
+            System.out.println(<span class="string">"  Resultados ("<span class="number">"</span> + resultados.size() + "):"</span>);
+            <span class="keyword">for</span> (<span class="type">Producto</span> p : resultados) {
+                System.out.println(<span class="string">"    "</span> + p);
+            }
+        }
+    }
+
+    <span class="keyword">private static void</span> <span class="method">menuAgregar</span>(<span class="type">Scanner</span> teclado, <span class="type">ServicioInventario</span> inv) {
+        <span class="type">String</span> nombre = Validador.leerTexto(teclado, <span class="string">"Nombre del producto: "</span>);
+        <span class="type">double</span> precio = Validador.leerDecimal(teclado, <span class="string">"Precio: $"</span>);
+
+        System.out.println(<span class="string">"Categor&iacute;as:"</span>);
+        <span class="type">Categoria</span>[] cats = <span class="type">Categoria</span>.values();
+        <span class="keyword">for</span> (<span class="type">int</span> i = <span class="number">0</span>; i &lt; cats.length; i++) {
+            System.out.println(<span class="string">"  "</span> + (i + <span class="number">1</span>) + <span class="string">". "</span> + cats[i].getNombreMostrar());
+        }
+        <span class="type">int</span> catOp = Validador.leerEnteroEnRango(teclado, <span class="string">"Categor&iacute;a: "</span>, <span class="number">1</span>, cats.length);
+        <span class="type">int</span> stock = Validador.leerEntero(teclado, <span class="string">"Stock inicial: "</span>);
+
+        <span class="type">Producto</span> nuevo = <span class="keyword">new</span> <span class="type">Producto</span>(nombre, precio, cats[catOp - <span class="number">1</span>], stock);
+        inv.agregar(nuevo);
+        System.out.println(<span class="string">"  &iexcl;Producto agregado: "</span> + nombre + <span class="string">"!"</span>);
+    }
+
+    <span class="keyword">private static void</span> <span class="method">menuVender</span>(<span class="type">Scanner</span> teclado, <span class="type">ServicioInventario</span> inv) {
+        <span class="type">String</span> nombre = Validador.leerTexto(teclado, <span class="string">"Nombre del producto a vender: "</span>);
+        <span class="type">Producto</span> producto = inv.buscarPorNombre(nombre);
+
+        <span class="keyword">if</span> (producto == <span class="keyword">null</span>) {
+            System.out.println(<span class="string">"  Producto no encontrado."</span>);
+            <span class="keyword">return</span>;
+        }
+
+        System.out.println(<span class="string">"  Encontrado: "</span> + producto);
+        <span class="type">int</span> cantidad = Validador.leerEntero(teclado, <span class="string">"  Cantidad a vender: "</span>);
+
+        <span class="keyword">try</span> {
+            producto.vender(cantidad);
+            System.out.println(<span class="string">"  &iexcl;Venta registrada! Stock restante: "</span> + producto.getStock());
+        } <span class="keyword">catch</span> (<span class="type">IllegalArgumentException</span> e) {
+            System.out.println(<span class="string">"  Error: "</span> + e.getMessage());
+        }
+    }
+
+    <span class="keyword">private static void</span> <span class="method">menuReabastecer</span>(<span class="type">Scanner</span> teclado, <span class="type">ServicioInventario</span> inv) {
+        <span class="type">String</span> nombre = Validador.leerTexto(teclado, <span class="string">"Nombre del producto a reabastecer: "</span>);
+        <span class="type">Producto</span> producto = inv.buscarPorNombre(nombre);
+
+        <span class="keyword">if</span> (producto == <span class="keyword">null</span>) {
+            System.out.println(<span class="string">"  Producto no encontrado."</span>);
+            <span class="keyword">return</span>;
+        }
+
+        System.out.println(<span class="string">"  Encontrado: "</span> + producto);
+        <span class="type">int</span> cantidad = Validador.leerEntero(teclado, <span class="string">"  Cantidad a agregar: "</span>);
+
+        <span class="keyword">try</span> {
+            producto.reabastecer(cantidad);
+            System.out.println(<span class="string">"  &iexcl;Reabastecido! Nuevo stock: "</span> + producto.getStock());
+        } <span class="keyword">catch</span> (<span class="type">IllegalArgumentException</span> e) {
+            System.out.println(<span class="string">"  Error: "</span> + e.getMessage());
+        }
+    }
+
+    <span class="comment">// --- DATOS INICIALES ---</span>
+
+    <span class="keyword">private static void</span> <span class="method">cargarDatosIniciales</span>(<span class="type">ServicioInventario</span> inv) {
+        inv.agregar(<span class="keyword">new</span> <span class="type">Producto</span>(<span class="string">"Espresso"</span>, <span class="number">40.0</span>, <span class="type">Categoria</span>.BEBIDA_CALIENTE, <span class="number">50</span>));
+        inv.agregar(<span class="keyword">new</span> <span class="type">Producto</span>(<span class="string">"Latte"</span>, <span class="number">55.0</span>, <span class="type">Categoria</span>.BEBIDA_CALIENTE, <span class="number">30</span>));
+        inv.agregar(<span class="keyword">new</span> <span class="type">Producto</span>(<span class="string">"Capuccino"</span>, <span class="number">50.0</span>, <span class="type">Categoria</span>.BEBIDA_CALIENTE, <span class="number">25</span>));
+        inv.agregar(<span class="keyword">new</span> <span class="type">Producto</span>(<span class="string">"Mocha"</span>, <span class="number">60.0</span>, <span class="type">Categoria</span>.BEBIDA_CALIENTE, <span class="number">20</span>));
+        inv.agregar(<span class="keyword">new</span> <span class="type">Producto</span>(<span class="string">"Frappe Oreo"</span>, <span class="number">65.0</span>, <span class="type">Categoria</span>.BEBIDA_FRIA, <span class="number">15</span>));
+        inv.agregar(<span class="keyword">new</span> <span class="type">Producto</span>(<span class="string">"T&eacute; Helado"</span>, <span class="number">35.0</span>, <span class="type">Categoria</span>.BEBIDA_FRIA, <span class="number">40</span>));
+        inv.agregar(<span class="keyword">new</span> <span class="type">Producto</span>(<span class="string">"Muffin Ar&aacute;ndano"</span>, <span class="number">35.0</span>, <span class="type">Categoria</span>.POSTRE, <span class="number">20</span>));
+        inv.agregar(<span class="keyword">new</span> <span class="type">Producto</span>(<span class="string">"Brownie"</span>, <span class="number">45.0</span>, <span class="type">Categoria</span>.POSTRE, <span class="number">15</span>));
+        inv.agregar(<span class="keyword">new</span> <span class="type">Producto</span>(<span class="string">"Galleta Chocolate"</span>, <span class="number">25.0</span>, <span class="type">Categoria</span>.SNACK, <span class="number">60</span>));
+        inv.agregar(<span class="keyword">new</span> <span class="type">Producto</span>(<span class="string">"Barra de Granola"</span>, <span class="number">30.0</span>, <span class="type">Categoria</span>.SNACK, <span class="number">45</span>));
+    }
+}</code></pre>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 8: RESUMEN -->
+        <!-- ============================================ -->
+        <h2 id="resumen">14.8 Resumen: Qu&eacute; Practicaste</h2>
+
+        <div class="concept-box">
+            <h4>&#128196; Todo el Nivel 2 en un proyecto</h4>
+            <table>
+                <thead>
+                    <tr><th>Concepto</th><th>D&oacute;nde se us&oacute;</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td><strong>ArrayList</strong> (U8)</td><td>Lista de productos en ServicioInventario, resultados de b&uacute;squeda</td></tr>
+                    <tr><td><strong>HashMap</strong> (U9)</td><td>Conteo de productos por categor&iacute;a en estad&iacute;sticas (getOrDefault)</td></tr>
+                    <tr><td><strong>Excepciones</strong> (U10)</td><td>Validador con try/catch, throw en Producto.vender() y reabastecer()</td></tr>
+                    <tr><td><strong>Paquetes</strong> (U11)</td><td>modelo/, servicio/, utilidad/ con imports entre ellos</td></tr>
+                    <tr><td><strong>Strings</strong> (U12)</td><td>toLowerCase().contains() para b&uacute;squeda, String.format() para tabla, trim() en entrada</td></tr>
+                    <tr><td><strong>Enums</strong> (U13)</td><td>Categoria como tipo fijo, values() para listar, comparaci&oacute;n con ==</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="info-box">
+            <h4>&#128161; Reto extra (opcional)</h4>
+            <p>Si quieres practicar m&aacute;s, intenta agregar:</p>
+            <ul>
+                <li>Una opci&oacute;n para <strong>eliminar</strong> un producto del inventario</li>
+                <li>Un <strong>historial de ventas</strong> (ArrayList de Strings con fecha y producto vendido)</li>
+                <li>Un <strong>reporte de productos bajo stock</strong> (menos de 5 unidades)</li>
+                <li>Una opci&oacute;n para <strong>modificar el precio</strong> de un producto existente</li>
+            </ul>
+        </div>
+
+        <div class="analogy-box">
+            <h4>&#128049; &iquest;Ya puedes construir esto solo?</h4>
+            <p>Si puedes leer este proyecto, entender qu&eacute; hace cada clase, y podr&iacute;as replicarlo (quiz&aacute;s con ayuda de tus notas), entonces <strong>completaste el Nivel 2 exitosamente</strong>. Est&aacute;s listo para la evaluaci&oacute;n y para avanzar al Nivel 3 donde aprender&aacute;s Java moderno (lambdas, streams, optional).</p>
+        </div>
+
+        <!-- Navegación -->
+        <div class="page-nav">
+            <a href="unidad13.html">&larr; Unidad 13: Enums</a>
+            <a href="evaluacion2.html">Evaluaci&oacute;n Nivel 2 &rarr;</a>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <p>Unidad 14 &mdash; Proyecto Intermedio | <a href="index.html">Volver al &iacute;ndice</a></p>
+    </footer>
+    <script src="nav.js"></script>
+</body>
+</html>

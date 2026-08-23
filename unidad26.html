@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unidad 26 - Proyecto Final | Java desde Cero</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="main-nav"></div>
+
+    <main class="main-content">
+        <span class="level-badge">Nivel 4: Integraci&oacute;n</span>
+        <h1>Unidad 26: Proyecto Final &mdash; Sistema Michi Caf&eacute;</h1>
+
+        <div class="toc">
+            <h4>&#128203; Contenido de este proyecto</h4>
+            <ol>
+                <li><a href="#meta">La meta: qu&eacute; vamos a construir</a></li>
+                <li><a href="#estructura">Paso 0: estructura y pom.xml</a></li>
+                <li><a href="#modelo">Paso 1: el modelo (Bebida y Pedido)</a></li>
+                <li><a href="#menu">Paso 2: el men&uacute; con Factory</a></li>
+                <li><a href="#caja">Paso 3: la caja (Singleton)</a></li>
+                <li><a href="#servicio">Paso 4: el servicio de pedidos</a></li>
+                <li><a href="#reportes">Paso 5: reportes con streams y fechas</a></li>
+                <li><a href="#persistencia">Paso 6: guardar en archivo (I/O)</a></li>
+                <li><a href="#app">Paso 7: la app de consola</a></li>
+                <li><a href="#test">Paso 8: una prueba con JUnit</a></li>
+                <li><a href="#cierre">Cierre del curso</a></li>
+            </ol>
+        </div>
+
+        <p>Este es el proyecto que cierra todo el curso. Vas a construir, paso a paso, una aplicaci&oacute;n de consola para el Michi Caf&eacute; que integra <strong>todo lo que aprendiste</strong>: clases y objetos, colecciones, excepciones, enums, lambdas, streams, Optional, generics, fechas, archivos, patrones de dise&ntilde;o y una prueba con JUnit. No hay mini quiz: aqu&iacute; se programa.</p>
+
+        <div class="info-box">
+            <h4>&#128161; C&oacute;mo aprovechar este proyecto</h4>
+            <p>Escribe el c&oacute;digo t&uacute; mismo en IntelliJ, paso a paso, en un proyecto Maven (Unidad 22). No copies todo de golpe: crea cada clase, ejec&uacute;tala y comprueba que funciona antes de pasar a la siguiente. Al final tendr&aacute;s una app completa que corre en tu m&aacute;quina.</p>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- META -->
+        <!-- ============================================ -->
+        <h2 id="meta">26.1 La Meta: Qu&eacute; Vamos a Construir</h2>
+
+        <div class="concept-box">
+            <h4>&#128196; El sistema Michi Caf&eacute;</h4>
+            <p>Una aplicaci&oacute;n de consola donde el cajero puede:</p>
+            <ul>
+                <li>Ver el men&uacute; de bebidas disponibles</li>
+                <li>Registrar pedidos (con fecha y hora autom&aacute;ticas)</li>
+                <li>Cobrar, acumulando el total del d&iacute;a en una &uacute;nica caja</li>
+                <li>Ver un reporte: total vendido, bebida m&aacute;s pedida, ingresos por bebida</li>
+                <li>Guardar las ventas en un archivo CSV para no perderlas</li>
+            </ul>
+        </div>
+
+        <div class="analogy-box">
+            <h4>&#128049; La historia</h4>
+            <p>Daniel abre el Michi Caf&eacute; cada ma&ntilde;ana. Necesita una herramienta simple para tomar pedidos, cobrar y, al cerrar, saber cu&aacute;nto vendi&oacute; y qu&eacute; bebida fue la estrella del d&iacute;a. Eso es lo que vas a construir para &eacute;l.</p>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- PASO 0 -->
+        <!-- ============================================ -->
+        <h2 id="estructura">26.2 Paso 0: Estructura y pom.xml</h2>
+
+        <p>Crea un proyecto Maven (Unidad 22) con esta estructura de paquetes (Unidad 11):</p>
+
+        <div class="example-box">
+            <h4>&#9989; Estructura del proyecto</h4>
+<pre><code>michi-cafe/
+&#9500;&#9472;&#9472; pom.xml
+&#9492;&#9472;&#9472; src/
+    &#9500;&#9472;&#9472; main/java/com/michicafe/
+    &#9474;   &#9500;&#9472;&#9472; modelo/    Bebida.java, Pedido.java, Tama&ntilde;o.java
+    &#9474;   &#9500;&#9472;&#9472; servicio/  Menu.java, Caja.java, ServicioPedidos.java
+    &#9474;   &#9500;&#9472;&#9472; reporte/   Reporte.java
+    &#9474;   &#9492;&#9472;&#9472; App.java
+    &#9492;&#9472;&#9472; test/java/com/michicafe/
+        &#9492;&#9472;&#9472; CajaTest.java</code></pre>
+            <p>En el <code>pom.xml</code> usa Java 17 e incluye JUnit (Unidad 22 y 25). No necesitas m&aacute;s dependencias: usaremos solo la librer&iacute;a est&aacute;ndar de Java.</p>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- PASO 1 -->
+        <!-- ============================================ -->
+        <h2 id="modelo">26.3 Paso 1: El Modelo (Bebida y Pedido)</h2>
+
+        <p>Empezamos por los datos. Un <code>enum</code> (Unidad 13) para el tama&ntilde;o, y dos clases (Unidad 6).</p>
+
+        <div class="example-box">
+            <h4>&#9989; Tama&ntilde;o.java (enum con un dato asociado)</h4>
+<pre><code><span class="keyword">package</span> com.michicafe.modelo;
+
+<span class="keyword">public enum</span> <span class="type">Tama&ntilde;o</span> {
+    CHICO(<span class="number">0</span>), MEDIANO(<span class="number">8</span>), GRANDE(<span class="number">15</span>);
+
+    <span class="keyword">private final</span> <span class="type">int</span> extra;  <span class="comment">// pesos extra que suma el tama&ntilde;o</span>
+
+    <span class="type">Tama&ntilde;o</span>(<span class="type">int</span> extra) { <span class="keyword">this</span>.extra = extra; }
+
+    <span class="keyword">public int</span> <span class="method">getExtra</span>() { <span class="keyword">return</span> extra; }
+}</code></pre>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; Bebida.java</h4>
+<pre><code><span class="keyword">package</span> com.michicafe.modelo;
+
+<span class="keyword">public class</span> <span class="type">Bebida</span> {
+    <span class="keyword">private final</span> <span class="type">String</span> nombre;
+    <span class="keyword">private final</span> <span class="type">double</span> precioBase;
+
+    <span class="keyword">public</span> <span class="type">Bebida</span>(<span class="type">String</span> nombre, <span class="type">double</span> precioBase) {
+        <span class="keyword">this</span>.nombre = nombre;
+        <span class="keyword">this</span>.precioBase = precioBase;
+    }
+
+    <span class="keyword">public</span> <span class="type">String</span> <span class="method">getNombre</span>() { <span class="keyword">return</span> nombre; }
+    <span class="keyword">public double</span> <span class="method">getPrecioBase</span>() { <span class="keyword">return</span> precioBase; }
+}</code></pre>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; Pedido.java (usa fecha y hora, Unidad 20)</h4>
+<pre><code><span class="keyword">package</span> com.michicafe.modelo;
+
+<span class="keyword">import</span> java.time.LocalDateTime;
+
+<span class="keyword">public class</span> <span class="type">Pedido</span> {
+    <span class="keyword">private final</span> <span class="type">Bebida</span> bebida;
+    <span class="keyword">private final</span> <span class="type">Tama&ntilde;o</span> tama&ntilde;o;
+    <span class="keyword">private final</span> <span class="type">String</span> cliente;
+    <span class="keyword">private final</span> <span class="type">LocalDateTime</span> momento;
+
+    <span class="keyword">public</span> <span class="type">Pedido</span>(<span class="type">Bebida</span> bebida, <span class="type">Tama&ntilde;o</span> tama&ntilde;o, <span class="type">String</span> cliente) {
+        <span class="keyword">this</span>.bebida = bebida;
+        <span class="keyword">this</span>.tama&ntilde;o = tama&ntilde;o;
+        <span class="keyword">this</span>.cliente = cliente;
+        <span class="keyword">this</span>.momento = LocalDateTime.now();  <span class="comment">// se registra al crear</span>
+    }
+
+    <span class="comment">// El precio final = precio base + extra por tama&ntilde;o</span>
+    <span class="keyword">public double</span> <span class="method">getTotal</span>() {
+        <span class="keyword">return</span> bebida.getPrecioBase() + tama&ntilde;o.getExtra();
+    }
+
+    <span class="keyword">public</span> <span class="type">Bebida</span> <span class="method">getBebida</span>() { <span class="keyword">return</span> bebida; }
+    <span class="keyword">public</span> <span class="type">Tama&ntilde;o</span> <span class="method">getTama&ntilde;o</span>() { <span class="keyword">return</span> tama&ntilde;o; }
+    <span class="keyword">public</span> <span class="type">String</span> <span class="method">getCliente</span>() { <span class="keyword">return</span> cliente; }
+    <span class="keyword">public</span> <span class="type">LocalDateTime</span> <span class="method">getMomento</span>() { <span class="keyword">return</span> momento; }
+}</code></pre>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- PASO 2 -->
+        <!-- ============================================ -->
+        <h2 id="menu">26.4 Paso 2: El Men&uacute; con Factory</h2>
+
+        <p>El men&uacute; conoce las bebidas y las crea (patr&oacute;n Factory, Unidad 24). Usa <code>Optional</code> (Unidad 17) para buscar sin arriesgar un null.</p>
+
+        <div class="example-box">
+            <h4>&#9989; Menu.java</h4>
+<pre><code><span class="keyword">package</span> com.michicafe.servicio;
+
+<span class="keyword">import</span> com.michicafe.modelo.Bebida;
+<span class="keyword">import</span> java.util.*;
+
+<span class="keyword">public class</span> <span class="type">Menu</span> {
+    <span class="keyword">private final</span> <span class="type">Map</span>&lt;<span class="type">String</span>, <span class="type">Bebida</span>&gt; bebidas = <span class="keyword">new</span> <span class="type">LinkedHashMap</span>&lt;&gt;();
+
+    <span class="keyword">public</span> <span class="type">Menu</span>() {
+        <span class="comment">// Cargamos el men&uacute; inicial (Factory: aqu&iacute; se crean las bebidas)</span>
+        agregar(<span class="keyword">new</span> <span class="type">Bebida</span>(<span class="string">"Espresso"</span>, <span class="number">35</span>));
+        agregar(<span class="keyword">new</span> <span class="type">Bebida</span>(<span class="string">"Latte"</span>, <span class="number">50</span>));
+        agregar(<span class="keyword">new</span> <span class="type">Bebida</span>(<span class="string">"Capuchino"</span>, <span class="number">48</span>));
+        agregar(<span class="keyword">new</span> <span class="type">Bebida</span>(<span class="string">"Matcha"</span>, <span class="number">60</span>));
+    }
+
+    <span class="keyword">private void</span> <span class="method">agregar</span>(<span class="type">Bebida</span> b) {
+        bebidas.put(b.getNombre().toLowerCase(), b);
+    }
+
+    <span class="comment">// Devuelve Optional: puede que el nombre no exista (Unidad 17)</span>
+    <span class="keyword">public</span> <span class="type">Optional</span>&lt;<span class="type">Bebida</span>&gt; <span class="method">buscar</span>(<span class="type">String</span> nombre) {
+        <span class="keyword">return</span> Optional.ofNullable(bebidas.get(nombre.toLowerCase()));
+    }
+
+    <span class="keyword">public</span> <span class="type">Collection</span>&lt;<span class="type">Bebida</span>&gt; <span class="method">todas</span>() {
+        <span class="keyword">return</span> bebidas.values();
+    }
+}</code></pre>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- PASO 3 -->
+        <!-- ============================================ -->
+        <h2 id="caja">26.5 Paso 3: La Caja (Singleton)</h2>
+
+        <p>Solo debe haber una caja en todo el sistema: patr&oacute;n Singleton (Unidad 24).</p>
+
+        <div class="example-box">
+            <h4>&#9989; Caja.java</h4>
+<pre><code><span class="keyword">package</span> com.michicafe.servicio;
+
+<span class="keyword">public class</span> <span class="type">Caja</span> {
+    <span class="keyword">private static</span> <span class="type">Caja</span> instancia;
+    <span class="keyword">private double</span> total = <span class="number">0</span>;
+
+    <span class="keyword">private</span> <span class="type">Caja</span>() { }
+
+    <span class="keyword">public static</span> <span class="type">Caja</span> <span class="method">getInstancia</span>() {
+        <span class="keyword">if</span> (instancia == <span class="keyword">null</span>) instancia = <span class="keyword">new</span> <span class="type">Caja</span>();
+        <span class="keyword">return</span> instancia;
+    }
+
+    <span class="keyword">public void</span> <span class="method">cobrar</span>(<span class="type">double</span> monto) {
+        <span class="keyword">if</span> (monto &lt; <span class="number">0</span>) {
+            <span class="keyword">throw new</span> <span class="type">IllegalArgumentException</span>(<span class="string">"El monto no puede ser negativo"</span>);
+        }
+        total += monto;
+    }
+
+    <span class="keyword">public double</span> <span class="method">getTotal</span>() { <span class="keyword">return</span> total; }
+}</code></pre>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- PASO 4 -->
+        <!-- ============================================ -->
+        <h2 id="servicio">26.6 Paso 4: El Servicio de Pedidos</h2>
+
+        <p>Este servicio guarda los pedidos en una lista (Unidad 8) y coordina el cobro en la caja.</p>
+
+        <div class="example-box">
+            <h4>&#9989; ServicioPedidos.java</h4>
+<pre><code><span class="keyword">package</span> com.michicafe.servicio;
+
+<span class="keyword">import</span> com.michicafe.modelo.*;
+<span class="keyword">import</span> java.util.*;
+
+<span class="keyword">public class</span> <span class="type">ServicioPedidos</span> {
+    <span class="keyword">private final</span> <span class="type">Menu</span> menu = <span class="keyword">new</span> <span class="type">Menu</span>();
+    <span class="keyword">private final</span> <span class="type">List</span>&lt;<span class="type">Pedido</span>&gt; pedidos = <span class="keyword">new</span> <span class="type">ArrayList</span>&lt;&gt;();
+
+    <span class="keyword">public</span> <span class="type">Menu</span> <span class="method">getMenu</span>() { <span class="keyword">return</span> menu; }
+    <span class="keyword">public</span> <span class="type">List</span>&lt;<span class="type">Pedido</span>&gt; <span class="method">getPedidos</span>() { <span class="keyword">return</span> pedidos; }
+
+    <span class="comment">// Registra un pedido: busca la bebida, la cobra y la guarda</span>
+    <span class="keyword">public</span> <span class="type">Pedido</span> <span class="method">registrar</span>(<span class="type">String</span> nombreBebida, <span class="type">Tama&ntilde;o</span> tama&ntilde;o, <span class="type">String</span> cliente) {
+        <span class="comment">// Optional (Unidad 17): si no existe, lanzamos excepci&oacute;n (Unidad 10)</span>
+        <span class="type">Bebida</span> bebida = menu.buscar(nombreBebida)
+            .orElseThrow(() -&gt; <span class="keyword">new</span> <span class="type">IllegalArgumentException</span>(
+                <span class="string">"No existe la bebida: "</span> + nombreBebida));
+
+        <span class="type">Pedido</span> pedido = <span class="keyword">new</span> <span class="type">Pedido</span>(bebida, tama&ntilde;o, cliente);
+        Caja.getInstancia().cobrar(pedido.getTotal());  <span class="comment">// Singleton</span>
+        pedidos.add(pedido);
+        <span class="keyword">return</span> pedido;
+    }
+}</code></pre>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- PASO 5 -->
+        <!-- ============================================ -->
+        <h2 id="reportes">26.7 Paso 5: Reportes con Streams y Fechas</h2>
+
+        <p>Aqu&iacute; brillan los streams (Unidad 16), las lambdas (Unidad 15) y el formateo de fechas (Unidad 20).</p>
+
+        <div class="example-box">
+            <h4>&#9989; Reporte.java</h4>
+<pre><code><span class="keyword">package</span> com.michicafe.reporte;
+
+<span class="keyword">import</span> com.michicafe.modelo.Pedido;
+<span class="keyword">import</span> java.time.format.DateTimeFormatter;
+<span class="keyword">import</span> java.util.*;
+<span class="keyword">import</span> java.util.stream.Collectors;
+
+<span class="keyword">public class</span> <span class="type">Reporte</span> {
+    <span class="keyword">private final</span> <span class="type">List</span>&lt;<span class="type">Pedido</span>&gt; pedidos;
+
+    <span class="keyword">public</span> <span class="type">Reporte</span>(<span class="type">List</span>&lt;<span class="type">Pedido</span>&gt; pedidos) {
+        <span class="keyword">this</span>.pedidos = pedidos;
+    }
+
+    <span class="comment">// Total vendido: sumamos el total de cada pedido con un stream</span>
+    <span class="keyword">public double</span> <span class="method">totalVendido</span>() {
+        <span class="keyword">return</span> pedidos.stream()
+            .mapToDouble(Pedido::getTotal)
+            .sum();
+    }
+
+    <span class="comment">// Ingresos agrupados por bebida (Map bebida -> suma)</span>
+    <span class="keyword">public</span> <span class="type">Map</span>&lt;<span class="type">String</span>, <span class="type">Double</span>&gt; <span class="method">ingresosPorBebida</span>() {
+        <span class="keyword">return</span> pedidos.stream()
+            .collect(Collectors.groupingBy(
+                p -&gt; p.getBebida().getNombre(),
+                Collectors.summingDouble(Pedido::getTotal)));
+    }
+
+    <span class="comment">// La bebida m&aacute;s pedida (Optional: la lista podr&iacute;a estar vac&iacute;a)</span>
+    <span class="keyword">public</span> <span class="type">Optional</span>&lt;<span class="type">String</span>&gt; <span class="method">bebidaMasPedida</span>() {
+        <span class="keyword">return</span> pedidos.stream()
+            .collect(Collectors.groupingBy(
+                p -&gt; p.getBebida().getNombre(), Collectors.counting()))
+            .entrySet().stream()
+            .max(Map.Entry.comparingByValue())
+            .map(Map.Entry::getKey);
+    }
+
+    <span class="keyword">public void</span> <span class="method">imprimir</span>() {
+        <span class="type">DateTimeFormatter</span> f = DateTimeFormatter.ofPattern(<span class="string">"dd/MM/yyyy HH:mm"</span>);
+
+        System.out.println(<span class="string">"\n===== REPORTE MICHI CAF&Eacute; ====="</span>);
+        System.out.println(<span class="string">"Pedidos: "</span> + pedidos.size());
+        System.out.printf(<span class="string">"Total vendido: $%.2f%n"</span>, totalVendido());
+
+        bebidaMasPedida().ifPresentOrElse(
+            b -&gt; System.out.println(<span class="string">"Bebida estrella: "</span> + b),
+            () -&gt; System.out.println(<span class="string">"A&uacute;n no hay pedidos"</span>));
+
+        System.out.println(<span class="string">"\nIngresos por bebida:"</span>);
+        ingresosPorBebida().forEach((bebida, monto) -&gt;
+            System.out.printf(<span class="string">"  %-12s $%.2f%n"</span>, bebida, monto));
+
+        System.out.println(<span class="string">"\nDetalle de pedidos:"</span>);
+        pedidos.forEach(p -&gt; System.out.printf(<span class="string">"  [%s] %s - %s ($%.2f)%n"</span>,
+            p.getMomento().format(f), p.getCliente(),
+            p.getBebida().getNombre(), p.getTotal()));
+    }
+}</code></pre>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- PASO 6 -->
+        <!-- ============================================ -->
+        <h2 id="persistencia">26.8 Paso 6: Guardar en Archivo (I/O)</h2>
+
+        <p>Para no perder las ventas al cerrar el programa, las exportamos a un CSV (Unidad 19). Agrega este m&eacute;todo a la clase <code>Reporte</code>.</p>
+
+        <div class="example-box">
+            <h4>&#9989; Exportar a CSV (m&eacute;todo dentro de Reporte)</h4>
+<pre><code><span class="keyword">import</span> java.io.IOException;
+<span class="keyword">import</span> java.nio.file.*;
+<span class="keyword">import</span> java.time.format.DateTimeFormatter;
+
+<span class="comment">// Guarda cada pedido como una l&iacute;nea del CSV</span>
+<span class="keyword">public void</span> <span class="method">exportarCSV</span>(<span class="type">String</span> ruta) {
+    <span class="type">DateTimeFormatter</span> f = DateTimeFormatter.ofPattern(<span class="string">"yyyy-MM-dd HH:mm"</span>);
+
+    <span class="comment">// Construimos las l&iacute;neas: cabecera + una por pedido</span>
+    <span class="type">StringBuilder</span> sb = <span class="keyword">new</span> <span class="type">StringBuilder</span>(<span class="string">"fecha,cliente,bebida,tama&ntilde;o,total\n"</span>);
+    <span class="keyword">for</span> (<span class="type">Pedido</span> p : pedidos) {
+        sb.append(p.getMomento().format(f)).append(<span class="string">","</span>)
+          .append(p.getCliente()).append(<span class="string">","</span>)
+          .append(p.getBebida().getNombre()).append(<span class="string">","</span>)
+          .append(p.getTama&ntilde;o()).append(<span class="string">","</span>)
+          .append(p.getTotal()).append(<span class="string">"\n"</span>);
+    }
+
+    <span class="comment">// try-with-resources no hace falta con Files.writeString;</span>
+    <span class="comment">// pero SIEMPRE manejamos IOException (Unidad 19)</span>
+    <span class="keyword">try</span> {
+        Files.writeString(Path.of(ruta), sb.toString());
+        System.out.println(<span class="string">"Ventas guardadas en "</span> + ruta);
+    } <span class="keyword">catch</span> (<span class="type">IOException</span> e) {
+        System.out.println(<span class="string">"Error al guardar: "</span> + e.getMessage());
+    }
+}</code></pre>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- PASO 7 -->
+        <!-- ============================================ -->
+        <h2 id="app">26.9 Paso 7: La App de Consola</h2>
+
+        <p>El punto de entrada que junta todo con un men&uacute; interactivo (Scanner, Unidad 2; switch, Unidad 3; ciclo, Unidad 4).</p>
+
+        <div class="example-box">
+            <h4>&#9989; App.java</h4>
+<pre><code><span class="keyword">package</span> com.michicafe;
+
+<span class="keyword">import</span> com.michicafe.modelo.Tama&ntilde;o;
+<span class="keyword">import</span> com.michicafe.reporte.Reporte;
+<span class="keyword">import</span> com.michicafe.servicio.*;
+<span class="keyword">import</span> java.util.Scanner;
+
+<span class="keyword">public class</span> <span class="type">App</span> {
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) {
+        <span class="type">Scanner</span> sc = <span class="keyword">new</span> <span class="type">Scanner</span>(System.in);
+        <span class="type">ServicioPedidos</span> servicio = <span class="keyword">new</span> <span class="type">ServicioPedidos</span>();
+        <span class="keyword">boolean</span> abierto = <span class="keyword">true</span>;
+
+        System.out.println(<span class="string">"&#9749; Bienvenido al sistema Michi Caf&eacute;"</span>);
+
+        <span class="keyword">while</span> (abierto) {
+            System.out.println(<span class="string">"\n1) Ver men&uacute;  2) Nuevo pedido  3) Reporte  4) Guardar y salir"</span>);
+            System.out.print(<span class="string">"Opci&oacute;n: "</span>);
+            <span class="type">String</span> opcion = sc.nextLine();
+
+            <span class="keyword">switch</span> (opcion) {
+                <span class="keyword">case</span> <span class="string">"1"</span> -&gt; servicio.getMenu().todas().forEach(b -&gt;
+                    System.out.printf(<span class="string">"  %-12s desde $%.2f%n"</span>,
+                        b.getNombre(), b.getPrecioBase()));
+
+                <span class="keyword">case</span> <span class="string">"2"</span> -&gt; {
+                    System.out.print(<span class="string">"Bebida: "</span>);
+                    <span class="type">String</span> bebida = sc.nextLine();
+                    System.out.print(<span class="string">"Tama&ntilde;o (CHICO/MEDIANO/GRANDE): "</span>);
+                    <span class="type">String</span> tam = sc.nextLine().toUpperCase();
+                    System.out.print(<span class="string">"Cliente: "</span>);
+                    <span class="type">String</span> cliente = sc.nextLine();
+                    <span class="comment">// Manejamos posibles errores (Unidad 10)</span>
+                    <span class="keyword">try</span> {
+                        var p = servicio.registrar(bebida, Tama&ntilde;o.valueOf(tam), cliente);
+                        System.out.printf(<span class="string">"Pedido OK. Total: $%.2f%n"</span>, p.getTotal());
+                    } <span class="keyword">catch</span> (<span class="type">IllegalArgumentException</span> e) {
+                        System.out.println(<span class="string">"&#9888; "</span> + e.getMessage());
+                    }
+                }
+
+                <span class="keyword">case</span> <span class="string">"3"</span> -&gt; <span class="keyword">new</span> <span class="type">Reporte</span>(servicio.getPedidos()).imprimir();
+
+                <span class="keyword">case</span> <span class="string">"4"</span> -&gt; {
+                    <span class="keyword">new</span> <span class="type">Reporte</span>(servicio.getPedidos()).exportarCSV(<span class="string">"ventas.csv"</span>);
+                    System.out.printf(<span class="string">"Total del d&iacute;a: $%.2f%n"</span>, Caja.getInstancia().getTotal());
+                    abierto = <span class="keyword">false</span>;
+                }
+
+                <span class="keyword">default</span> -&gt; System.out.println(<span class="string">"Opci&oacute;n no v&aacute;lida"</span>);
+            }
+        }
+        System.out.println(<span class="string">"&#128075; &iexcl;Hasta ma&ntilde;ana!"</span>);
+    }
+}</code></pre>
+        </div>
+
+        <div class="info-box">
+            <h4>&#128161; Cosas modernas que usaste aqu&iacute;</h4>
+            <ul>
+                <li><code>switch</code> con flechas <code>-&gt;</code>: forma moderna del switch, m&aacute;s limpia y sin <code>break</code>.</li>
+                <li><code>var</code>: deja que Java deduzca el tipo de la variable local. Menos repetici&oacute;n.</li>
+            </ul>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- PASO 8 -->
+        <!-- ============================================ -->
+        <h2 id="test">26.10 Paso 8: Una Prueba con JUnit</h2>
+
+        <p>Cerramos con una prueba (Unidad 25) que valida la l&oacute;gica del precio por tama&ntilde;o.</p>
+
+        <div class="warning-box">
+            <h4>&#9888;&#65039; Cuidado con el Singleton en los tests</h4>
+            <p>Como la <code>Caja</code> es un Singleton, su total se comparte entre pruebas. Para un test limpio, aqu&iacute; probamos <code>Pedido.getTotal()</code>, que no toca la caja. As&iacute; cada prueba es independiente.</p>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; CajaTest.java (en src/test/java)</h4>
+<pre><code><span class="keyword">package</span> com.michicafe;
+
+<span class="keyword">import</span> com.michicafe.modelo.*;
+<span class="keyword">import</span> org.junit.jupiter.api.Test;
+<span class="keyword">import static</span> org.junit.jupiter.api.Assertions.*;
+
+<span class="keyword">public class</span> <span class="type">CajaTest</span> {
+
+    <span class="annotation">@Test</span>
+    <span class="keyword">void</span> <span class="method">totalIncluyeElExtraPorTama&ntilde;o</span>() {
+        <span class="comment">// Arrange: un latte de 50 en tama&ntilde;o GRANDE (+15)</span>
+        <span class="type">Bebida</span> latte = <span class="keyword">new</span> <span class="type">Bebida</span>(<span class="string">"Latte"</span>, <span class="number">50</span>);
+        <span class="type">Pedido</span> pedido = <span class="keyword">new</span> <span class="type">Pedido</span>(latte, Tama&ntilde;o.GRANDE, <span class="string">"Sof&iacute;a"</span>);
+
+        <span class="comment">// Act + Assert: 50 + 15 = 65</span>
+        assertEquals(<span class="number">65</span>, pedido.getTotal());
+    }
+
+    <span class="annotation">@Test</span>
+    <span class="keyword">void</span> <span class="method">tama&ntilde;oChicoNoSumaExtra</span>() {
+        <span class="type">Bebida</span> espresso = <span class="keyword">new</span> <span class="type">Bebida</span>(<span class="string">"Espresso"</span>, <span class="number">35</span>);
+        <span class="type">Pedido</span> pedido = <span class="keyword">new</span> <span class="type">Pedido</span>(espresso, Tama&ntilde;o.CHICO, <span class="string">"Carlos"</span>);
+        assertEquals(<span class="number">35</span>, pedido.getTotal());
+    }
+}</code></pre>
+            <p>Corre <code>mvn test</code>: ambas pruebas deben salir en verde. &iexcl;Tu proyecto est&aacute; probado!</p>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- CIERRE -->
+        <!-- ============================================ -->
+        <h2 id="cierre">26.11 Cierre del Curso</h2>
+
+        <div class="concept-box">
+            <h4>&#127942; Lo que integraste en este proyecto</h4>
+            <table>
+                <thead>
+                    <tr><th>Concepto</th><th>D&oacute;nde apareci&oacute;</th><th>Unidad</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>Clases, objetos, encapsulamiento</td><td>Bebida, Pedido</td><td>6</td></tr>
+                    <tr><td>Enum con datos</td><td>Tama&ntilde;o</td><td>13</td></tr>
+                    <tr><td>Colecciones (List, Map)</td><td>Menu, ServicioPedidos</td><td>8, 9</td></tr>
+                    <tr><td>Excepciones</td><td>registrar, cobrar, App</td><td>10</td></tr>
+                    <tr><td>Lambdas y streams</td><td>Reporte</td><td>15, 16</td></tr>
+                    <tr><td>Optional</td><td>Menu.buscar, bebidaMasPedida</td><td>17</td></tr>
+                    <tr><td>Fechas y formato</td><td>Pedido, Reporte</td><td>20</td></tr>
+                    <tr><td>Archivos (CSV)</td><td>exportarCSV</td><td>19</td></tr>
+                    <tr><td>Patrones (Singleton, Factory)</td><td>Caja, Menu</td><td>24</td></tr>
+                    <tr><td>Maven y JUnit</td><td>pom.xml, CajaTest</td><td>22, 25</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="analogy-box">
+            <h4>&#128049; &iexcl;Lo lograste!</h4>
+            <p>Empezaste sin saber qu&eacute; era una variable y ahora construiste una aplicaci&oacute;n completa, organizada en paquetes, con patrones de dise&ntilde;o y pruebas automatizadas. El Michi Caf&eacute; ya tiene su sistema, y t&uacute; ya piensas como desarrollador Java.</p>
+        </div>
+
+        <div class="info-box">
+            <h4>&#128640; &iquest;Y ahora qu&eacute;?</h4>
+            <p>Est&aacute;s listo para la siguiente serie del bootcamp:</p>
+            <ul>
+                <li><strong>Curso 2:</strong> Spring Boot y APIs REST &mdash; recuerda que las anotaciones (Unidad 23) son la base.</li>
+                <li><strong>Curso 3:</strong> MongoDB + Spring Data</li>
+                <li><strong>Curso 4:</strong> Microservicios + Docker</li>
+            </ul>
+            <p>Antes de avanzar, haz la <a href="evaluacion4.html">Evaluaci&oacute;n del Nivel 4</a> para confirmar que dominas la integraci&oacute;n.</p>
+        </div>
+
+        <!-- Navegación -->
+        <div class="page-nav">
+            <a href="unidad25.html">&larr; Unidad 25: Testing con JUnit</a>
+            <a href="evaluacion4.html">Evaluaci&oacute;n Nivel 4 &rarr;</a>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <p>Unidad 26 &mdash; Proyecto Final | <a href="index.html">Volver al &iacute;ndice</a></p>
+    </footer>
+
+    <script src="nav.js"></script>
+</body>
+</html>

@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unidad 23 - Anotaciones | Java desde Cero</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="main-nav"></div>
+
+    <main class="main-content">
+        <span class="level-badge">Nivel 4: Integraci&oacute;n</span>
+        <h1>Unidad 23: Anotaciones (Qu&eacute; Son y C&oacute;mo Funcionan)</h1>
+
+        <div class="toc">
+            <h4>&#128203; Contenido de esta unidad</h4>
+            <ol>
+                <li><a href="#que-son">&iquest;Qu&eacute; es una anotaci&oacute;n?</a></li>
+                <li><a href="#override">@Override: la que ya conoces</a></li>
+                <li><a href="#comunes">Otras anotaciones comunes de Java</a></li>
+                <li><a href="#parametros">Anotaciones con par&aacute;metros</a></li>
+                <li><a href="#propias">Crear tus propias anotaciones</a></li>
+                <li><a href="#spring">Adelanto: anotaciones en Spring</a></li>
+                <li><a href="#ejercicio">Ejercicio integrador</a></li>
+            </ol>
+        </div>
+
+        <p>Las <strong>anotaciones</strong> son esas l&iacute;neas que empiezan con <code>@</code> que quiz&aacute; ya viste (como <code>@Override</code>). Son etiquetas que agregas a tu c&oacute;digo para darle informaci&oacute;n extra al compilador o a las librer&iacute;as. No cambian lo que hace tu programa por s&iacute; solas, pero son la base de frameworks enormes como Spring, as&iacute; que entenderlas ahora te ahorrar&aacute; mucha confusi&oacute;n despu&eacute;s.</p>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 1: QUÉ SON -->
+        <!-- ============================================ -->
+        <h2 id="que-son">23.1 &iquest;Qu&eacute; es una Anotaci&oacute;n?</h2>
+
+        <div class="concept-box">
+            <h4>&#128196; Definici&oacute;n: anotaci&oacute;n</h4>
+            <p>Una <strong>anotaci&oacute;n</strong> (annotation) es una etiqueta que empieza con <code>@</code> y se coloca justo antes de una clase, m&eacute;todo, atributo o par&aacute;metro. Sirve para darle <em>metadatos</em> (informaci&oacute;n <em>sobre</em> tu c&oacute;digo) a quien lo lea: el compilador, el IDE o una librer&iacute;a.</p>
+        </div>
+
+        <div class="info-box">
+            <h4>&#128161; La palabra "metadato"</h4>
+            <p><strong>Metadato</strong> = "dato sobre otro dato". Por ejemplo, una foto tiene el metadato "fecha en que se tom&oacute;". La foto es el dato; la fecha es informaci&oacute;n <em>sobre</em> la foto. Una anotaci&oacute;n es un metadato sobre tu c&oacute;digo: dice algo <em>acerca</em> de un m&eacute;todo o clase, sin ser parte de su l&oacute;gica.</p>
+        </div>
+
+        <div class="analogy-box">
+            <h4>&#128049; Analog&iacute;a del Michi Caf&eacute;</h4>
+            <p>Piensa en las <strong>etiquetas de los frascos</strong> del caf&eacute;: "sin az&uacute;car", "descafeinado", "reci&eacute;n tostado". La etiqueta no cambia el caf&eacute; que hay dentro, pero le dice cosas importantes a quien lo maneja: el barista sabe c&oacute;mo prepararlo y el cliente sabe qu&eacute; esperar. Las anotaciones son esas etiquetas pegadas a tu c&oacute;digo.</p>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 2: OVERRIDE -->
+        <!-- ============================================ -->
+        <h2 id="override">23.2 @Override: la que ya Conoces</h2>
+
+        <p>Ya usaste <code>@Override</code> en la Unidad 7 (herencia) sin saber que era una anotaci&oacute;n. Vamos a entenderla bien.</p>
+
+        <div class="concept-box">
+            <h4>&#128196; Qu&eacute; hace @Override</h4>
+            <p>Le dice al compilador: "este m&eacute;todo est&aacute; <strong>reemplazando</strong> (sobreescribiendo) uno de la clase padre". Si te equivocas al escribir el nombre o los par&aacute;metros, el compilador te avisa <em>antes</em> de ejecutar, en vez de dejarte con un bug silencioso.</p>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; @Override protegi&eacute;ndote de un error</h4>
+<pre><code><span class="keyword">class</span> <span class="type">Bebida</span> {
+    <span class="keyword">public</span> <span class="type">String</span> <span class="method">describir</span>() {
+        <span class="keyword">return</span> <span class="string">"Una bebida"</span>;
+    }
+}
+
+<span class="keyword">class</span> <span class="type">Latte</span> <span class="keyword">extends</span> <span class="type">Bebida</span> {
+
+    <span class="annotation">@Override</span>  <span class="comment">// "Voy a reemplazar describir() del padre"</span>
+    <span class="keyword">public</span> <span class="type">String</span> <span class="method">describir</span>() {
+        <span class="keyword">return</span> <span class="string">"Un latte cremoso"</span>;
+    }
+}</code></pre>
+            <p>Si por error escribieras <code>describr()</code> (sin la "i"), el compilador dir&iacute;a: "no existe ese m&eacute;todo en el padre, no puedes marcarlo como @Override". Sin la anotaci&oacute;n, Java pensar&iacute;a que es un m&eacute;todo nuevo y nunca sabr&iacute;as por qu&eacute; no funciona.</p>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 3: COMUNES -->
+        <!-- ============================================ -->
+        <h2 id="comunes">23.3 Otras Anotaciones Comunes de Java</h2>
+
+        <div class="concept-box">
+            <h4>&#128196; Las que ver&aacute;s a menudo</h4>
+            <table>
+                <thead>
+                    <tr><th>Anotaci&oacute;n</th><th>Qu&eacute; significa</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td><code>@Override</code></td><td>Este m&eacute;todo reemplaza uno del padre</td></tr>
+                    <tr><td><code>@Deprecated</code></td><td>Esto ya no se recomienda usar; existe algo mejor</td></tr>
+                    <tr><td><code>@SuppressWarnings</code></td><td>"Silencia" una advertencia concreta del compilador</td></tr>
+                    <tr><td><code>@FunctionalInterface</code></td><td>Marca una interfaz de un solo m&eacute;todo (Unidad 15)</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; @Deprecated en acci&oacute;n</h4>
+<pre><code><span class="keyword">class</span> <span class="type">Caja</span> {
+
+    <span class="annotation">@Deprecated</span>  <span class="comment">// "Ya no uses esto, hay algo mejor"</span>
+    <span class="keyword">public void</span> <span class="method">cobrar</span>(<span class="type">double</span> monto) {
+        System.out.println(<span class="string">"Cobrando "</span> + monto);
+    }
+
+    <span class="comment">// El m&eacute;todo nuevo que s&iacute; deber&iacute;as usar</span>
+    <span class="keyword">public void</span> <span class="method">cobrarConTicket</span>(<span class="type">double</span> monto, <span class="type">String</span> ticket) {
+        System.out.println(<span class="string">"Cobrando "</span> + monto + <span class="string">" ticket "</span> + ticket);
+    }
+}</code></pre>
+            <p>Cuando alguien use <code>cobrar()</code>, el IDE lo mostrar&aacute; <s>tachado</s> y avisar&aacute; que est&aacute; obsoleto. Es la forma educada de decir "esto sigue funcionando, pero migra al nuevo".</p>
+        </div>
+
+        <div class="info-box">
+            <h4>&#128161; Recuerda @FunctionalInterface (Unidad 15)</h4>
+            <p>En la Unidad 15 usaste interfaces funcionales para las lambdas. La anotaci&oacute;n <code>@FunctionalInterface</code> le dice al compilador "esta interfaz debe tener exactamente un m&eacute;todo abstracto". Si agregas un segundo por error, el compilador se queja. Ese es el poder de las anotaciones: validan tus intenciones.</p>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 4: PARÁMETROS -->
+        <!-- ============================================ -->
+        <h2 id="parametros">23.4 Anotaciones con Par&aacute;metros</h2>
+
+        <p>Algunas anotaciones reciben informaci&oacute;n entre par&eacute;ntesis, como si fueran m&eacute;todos. As&iacute; puedes configurarlas.</p>
+
+        <div class="example-box">
+            <h4>&#9989; Pasar un valor a una anotaci&oacute;n</h4>
+<pre><code><span class="comment">// Silenciar una advertencia espec&iacute;fica ("unchecked")</span>
+<span class="annotation">@SuppressWarnings</span>(<span class="string">"unchecked"</span>)
+<span class="keyword">public void</span> <span class="method">procesar</span>() {
+    <span class="comment">// c&oacute;digo que generar&iacute;a esa advertencia</span>
+}
+
+<span class="comment">// Algunas reciben varios valores con nombre = valor</span>
+<span class="comment">// (esto es c&oacute;mo se ver&aacute; en Spring m&aacute;s adelante)</span>
+<span class="comment">// @RequestMapping(value = "/pedidos", method = "GET")</span></code></pre>
+            <p>Cuando la anotaci&oacute;n solo lleva un valor, se pone directo entre par&eacute;ntesis. Cuando lleva varios, se usa <code>nombre = valor</code> separados por comas. Es la misma idea de nombrar argumentos.</p>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 5: PROPIAS -->
+        <!-- ============================================ -->
+        <h2 id="propias">23.5 Crear tus Propias Anotaciones</h2>
+
+        <p>No solo consumes anotaciones: tambi&eacute;n puedes crear las tuyas. Rara vez lo har&aacute;s de principiante, pero verlo desmitifica c&oacute;mo funcionan Spring y otras librer&iacute;as por dentro.</p>
+
+        <div class="info-box">
+            <h4>&#128161; Antes de leer: dos palabras nuevas</h4>
+            <ul>
+                <li><code>@interface</code> &mdash; as&iacute; se <em>declara</em> una anotaci&oacute;n (parecido a como <code>class</code> declara una clase).</li>
+                <li><code>@Retention</code> y <code>@Target</code> &mdash; son "anotaciones sobre tu anotaci&oacute;n": dicen hasta cu&aacute;ndo vive y d&oacute;nde se puede usar. Se llaman <strong>meta-anotaciones</strong>.</li>
+            </ul>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; Una anotaci&oacute;n propia: @Recomendada</h4>
+<pre><code><span class="keyword">import</span> java.lang.annotation.*;
+
+<span class="comment">// D&oacute;nde se puede poner: en m&eacute;todos</span>
+<span class="annotation">@Target</span>(ElementType.METHOD)
+<span class="comment">// Hasta cu&aacute;ndo vive: disponible mientras corre el programa</span>
+<span class="annotation">@Retention</span>(RetentionPolicy.RUNTIME)
+<span class="keyword">public</span> <span class="annotation">@interface</span> <span class="type">Recomendada</span> {
+    <span class="type">String</span> <span class="method">motivo</span>() <span class="keyword">default</span> <span class="string">"Bebida estrella del Michi Caf&eacute;"</span>;
+}</code></pre>
+            <p>Ahora puedes marcar m&eacute;todos con tu etiqueta:</p>
+<pre><code><span class="keyword">class</span> <span class="type">Menu</span> {
+
+    <span class="annotation">@Recomendada</span>(motivo = <span class="string">"La m&aacute;s pedida los lunes"</span>)
+    <span class="keyword">public void</span> <span class="method">latteVainilla</span>() {
+        System.out.println(<span class="string">"Latte de vainilla listo"</span>);
+    }
+}</code></pre>
+        </div>
+
+        <div class="warning-box">
+            <h4>&#9888;&#65039; Una anotaci&oacute;n sola no hace nada</h4>
+            <p>Crear <code>@Recomendada</code> no imprime ni ejecuta nada por s&iacute; solo. Es solo una <strong>etiqueta</strong>. Para que "haga algo", hace falta c&oacute;digo que la <em>lea</em> (usando una t&eacute;cnica llamada <em>reflexi&oacute;n</em>, que no ves en este curso). Spring hace exactamente eso: lee tus anotaciones y act&uacute;a seg&uacute;n ellas. La anotaci&oacute;n es la etiqueta; el framework es quien la interpreta.</p>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 6: SPRING -->
+        <!-- ============================================ -->
+        <h2 id="spring">23.6 Adelanto: Anotaciones en Spring</h2>
+
+        <p>&iquest;Por qu&eacute; dedicamos una unidad a esto? Porque el pr&oacute;ximo curso (Spring Boot) est&aacute; <strong>lleno</strong> de anotaciones. Si entiendes que son "etiquetas que un framework lee", nada te tomar&aacute; por sorpresa.</p>
+
+        <div class="example-box">
+            <h4>&#9989; C&oacute;mo se ver&aacute; Spring (solo para que lo reconozcas)</h4>
+<pre><code><span class="annotation">@RestController</span>   <span class="comment">// "Esta clase atiende peticiones web"</span>
+<span class="keyword">public class</span> <span class="type">PedidoController</span> {
+
+    <span class="annotation">@GetMapping</span>(<span class="string">"/pedidos"</span>)   <span class="comment">// "Ejecuta esto cuando pidan /pedidos"</span>
+    <span class="keyword">public</span> <span class="type">String</span> <span class="method">listar</span>() {
+        <span class="keyword">return</span> <span class="string">"Lista de pedidos del Michi Caf&eacute;"</span>;
+    }
+}</code></pre>
+            <p>No necesitas entenderlo a fondo hoy. Solo fija esta idea: <code>@RestController</code> y <code>@GetMapping</code> son etiquetas que Spring <em>lee</em> para saber qu&eacute; hacer con tu clase y tus m&eacute;todos. Exactamente el mismo concepto de este cap&iacute;tulo.</p>
+        </div>
+
+        <div class="analogy-box">
+            <h4>&#128049; Analog&iacute;a: el tablero de pedidos</h4>
+            <p>Imagina que en la cocina del Michi Caf&eacute; pegas etiquetas en cada estaci&oacute;n: "aqu&iacute; se hacen los fr&iacute;os", "aqu&iacute; los calientes". Un mesero nuevo (el framework) lee las etiquetas y sabe a d&oacute;nde llevar cada pedido, sin que nadie se lo explique. T&uacute; solo pusiste etiquetas; el sistema hace el resto. As&iacute; trabaja Spring con tus anotaciones.</p>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 7: EJERCICIO -->
+        <!-- ============================================ -->
+        <h2 id="ejercicio">23.7 Ejercicio Integrador</h2>
+
+        <div class="example-box">
+            <h4>&#127919; Programa: usar y reconocer anotaciones</h4>
+<pre><code><span class="keyword">public class</span> <span class="type">MenuMichiCafe</span> {
+
+    <span class="comment">// Clase base con un m&eacute;todo obsoleto y uno nuevo</span>
+    <span class="keyword">static class</span> <span class="type">Bebida</span> {
+        <span class="keyword">public</span> <span class="type">String</span> <span class="method">nombre</span>() {
+            <span class="keyword">return</span> <span class="string">"Bebida gen&eacute;rica"</span>;
+        }
+
+        <span class="annotation">@Deprecated</span>
+        <span class="keyword">public void</span> <span class="method">servirEnVasoViejo</span>() {
+            System.out.println(<span class="string">"(m&eacute;todo antiguo, no usar)"</span>);
+        }
+    }
+
+    <span class="comment">// Subclase que sobreescribe correctamente</span>
+    <span class="keyword">static class</span> <span class="type">Capuchino</span> <span class="keyword">extends</span> <span class="type">Bebida</span> {
+        <span class="annotation">@Override</span>
+        <span class="keyword">public</span> <span class="type">String</span> <span class="method">nombre</span>() {
+            <span class="keyword">return</span> <span class="string">"Capuchino del Michi Caf&eacute;"</span>;
+        }
+    }
+
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) {
+        <span class="type">Bebida</span> pedido = <span class="keyword">new</span> <span class="type">Capuchino</span>();
+
+        <span class="comment">// Gracias a @Override, sabemos que esto llama al m&eacute;todo correcto</span>
+        System.out.println(pedido.nombre());  <span class="comment">// Capuchino del Michi Caf&eacute;</span>
+
+        <span class="comment">// El IDE mostrar&iacute;a este m&eacute;todo tachado por @Deprecated</span>
+        pedido.servirEnVasoViejo();
+    }
+}</code></pre>
+            <p><strong>Practica:</strong> escribe este c&oacute;digo en IntelliJ. Observa c&oacute;mo <code>servirEnVasoViejo()</code> aparece <s>tachado</s>. Luego borra la "e" de <code>nombre()</code> en <code>Capuchino</code> para que diga <code>nombr()</code> y mira c&oacute;mo <code>@Override</code> provoca un error de compilaci&oacute;n al instante. Esa es la protecci&oacute;n que te dan las anotaciones.</p>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- MINI QUIZ -->
+        <!-- ============================================ -->
+        <h2>&#128221; Mini Quiz - Unidad 23</h2>
+        <p>Comprueba tu comprensi&oacute;n antes de avanzar.</p>
+
+        <div id="quiz23" class="quiz-mini">
+            <div class="question" data-correct="b">
+                <h4><span class="q-number">1</span>&iquest;Qu&eacute; es una anotaci&oacute;n en Java?</h4>
+                <label><input type="radio" name="u23q1" value="a"> Un tipo de ciclo</label>
+                <label><input type="radio" name="u23q1" value="b"> Una etiqueta (que empieza con @) con metadatos sobre el c&oacute;digo</label>
+                <label><input type="radio" name="u23q1" value="c"> Una forma de comentar c&oacute;digo</label>
+                <div class="feedback"></div>
+            </div>
+
+            <div class="question" data-correct="c">
+                <h4><span class="q-number">2</span>&iquest;Qu&eacute; hace <code>@Override</code>?</h4>
+                <label><input type="radio" name="u23q2" value="a"> Crea un m&eacute;todo nuevo</label>
+                <label><input type="radio" name="u23q2" value="b"> Borra el m&eacute;todo del padre</label>
+                <label><input type="radio" name="u23q2" value="c"> Avisa al compilador que un m&eacute;todo reemplaza uno del padre (y valida que exista)</label>
+                <div class="feedback"></div>
+            </div>
+
+            <div class="question" data-correct="a">
+                <h4><span class="q-number">3</span>&iquest;Qu&eacute; indica <code>@Deprecated</code>?</h4>
+                <label><input type="radio" name="u23q3" value="a"> Que ese elemento ya no se recomienda usar; existe algo mejor</label>
+                <label><input type="radio" name="u23q3" value="b"> Que el c&oacute;digo tiene un error grave</label>
+                <label><input type="radio" name="u23q3" value="c"> Que el m&eacute;todo es privado</label>
+                <div class="feedback"></div>
+            </div>
+
+            <div class="question" data-correct="b">
+                <h4><span class="q-number">4</span>&iquest;Una anotaci&oacute;n por s&iacute; sola ejecuta l&oacute;gica?</h4>
+                <label><input type="radio" name="u23q4" value="a"> S&iacute;, siempre imprime algo en pantalla</label>
+                <label><input type="radio" name="u23q4" value="b"> No; es solo una etiqueta, alguien (el compilador o un framework) debe leerla y actuar</label>
+                <label><input type="radio" name="u23q4" value="c"> S&iacute;, reemplaza al m&eacute;todo main</label>
+                <div class="feedback"></div>
+            </div>
+
+            <div style="text-align: center; margin: 1.5rem 0;">
+                <button onclick="checkMiniQuiz('quiz23')" style="padding: 0.7rem 1.5rem; background: #e65100; color: white; border: none; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer;">&#128203; Ver Resultados</button>
+                <button onclick="resetMiniQuiz('quiz23')" style="padding: 0.7rem 1.5rem; background: #616161; color: white; border: none; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; margin-left: 0.5rem;">&#128260; Reintentar</button>
+            </div>
+            <div class="mini-quiz-result" id="quiz23-result" style="display:none; text-align:center; padding:1rem; background:#fff3e0; border-radius:8px; font-weight:600; margin-bottom:1rem;"></div>
+        </div>
+
+        <!-- Navegación -->
+        <div class="page-nav">
+            <a href="unidad22.html">&larr; Unidad 22: Maven</a>
+            <a href="unidad24.html">Unidad 24: Patrones de Dise&ntilde;o &rarr;</a>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <p>Unidad 23 &mdash; Anotaciones | <a href="index.html">Volver al &iacute;ndice</a></p>
+    </footer>
+
+    <script>
+    function checkMiniQuiz(quizId) {
+        const container = document.getElementById(quizId);
+        const questions = container.querySelectorAll('.question');
+        let correct = 0;
+        const total = questions.length;
+        questions.forEach((q) => {
+            const correctAnswer = q.dataset.correct;
+            const name = q.querySelector('input[type="radio"]').name;
+            const selected = document.querySelector(`input[name="${name}"]:checked`);
+            const feedback = q.querySelector('.feedback');
+            q.style.borderLeft = '';
+            feedback.style.display = 'none';
+            if (selected && selected.value === correctAnswer) {
+                correct++;
+                q.style.borderLeft = '4px solid #2e7d32';
+                feedback.textContent = '\u2713 \u00a1Correcto!';
+                feedback.style.display = 'block';
+                feedback.style.color = '#1b5e20';
+                feedback.style.background = '#e8f5e9';
+                feedback.style.padding = '0.5rem 1rem';
+                feedback.style.borderRadius = '6px';
+                feedback.style.marginTop = '0.5rem';
+            } else {
+                q.style.borderLeft = '4px solid #c62828';
+                feedback.textContent = '\u2717 Incorrecto. Revisa el tema arriba.';
+                feedback.style.display = 'block';
+                feedback.style.color = '#b71c1c';
+                feedback.style.background = '#ffebee';
+                feedback.style.padding = '0.5rem 1rem';
+                feedback.style.borderRadius = '6px';
+                feedback.style.marginTop = '0.5rem';
+            }
+        });
+        const resultEl = document.getElementById(quizId + '-result');
+        resultEl.style.display = 'block';
+        resultEl.textContent = `Resultado: ${correct} de ${total} correctas`;
+        if (correct === total) { resultEl.style.background = '#e8f5e9'; resultEl.textContent += ' \uD83C\uDF89 \u00a1Perfecto!'; }
+        else if (correct >= total / 2) { resultEl.style.background = '#fff3e0'; resultEl.textContent += ' \uD83D\uDC4D \u00a1Buen intento!'; }
+        else { resultEl.style.background = '#fffde7'; resultEl.textContent += ' \uD83D\uDCD6 Repasa el material e intenta de nuevo.'; }
+    }
+    function resetMiniQuiz(quizId) {
+        const container = document.getElementById(quizId);
+        container.querySelectorAll('input[type="radio"]').forEach(r => r.checked = false);
+        container.querySelectorAll('.question').forEach(q => { q.style.borderLeft = ''; q.querySelector('.feedback').style.display = 'none'; });
+        document.getElementById(quizId + '-result').style.display = 'none';
+    }
+    </script>
+    <script src="nav.js"></script>
+</body>
+</html>

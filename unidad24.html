@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unidad 24 - Patrones de Dise&ntilde;o | Java desde Cero</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="main-nav"></div>
+
+    <main class="main-content">
+        <span class="level-badge">Nivel 4: Integraci&oacute;n</span>
+        <h1>Unidad 24: Patrones de Dise&ntilde;o (Singleton, Factory, Builder)</h1>
+
+        <div class="toc">
+            <h4>&#128203; Contenido de esta unidad</h4>
+            <ol>
+                <li><a href="#que-son">&iquest;Qu&eacute; es un patr&oacute;n de dise&ntilde;o?</a></li>
+                <li><a href="#singleton">Singleton: una sola instancia</a></li>
+                <li><a href="#factory">Factory: una f&aacute;brica de objetos</a></li>
+                <li><a href="#builder">Builder: construir paso a paso</a></li>
+                <li><a href="#cuando">Cu&aacute;ndo usar cada uno</a></li>
+                <li><a href="#ejercicio">Ejercicio integrador</a></li>
+            </ol>
+        </div>
+
+        <p>Un <strong>patr&oacute;n de dise&ntilde;o</strong> es una soluci&oacute;n reutilizable a un problema com&uacute;n de programaci&oacute;n. No es c&oacute;digo que copias tal cual, sino una <em>receta</em> comprobada de c&oacute;mo organizar tus clases. En esta unidad ver&aacute;s los tres m&aacute;s usados en el d&iacute;a a d&iacute;a: Singleton, Factory y Builder, todos con el Michi Caf&eacute; como ejemplo.</p>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 1: QUÉ SON -->
+        <!-- ============================================ -->
+        <h2 id="que-son">24.1 &iquest;Qu&eacute; es un Patr&oacute;n de Dise&ntilde;o?</h2>
+
+        <div class="concept-box">
+            <h4>&#128196; Definici&oacute;n: patr&oacute;n de dise&ntilde;o</h4>
+            <p>Un <strong>patr&oacute;n de dise&ntilde;o</strong> (design pattern) es una forma probada y con nombre de resolver un problema que aparece una y otra vez al programar con objetos. Al tener nombre, los desarrolladores se entienden r&aacute;pido: decir "usa un Singleton aqu&iacute;" comunica toda una idea en una palabra.</p>
+        </div>
+
+        <div class="analogy-box">
+            <h4>&#128049; Analog&iacute;a del Michi Caf&eacute;</h4>
+            <p>Un patr&oacute;n es como una <strong>receta estandarizada</strong> del caf&eacute;. La receta del "latte perfecto" ya fue afinada por muchos baristas: no la reinventas cada vez, la sigues porque sabes que funciona. Los patrones son recetas para organizar c&oacute;digo, refinadas por miles de programadores antes que t&uacute;.</p>
+        </div>
+
+        <div class="info-box">
+            <h4>&#128161; No fuerces los patrones</h4>
+            <p>Los patrones son herramientas, no obligaciones. Uselos cuando resuelven un problema real que tienes; meterlos donde no hacen falta solo complica el c&oacute;digo. La meta es c&oacute;digo claro, no coleccionar patrones.</p>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 2: SINGLETON -->
+        <!-- ============================================ -->
+        <h2 id="singleton">24.2 Singleton: una Sola Instancia</h2>
+
+        <div class="concept-box">
+            <h4>&#128196; Definici&oacute;n: Singleton</h4>
+            <p>El patr&oacute;n <strong>Singleton</strong> garantiza que de una clase exista <strong>una &uacute;nica instancia</strong> (un solo objeto) en todo el programa, y da un punto global para acceder a ella. Se usa para cosas de las que solo debe haber una: la configuraci&oacute;n de la app, la conexi&oacute;n a la base de datos, un registro de eventos (log).</p>
+        </div>
+
+        <div class="analogy-box">
+            <h4>&#128049; Analog&iacute;a</h4>
+            <p>El Michi Caf&eacute; tiene <strong>una sola caja registradora</strong>. No importa cu&aacute;ntos meseros haya: todos usan la misma caja. Si cada mesero tuviera su propia caja, el dinero no cuadrar&iacute;a nunca. El Singleton asegura que todos compartan ese &uacute;nico objeto.</p>
+        </div>
+
+        <div class="info-box">
+            <h4>&#128161; Antes de leer: dos palabras clave</h4>
+            <ul>
+                <li><code>private</code> en el constructor &mdash; impide que otros hagan <code>new</code> desde fuera. Solo la propia clase puede crearse a s&iacute; misma.</li>
+                <li><code>static</code> &mdash; pertenece a la clase, no a un objeto. As&iacute; guardamos la &uacute;nica instancia a nivel de clase (lo viste en la Unidad 6).</li>
+            </ul>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; Singleton: la caja del Michi Caf&eacute;</h4>
+<pre><code><span class="keyword">public class</span> <span class="type">Caja</span> {
+
+    <span class="comment">// 1) La &uacute;nica instancia, guardada a nivel de clase</span>
+    <span class="keyword">private static</span> <span class="type">Caja</span> instancia;
+
+    <span class="keyword">private double</span> total = <span class="number">0</span>;
+
+    <span class="comment">// 2) Constructor PRIVADO: nadie puede hacer new Caja() desde fuera</span>
+    <span class="keyword">private</span> <span class="type">Caja</span>() { }
+
+    <span class="comment">// 3) &Uacute;nico punto de acceso: crea la instancia la 1&ordf; vez, luego la reutiliza</span>
+    <span class="keyword">public static</span> <span class="type">Caja</span> <span class="method">getInstancia</span>() {
+        <span class="keyword">if</span> (instancia == <span class="keyword">null</span>) {
+            instancia = <span class="keyword">new</span> <span class="type">Caja</span>();
+        }
+        <span class="keyword">return</span> instancia;
+    }
+
+    <span class="keyword">public void</span> <span class="method">cobrar</span>(<span class="type">double</span> monto) {
+        total += monto;
+        System.out.println(<span class="string">"Cobrado: "</span> + monto + <span class="string">" | Total del d&iacute;a: "</span> + total);
+    }
+}</code></pre>
+            <p>Uso desde cualquier parte del programa:</p>
+<pre><code><span class="type">Caja</span> caja1 = Caja.getInstancia();
+<span class="type">Caja</span> caja2 = Caja.getInstancia();
+
+caja1.cobrar(<span class="number">50</span>);   <span class="comment">// Total del d&iacute;a: 50</span>
+caja2.cobrar(<span class="number">30</span>);   <span class="comment">// Total del d&iacute;a: 80  &larr; &iexcl;es la MISMA caja!</span>
+
+System.out.println(caja1 == caja2);  <span class="comment">// true: apuntan al mismo objeto</span></code></pre>
+            <p>Aunque pediste la caja dos veces, <code>caja1</code> y <code>caja2</code> son el mismo objeto. Por eso el total se acumula.</p>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 3: FACTORY -->
+        <!-- ============================================ -->
+        <h2 id="factory">24.3 Factory: una F&aacute;brica de Objetos</h2>
+
+        <div class="concept-box">
+            <h4>&#128196; Definici&oacute;n: Factory</h4>
+            <p>El patr&oacute;n <strong>Factory</strong> (f&aacute;brica) centraliza la creaci&oacute;n de objetos en un solo lugar. En vez de que cada parte del c&oacute;digo decida con <code>new</code> qu&eacute; objeto crear, le pides a la f&aacute;brica "dame una bebida de tipo X" y ella se encarga de crear la correcta.</p>
+        </div>
+
+        <div class="analogy-box">
+            <h4>&#128049; Analog&iacute;a</h4>
+            <p>Es la <strong>barra del barista</strong>. T&uacute; no entras a la cocina a preparar tu bebida: le dices al barista "un capuchino" y &eacute;l sabe qu&eacute; preparar y c&oacute;mo. Si ma&ntilde;ana agregan un "matcha latte", t&uacute; sigues pidiendo igual; solo el barista (la f&aacute;brica) aprende la nueva receta. El resto del caf&eacute; no cambia.</p>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; Factory de bebidas del Michi Caf&eacute;</h4>
+<pre><code><span class="comment">// Clase base y sus variantes (repaso de herencia, Unidad 7)</span>
+<span class="keyword">abstract class</span> <span class="type">Bebida</span> {
+    <span class="keyword">abstract</span> <span class="type">String</span> <span class="method">preparar</span>();
+}
+
+<span class="keyword">class</span> <span class="type">Espresso</span> <span class="keyword">extends</span> <span class="type">Bebida</span> {
+    <span class="type">String</span> <span class="method">preparar</span>() { <span class="keyword">return</span> <span class="string">"Espresso corto y fuerte"</span>; }
+}
+
+<span class="keyword">class</span> <span class="type">Capuchino</span> <span class="keyword">extends</span> <span class="type">Bebida</span> {
+    <span class="type">String</span> <span class="method">preparar</span>() { <span class="keyword">return</span> <span class="string">"Capuchino con espuma"</span>; }
+}
+
+<span class="comment">// La f&aacute;brica: decide qu&eacute; objeto crear seg&uacute;n lo que le pidas</span>
+<span class="keyword">class</span> <span class="type">FabricaBebidas</span> {
+    <span class="keyword">public static</span> <span class="type">Bebida</span> <span class="method">crear</span>(<span class="type">String</span> tipo) {
+        <span class="keyword">switch</span> (tipo) {
+            <span class="keyword">case</span> <span class="string">"espresso"</span>:  <span class="keyword">return</span> <span class="keyword">new</span> <span class="type">Espresso</span>();
+            <span class="keyword">case</span> <span class="string">"capuchino"</span>: <span class="keyword">return</span> <span class="keyword">new</span> <span class="type">Capuchino</span>();
+            <span class="keyword">default</span>: <span class="keyword">throw new</span> <span class="type">IllegalArgumentException</span>(<span class="string">"No conocemos: "</span> + tipo);
+        }
+    }
+}</code></pre>
+            <p>Uso: el cliente pide por nombre, sin saber qu&eacute; clase concreta se crea.</p>
+<pre><code><span class="type">Bebida</span> pedido = FabricaBebidas.crear(<span class="string">"capuchino"</span>);
+System.out.println(pedido.preparar());  <span class="comment">// Capuchino con espuma</span></code></pre>
+            <p><strong>Ventaja:</strong> si ma&ntilde;ana agregas <code>Matcha</code>, solo tocas la f&aacute;brica. Todo el c&oacute;digo que pide bebidas sigue igual.</p>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 4: BUILDER -->
+        <!-- ============================================ -->
+        <h2 id="builder">24.4 Builder: Construir Paso a Paso</h2>
+
+        <div class="concept-box">
+            <h4>&#128196; Definici&oacute;n: Builder</h4>
+            <p>El patr&oacute;n <strong>Builder</strong> (constructor) sirve para crear objetos que tienen muchas partes, algunas opcionales. En vez de un constructor enorme con 8 par&aacute;metros, vas armando el objeto <em>paso a paso</em> con m&eacute;todos legibles y al final llamas a <code>build()</code>.</p>
+        </div>
+
+        <div class="warning-box">
+            <h4>&#9888;&#65039; El problema que resuelve</h4>
+            <p>Sin Builder, crear una bebida personalizada se ver&iacute;a as&iacute;:</p>
+<pre><code><span class="comment">// &iquest;Qu&eacute; significa cada valor? Ilegible y f&aacute;cil de equivocar</span>
+<span class="keyword">new</span> <span class="type">BebidaPersonalizada</span>(<span class="string">"Latte"</span>, <span class="string">"grande"</span>, <span class="keyword">true</span>, <span class="keyword">false</span>, <span class="number">2</span>, <span class="keyword">true</span>);</code></pre>
+            <p>&iquest;Ese <code>true, false, 2, true</code> qu&eacute; era? &iquest;Doble shot? &iquest;Sin az&uacute;car? Nadie lo sabe sin ir al constructor. El Builder resuelve justo esto.</p>
+        </div>
+
+        <div class="analogy-box">
+            <h4>&#128049; Analog&iacute;a</h4>
+            <p>Es como <strong>armar tu bebida en el mostrador</strong>: "tama&ntilde;o grande... con leche de avena... doble shot... sin az&uacute;car... y ya, sirve". Cada elecci&oacute;n es un paso claro con nombre, y al final dices "listo". El Builder es exactamente eso en c&oacute;digo.</p>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; Builder para una bebida personalizada</h4>
+<pre><code><span class="keyword">public class</span> <span class="type">Bebida</span> {
+    <span class="comment">// Los datos finales del objeto (no cambian una vez creado)</span>
+    <span class="keyword">private final</span> <span class="type">String</span> nombre;
+    <span class="keyword">private final</span> <span class="type">String</span> tama&ntilde;o;
+    <span class="keyword">private final boolean</span> dobleShot;
+    <span class="keyword">private final boolean</span> conAzucar;
+
+    <span class="comment">// Constructor privado: solo el Builder lo usa</span>
+    <span class="keyword">private</span> <span class="type">Bebida</span>(<span class="type">Builder</span> b) {
+        <span class="keyword">this</span>.nombre = b.nombre;
+        <span class="keyword">this</span>.tama&ntilde;o = b.tama&ntilde;o;
+        <span class="keyword">this</span>.dobleShot = b.dobleShot;
+        <span class="keyword">this</span>.conAzucar = b.conAzucar;
+    }
+
+    <span class="keyword">public</span> <span class="type">String</span> <span class="method">describir</span>() {
+        <span class="keyword">return</span> nombre + <span class="string">" ("</span> + tama&ntilde;o + <span class="string">")"</span>
+            + (dobleShot ? <span class="string">" doble shot"</span> : <span class="string">""</span>)
+            + (conAzucar ? <span class="string">" con az&uacute;car"</span> : <span class="string">" sin az&uacute;car"</span>);
+    }
+
+    <span class="comment">// El Builder: una clase interna que arma la Bebida paso a paso</span>
+    <span class="keyword">public static class</span> <span class="type">Builder</span> {
+        <span class="keyword">private</span> <span class="type">String</span> nombre;
+        <span class="keyword">private</span> <span class="type">String</span> tama&ntilde;o = <span class="string">"mediano"</span>;  <span class="comment">// valor por defecto</span>
+        <span class="keyword">private boolean</span> dobleShot = <span class="keyword">false</span>;
+        <span class="keyword">private boolean</span> conAzucar = <span class="keyword">true</span>;
+
+        <span class="comment">// Cada m&eacute;todo configura un dato y DEVUELVE el propio builder</span>
+        <span class="comment">// (por eso se pueden encadenar las llamadas)</span>
+        <span class="keyword">public</span> <span class="type">Builder</span> <span class="method">nombre</span>(<span class="type">String</span> n) { <span class="keyword">this</span>.nombre = n; <span class="keyword">return this</span>; }
+        <span class="keyword">public</span> <span class="type">Builder</span> <span class="method">tama&ntilde;o</span>(<span class="type">String</span> t) { <span class="keyword">this</span>.tama&ntilde;o = t; <span class="keyword">return this</span>; }
+        <span class="keyword">public</span> <span class="type">Builder</span> <span class="method">dobleShot</span>() { <span class="keyword">this</span>.dobleShot = <span class="keyword">true</span>; <span class="keyword">return this</span>; }
+        <span class="keyword">public</span> <span class="type">Builder</span> <span class="method">sinAzucar</span>() { <span class="keyword">this</span>.conAzucar = <span class="keyword">false</span>; <span class="keyword">return this</span>; }
+
+        <span class="comment">// build() construye el objeto final</span>
+        <span class="keyword">public</span> <span class="type">Bebida</span> <span class="method">build</span>() { <span class="keyword">return new</span> <span class="type">Bebida</span>(<span class="keyword">this</span>); }
+    }
+}</code></pre>
+            <p>Uso: legible como una frase, y solo pones lo que necesitas.</p>
+<pre><code><span class="type">Bebida</span> pedido = <span class="keyword">new</span> <span class="type">Bebida</span>.<span class="type">Builder</span>()
+        .nombre(<span class="string">"Latte"</span>)
+        .tama&ntilde;o(<span class="string">"grande"</span>)
+        .dobleShot()
+        .sinAzucar()
+        .build();
+
+System.out.println(pedido.describir());
+<span class="comment">// Latte (grande) doble shot sin az&uacute;car</span></code></pre>
+        </div>
+
+        <div class="info-box">
+            <h4>&#128161; &iquest;Por qu&eacute; cada m&eacute;todo hace <code>return this</code>?</h4>
+            <p>Devolver <code>this</code> (el propio builder) es lo que permite <strong>encadenar</strong> las llamadas una tras otra con puntos: <code>.nombre(...).tama&ntilde;o(...).build()</code>. A esto se le llama <em>interfaz fluida</em> (fluent), porque se lee casi como una oraci&oacute;n.</p>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 5: CUÁNDO USAR -->
+        <!-- ============================================ -->
+        <h2 id="cuando">24.5 Cu&aacute;ndo Usar Cada Uno</h2>
+
+        <div class="concept-box">
+            <h4>&#128196; Gu&iacute;a r&aacute;pida</h4>
+            <table>
+                <thead>
+                    <tr><th>Patr&oacute;n</th><th>&Uacute;salo cuando...</th><th>Ejemplo</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td><strong>Singleton</strong></td><td>Solo debe existir UN objeto en todo el programa</td><td>La caja, la config, el log</td></tr>
+                    <tr><td><strong>Factory</strong></td><td>Quieres crear objetos sin decidir la clase exacta en cada lugar</td><td>Crear bebidas por nombre</td></tr>
+                    <tr><td><strong>Builder</strong></td><td>El objeto tiene muchas partes, varias opcionales</td><td>Bebida personalizada</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="diagram">
+            <h4>Los tres patrones de esta unidad</h4>
+            <div class="diagram-row">
+                <div class="diagram-box"><strong>Singleton</strong><br><small>uno solo</small></div>
+                <div class="diagram-box secondary"><strong>Factory</strong><br><small>crea por ti</small></div>
+                <div class="diagram-box accent"><strong>Builder</strong><br><small>paso a paso</small></div>
+            </div>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 6: EJERCICIO -->
+        <!-- ============================================ -->
+        <h2 id="ejercicio">24.6 Ejercicio Integrador</h2>
+
+        <div class="example-box">
+            <h4>&#127919; Programa: los tres patrones juntos</h4>
+<pre><code><span class="keyword">public class</span> <span class="type">MichiCafePatrones</span> {
+
+    <span class="comment">// --- SINGLETON: la caja &uacute;nica ---</span>
+    <span class="keyword">static class</span> <span class="type">Caja</span> {
+        <span class="keyword">private static</span> <span class="type">Caja</span> instancia;
+        <span class="keyword">private double</span> total = <span class="number">0</span>;
+        <span class="keyword">private</span> <span class="type">Caja</span>() { }
+        <span class="keyword">static</span> <span class="type">Caja</span> <span class="method">get</span>() {
+            <span class="keyword">if</span> (instancia == <span class="keyword">null</span>) instancia = <span class="keyword">new</span> <span class="type">Caja</span>();
+            <span class="keyword">return</span> instancia;
+        }
+        <span class="keyword">void</span> <span class="method">cobrar</span>(<span class="type">double</span> m) { total += m; }
+        <span class="keyword">double</span> <span class="method">getTotal</span>() { <span class="keyword">return</span> total; }
+    }
+
+    <span class="comment">// --- BUILDER: bebida personalizada ---</span>
+    <span class="keyword">static class</span> <span class="type">Bebida</span> {
+        <span class="type">String</span> nombre, tama&ntilde;o;
+        <span class="keyword">double</span> precio;
+        <span class="keyword">private</span> <span class="type">Bebida</span>(<span class="type">Builder</span> b) {
+            nombre = b.nombre; tama&ntilde;o = b.tama&ntilde;o; precio = b.precio;
+        }
+        <span class="keyword">static class</span> <span class="type">Builder</span> {
+            <span class="type">String</span> nombre, tama&ntilde;o = <span class="string">"mediano"</span>;
+            <span class="keyword">double</span> precio;
+            <span class="type">Builder</span> <span class="method">nombre</span>(<span class="type">String</span> n) { nombre = n; <span class="keyword">return this</span>; }
+            <span class="type">Builder</span> <span class="method">tama&ntilde;o</span>(<span class="type">String</span> t) { tama&ntilde;o = t; <span class="keyword">return this</span>; }
+            <span class="type">Builder</span> <span class="method">precio</span>(<span class="type">double</span> p) { precio = p; <span class="keyword">return this</span>; }
+            <span class="type">Bebida</span> <span class="method">build</span>() { <span class="keyword">return new</span> <span class="type">Bebida</span>(<span class="keyword">this</span>); }
+        }
+    }
+
+    <span class="comment">// --- FACTORY: crea bebidas base por nombre ---</span>
+    <span class="keyword">static class</span> <span class="type">Fabrica</span> {
+        <span class="keyword">static</span> <span class="type">Bebida</span> <span class="method">crear</span>(<span class="type">String</span> tipo) {
+            <span class="keyword">switch</span> (tipo) {
+                <span class="keyword">case</span> <span class="string">"espresso"</span>:
+                    <span class="keyword">return new</span> <span class="type">Bebida</span>.<span class="type">Builder</span>().nombre(<span class="string">"Espresso"</span>).precio(<span class="number">35</span>).build();
+                <span class="keyword">case</span> <span class="string">"latte"</span>:
+                    <span class="keyword">return new</span> <span class="type">Bebida</span>.<span class="type">Builder</span>().nombre(<span class="string">"Latte"</span>).tama&ntilde;o(<span class="string">"grande"</span>).precio(<span class="number">55</span>).build();
+                <span class="keyword">default</span>:
+                    <span class="keyword">throw new</span> <span class="type">IllegalArgumentException</span>(<span class="string">"No existe: "</span> + tipo);
+            }
+        }
+    }
+
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) {
+        <span class="comment">// Daniel y Sof&iacute;a hacen pedidos; todo pasa por la misma caja</span>
+        <span class="type">Bebida</span> pedidoDaniel = Fabrica.crear(<span class="string">"latte"</span>);
+        <span class="type">Bebida</span> pedidoSofia = Fabrica.crear(<span class="string">"espresso"</span>);
+
+        Caja.get().cobrar(pedidoDaniel.precio);
+        Caja.get().cobrar(pedidoSofia.precio);
+
+        System.out.println(<span class="string">"Daniel pidi&oacute;: "</span> + pedidoDaniel.nombre
+            + <span class="string">" ("</span> + pedidoDaniel.tama&ntilde;o + <span class="string">") $"</span> + pedidoDaniel.precio);
+        System.out.println(<span class="string">"Sof&iacute;a pidi&oacute;: "</span> + pedidoSofia.nombre
+            + <span class="string">" ("</span> + pedidoSofia.tama&ntilde;o + <span class="string">") $"</span> + pedidoSofia.precio);
+        System.out.println(<span class="string">"Total en caja: $"</span> + Caja.get().getTotal());
+    }
+}</code></pre>
+            <p><strong>Salida:</strong></p>
+<pre><code>Daniel pidi&oacute;: Latte (grande) $55.0
+Sof&iacute;a pidi&oacute;: Espresso (mediano) $35.0
+Total en caja: $90.0</code></pre>
+            <p>Fíjate c&oacute;mo los tres patrones cooperan: la <strong>Factory</strong> crea las bebidas, cada una armada con un <strong>Builder</strong>, y todos los cobros van a la &uacute;nica <strong>Caja</strong> (Singleton).</p>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- MINI QUIZ -->
+        <!-- ============================================ -->
+        <h2>&#128221; Mini Quiz - Unidad 24</h2>
+        <p>Comprueba tu comprensi&oacute;n antes de avanzar.</p>
+
+        <div id="quiz24" class="quiz-mini">
+            <div class="question" data-correct="b">
+                <h4><span class="q-number">1</span>&iquest;Qu&eacute; garantiza el patr&oacute;n Singleton?</h4>
+                <label><input type="radio" name="u24q1" value="a"> Que la clase tenga muchos m&eacute;todos</label>
+                <label><input type="radio" name="u24q1" value="b"> Que exista una &uacute;nica instancia de la clase en todo el programa</label>
+                <label><input type="radio" name="u24q1" value="c"> Que el objeto se cree m&aacute;s r&aacute;pido</label>
+                <div class="feedback"></div>
+            </div>
+
+            <div class="question" data-correct="c">
+                <h4><span class="q-number">2</span>&iquest;Qu&eacute; tiene de especial el constructor en un Singleton?</h4>
+                <label><input type="radio" name="u24q2" value="a"> Es p&uacute;blico y recibe muchos par&aacute;metros</label>
+                <label><input type="radio" name="u24q2" value="b"> No existe</label>
+                <label><input type="radio" name="u24q2" value="c"> Es privado, para que nadie pueda crear objetos con new desde fuera</label>
+                <div class="feedback"></div>
+            </div>
+
+            <div class="question" data-correct="a">
+                <h4><span class="q-number">3</span>&iquest;Para qu&eacute; sirve el patr&oacute;n Factory?</h4>
+                <label><input type="radio" name="u24q3" value="a"> Para centralizar la creaci&oacute;n de objetos en un solo lugar</label>
+                <label><input type="radio" name="u24q3" value="b"> Para conectarse a la base de datos</label>
+                <label><input type="radio" name="u24q3" value="c"> Para eliminar objetos de memoria</label>
+                <div class="feedback"></div>
+            </div>
+
+            <div class="question" data-correct="c">
+                <h4><span class="q-number">4</span>&iquest;Cu&aacute;ndo conviene usar el patr&oacute;n Builder?</h4>
+                <label><input type="radio" name="u24q4" value="a"> Cuando el objeto no tiene atributos</label>
+                <label><input type="radio" name="u24q4" value="b"> Cuando quieres una sola instancia</label>
+                <label><input type="radio" name="u24q4" value="c"> Cuando el objeto tiene muchas partes, varias de ellas opcionales</label>
+                <div class="feedback"></div>
+            </div>
+
+            <div style="text-align: center; margin: 1.5rem 0;">
+                <button onclick="checkMiniQuiz('quiz24')" style="padding: 0.7rem 1.5rem; background: #e65100; color: white; border: none; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer;">&#128203; Ver Resultados</button>
+                <button onclick="resetMiniQuiz('quiz24')" style="padding: 0.7rem 1.5rem; background: #616161; color: white; border: none; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; margin-left: 0.5rem;">&#128260; Reintentar</button>
+            </div>
+            <div class="mini-quiz-result" id="quiz24-result" style="display:none; text-align:center; padding:1rem; background:#fff3e0; border-radius:8px; font-weight:600; margin-bottom:1rem;"></div>
+        </div>
+
+        <!-- Navegación -->
+        <div class="page-nav">
+            <a href="unidad23.html">&larr; Unidad 23: Anotaciones</a>
+            <a href="unidad25.html">Unidad 25: Testing con JUnit &rarr;</a>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <p>Unidad 24 &mdash; Patrones de Dise&ntilde;o | <a href="index.html">Volver al &iacute;ndice</a></p>
+    </footer>
+
+    <script>
+    function checkMiniQuiz(quizId) {
+        const container = document.getElementById(quizId);
+        const questions = container.querySelectorAll('.question');
+        let correct = 0;
+        const total = questions.length;
+        questions.forEach((q) => {
+            const correctAnswer = q.dataset.correct;
+            const name = q.querySelector('input[type="radio"]').name;
+            const selected = document.querySelector(`input[name="${name}"]:checked`);
+            const feedback = q.querySelector('.feedback');
+            q.style.borderLeft = '';
+            feedback.style.display = 'none';
+            if (selected && selected.value === correctAnswer) {
+                correct++;
+                q.style.borderLeft = '4px solid #2e7d32';
+                feedback.textContent = '\u2713 \u00a1Correcto!';
+                feedback.style.display = 'block';
+                feedback.style.color = '#1b5e20';
+                feedback.style.background = '#e8f5e9';
+                feedback.style.padding = '0.5rem 1rem';
+                feedback.style.borderRadius = '6px';
+                feedback.style.marginTop = '0.5rem';
+            } else {
+                q.style.borderLeft = '4px solid #c62828';
+                feedback.textContent = '\u2717 Incorrecto. Revisa el tema arriba.';
+                feedback.style.display = 'block';
+                feedback.style.color = '#b71c1c';
+                feedback.style.background = '#ffebee';
+                feedback.style.padding = '0.5rem 1rem';
+                feedback.style.borderRadius = '6px';
+                feedback.style.marginTop = '0.5rem';
+            }
+        });
+        const resultEl = document.getElementById(quizId + '-result');
+        resultEl.style.display = 'block';
+        resultEl.textContent = `Resultado: ${correct} de ${total} correctas`;
+        if (correct === total) { resultEl.style.background = '#e8f5e9'; resultEl.textContent += ' \uD83C\uDF89 \u00a1Perfecto!'; }
+        else if (correct >= total / 2) { resultEl.style.background = '#fff3e0'; resultEl.textContent += ' \uD83D\uDC4D \u00a1Buen intento!'; }
+        else { resultEl.style.background = '#fffde7'; resultEl.textContent += ' \uD83D\uDCD6 Repasa el material e intenta de nuevo.'; }
+    }
+    function resetMiniQuiz(quizId) {
+        const container = document.getElementById(quizId);
+        container.querySelectorAll('input[type="radio"]').forEach(r => r.checked = false);
+        container.querySelectorAll('.question').forEach(q => { q.style.borderLeft = ''; q.querySelector('.feedback').style.display = 'none'; });
+        document.getElementById(quizId + '-result').style.display = 'none';
+    }
+    </script>
+    <script src="nav.js"></script>
+</body>
+</html>

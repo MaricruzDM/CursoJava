@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unidad 16 - Streams | Java desde Cero</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="main-nav"></div>
+
+    <main class="main-content">
+        <span class="level-badge">Nivel 3: Avanzado</span>
+        <h1>Unidad 16: Streams &mdash; Filtrar, Transformar y Procesar Colecciones</h1>
+
+        <div class="toc">
+            <h4>&#128203; Contenido de esta unidad</h4>
+            <ol>
+                <li><a href="#que-es">&iquest;Qu&eacute; es un Stream?</a></li>
+                <li><a href="#crear">C&oacute;mo crear un Stream</a></li>
+                <li><a href="#filter">filter() &mdash; Filtrar elementos</a></li>
+                <li><a href="#map">map() &mdash; Transformar elementos</a></li>
+                <li><a href="#foreach">forEach() &mdash; Hacer algo con cada elemento</a></li>
+                <li><a href="#collect">collect() &mdash; Convertir el resultado a lista</a></li>
+                <li><a href="#otros">Otros m&eacute;todos &uacute;tiles (sorted, count, reduce)</a></li>
+                <li><a href="#encadenar">Encadenar operaciones (pipeline)</a></li>
+                <li><a href="#objetos">Streams con objetos propios</a></li>
+                <li><a href="#ejercicio">Ejercicio integrador</a></li>
+            </ol>
+        </div>
+
+        <p>En la unidad anterior aprendiste lambdas: funciones cortas que pasas como datos. Ahora vas a usarlas con <strong>Streams</strong>, la herramienta m&aacute;s poderosa de Java moderno para procesar colecciones de datos. En vez de escribir ciclos for con if, describes <strong>qu&eacute; quieres hacer</strong> y Java se encarga del c&oacute;mo.</p>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 1: ¿QUÉ ES UN STREAM? -->
+        <!-- ============================================ -->
+        <h2 id="que-es">16.1 &iquest;Qu&eacute; es un Stream?</h2>
+
+        <div class="concept-box">
+            <h4>&#128196; Definici&oacute;n</h4>
+            <p>Un <strong>Stream</strong> es una secuencia de elementos que se procesan uno por uno a trav&eacute;s de una <strong>cadena de operaciones</strong> (filtrar, transformar, contar, etc.). No almacena datos &mdash; los toma de una fuente (como un ArrayList) y los pasa por un "tubo" de operaciones.</p>
+            <p>Piensa en un Stream como una <strong>l&iacute;nea de ensamblaje</strong>: los datos entran por un extremo, pasan por varias estaciones (operaciones), y al final sale el resultado.</p>
+        </div>
+
+        <div class="analogy-box">
+            <h4>&#128049; Analog&iacute;a: La l&iacute;nea de producci&oacute;n del Michi Caf&eacute;</h4>
+            <p>Imagina que tienes una bandeja con 10 pedidos escritos en papelitos. Quieres:</p>
+            <ol>
+                <li><strong>Filtrar:</strong> Quedarte solo con los que son bebidas calientes</li>
+                <li><strong>Transformar:</strong> Calcular el precio con IVA de cada uno</li>
+                <li><strong>Recoger:</strong> Poner los resultados en una nueva bandeja</li>
+            </ol>
+            <p>Eso es un Stream: tomas una colecci&oacute;n, la pasas por operaciones, y obtienes el resultado. Los papelitos originales <strong>no se modifican</strong>.</p>
+        </div>
+
+        <div class="warning-box">
+            <h4>&#9888;&#65039; Stream NO es lo mismo que ArrayList</h4>
+            <ul>
+                <li><strong>ArrayList:</strong> Almacena datos. Puedes agregar, quitar, acceder por &iacute;ndice.</li>
+                <li><strong>Stream:</strong> Procesa datos. No almacena nada. Se usa una vez y se descarta.</li>
+            </ul>
+            <p>Un Stream se crea A PARTIR de un ArrayList (u otra colecci&oacute;n) para procesarlo, pero el ArrayList original no cambia.</p>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 2: CREAR UN STREAM -->
+        <!-- ============================================ -->
+        <h2 id="crear">16.2 C&oacute;mo Crear un Stream</h2>
+
+        <div class="concept-box">
+            <h4>&#128196; Sintaxis</h4>
+<pre><code><span class="comment">// A partir de un ArrayList (la forma m&aacute;s com&uacute;n)</span>
+<span class="type">ArrayList</span>&lt;<span class="type">String</span>&gt; bebidas = <span class="keyword">new</span> <span class="type">ArrayList</span>&lt;&gt;();
+bebidas.add(<span class="string">"Latte"</span>);
+bebidas.add(<span class="string">"Espresso"</span>);
+
+bebidas.stream()  <span class="comment">// Crea un Stream a partir de la lista</span>
+    .operacion1()  <span class="comment">// Primera operaci&oacute;n</span>
+    .operacion2()  <span class="comment">// Segunda operaci&oacute;n</span>
+    .operacionFinal();  <span class="comment">// Operaci&oacute;n terminal (produce el resultado)</span></code></pre>
+            <p>El m&eacute;todo <code>.stream()</code> convierte cualquier colecci&oacute;n en un Stream. A partir de ah&iacute;, encadenas operaciones con puntos.</p>
+        </div>
+
+        <div class="info-box">
+            <h4>&#128161; Dos tipos de operaciones</h4>
+            <table>
+                <thead>
+                    <tr><th>Tipo</th><th>Qu&eacute; hace</th><th>Ejemplos</th><th>&iquest;Produce resultado final?</th></tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Intermedia</strong></td>
+                        <td>Transforma el stream y devuelve otro stream</td>
+                        <td><code>filter()</code>, <code>map()</code>, <code>sorted()</code></td>
+                        <td>No (se pueden encadenar)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Terminal</strong></td>
+                        <td>Produce un resultado y cierra el stream</td>
+                        <td><code>forEach()</code>, <code>collect()</code>, <code>count()</code></td>
+                        <td>S&iacute; (siempre va al final)</td>
+                    </tr>
+                </tbody>
+            </table>
+            <p>Un stream siempre termina con UNA operaci&oacute;n terminal. Sin ella, no pasa nada (el stream no se ejecuta).</p>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 3: FILTER -->
+        <!-- ============================================ -->
+        <h2 id="filter">16.3 filter() &mdash; Filtrar Elementos</h2>
+
+        <div class="concept-box">
+            <h4>&#128196; Definici&oacute;n</h4>
+            <p><code>filter()</code> recibe un <strong>Predicate</strong> (Unidad 15) y deja pasar solo los elementos que cumplen la condici&oacute;n (devuelven <code>true</code>). Los que no cumplen, se descartan.</p>
+<pre><code>.filter(elemento -&gt; condicion)</code></pre>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; Filtrar bebidas que empiezan con "L"</h4>
+<pre><code><span class="keyword">import</span> java.util.ArrayList;
+<span class="keyword">import</span> java.util.stream.Collectors;
+
+<span class="type">ArrayList</span>&lt;<span class="type">String</span>&gt; menu = <span class="keyword">new</span> <span class="type">ArrayList</span>&lt;&gt;();
+menu.add(<span class="string">"Espresso"</span>);
+menu.add(<span class="string">"Latte"</span>);
+menu.add(<span class="string">"Latte Vainilla"</span>);
+menu.add(<span class="string">"Mocha"</span>);
+menu.add(<span class="string">"Latte Caramelo"</span>);
+
+<span class="comment">// Filtrar: solo las que empiezan con "Latte"</span>
+menu.stream()
+    .filter(bebida -&gt; bebida.startsWith(<span class="string">"Latte"</span>))
+    .forEach(bebida -&gt; System.out.println(<span class="string">"  "</span> + bebida));
+
+<span class="comment">// Salida:</span>
+<span class="comment">//   Latte</span>
+<span class="comment">//   Latte Vainilla</span>
+<span class="comment">//   Latte Caramelo</span></code></pre>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; Filtrar precios mayores a $50</h4>
+<pre><code><span class="type">ArrayList</span>&lt;<span class="type">Double</span>&gt; precios = <span class="keyword">new</span> <span class="type">ArrayList</span>&lt;&gt;();
+precios.add(<span class="number">40.0</span>);
+precios.add(<span class="number">55.0</span>);
+precios.add(<span class="number">50.0</span>);
+precios.add(<span class="number">60.0</span>);
+precios.add(<span class="number">35.0</span>);
+
+<span class="comment">// Filtrar precios mayores a 50</span>
+precios.stream()
+    .filter(p -&gt; p &gt; <span class="number">50</span>)
+    .forEach(p -&gt; System.out.println(<span class="string">"Caro: $"</span> + p));
+
+<span class="comment">// Salida:</span>
+<span class="comment">// Caro: $55.0</span>
+<span class="comment">// Caro: $60.0</span></code></pre>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 4: MAP -->
+        <!-- ============================================ -->
+        <h2 id="map">16.4 map() &mdash; Transformar Elementos</h2>
+
+        <div class="concept-box">
+            <h4>&#128196; Definici&oacute;n</h4>
+            <p><code>map()</code> recibe una <strong>Function</strong> (Unidad 15) y transforma cada elemento en otra cosa. El stream resultante tiene los elementos transformados.</p>
+<pre><code>.map(elemento -&gt; transformacion)</code></pre>
+            <p><strong>Importante:</strong> <code>map()</code> NO modifica la lista original. Crea un nuevo stream con los valores transformados.</p>
+        </div>
+
+        <div class="analogy-box">
+            <h4>&#128049; Analog&iacute;a</h4>
+            <p><code>map()</code> es como una estaci&oacute;n en la l&iacute;nea de ensamblaje que <strong>transforma</strong> cada pieza: entra un grano de caf&eacute;, sale un espresso. Entra un precio sin IVA, sale un precio con IVA.</p>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; Transformar precios: aplicar IVA a todos</h4>
+<pre><code><span class="type">ArrayList</span>&lt;<span class="type">Double</span>&gt; precios = <span class="keyword">new</span> <span class="type">ArrayList</span>&lt;&gt;();
+precios.add(<span class="number">40.0</span>);
+precios.add(<span class="number">55.0</span>);
+precios.add(<span class="number">50.0</span>);
+
+<span class="comment">// map: multiplicar cada precio por 1.16</span>
+precios.stream()
+    .map(precio -&gt; precio * <span class="number">1.16</span>)
+    .forEach(precioIVA -&gt; System.out.println(String.format(<span class="string">"$%.2f"</span>, precioIVA)));
+
+<span class="comment">// Salida:</span>
+<span class="comment">// $46.40</span>
+<span class="comment">// $63.80</span>
+<span class="comment">// $58.00</span></code></pre>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; Transformar textos: a may&uacute;sculas</h4>
+<pre><code><span class="type">ArrayList</span>&lt;<span class="type">String</span>&gt; bebidas = <span class="keyword">new</span> <span class="type">ArrayList</span>&lt;&gt;();
+bebidas.add(<span class="string">"latte"</span>);
+bebidas.add(<span class="string">"espresso"</span>);
+bebidas.add(<span class="string">"mocha"</span>);
+
+<span class="comment">// map: convertir cada String a may&uacute;sculas</span>
+bebidas.stream()
+    .map(b -&gt; b.toUpperCase())
+    .forEach(b -&gt; System.out.println(b));
+
+<span class="comment">// Salida: LATTE, ESPRESSO, MOCHA</span>
+
+<span class="comment">// map: extraer solo la longitud de cada nombre</span>
+bebidas.stream()
+    .map(b -&gt; b.length())
+    .forEach(len -&gt; System.out.println(<span class="string">"Longitud: "</span> + len));
+
+<span class="comment">// Salida: Longitud: 5, Longitud: 8, Longitud: 5</span></code></pre>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 5: FOREACH -->
+        <!-- ============================================ -->
+        <h2 id="foreach">16.5 forEach() &mdash; Hacer Algo con Cada Elemento</h2>
+
+        <div class="concept-box">
+            <h4>&#128196; Definici&oacute;n</h4>
+            <p><code>forEach()</code> es una <strong>operaci&oacute;n terminal</strong> que recibe un <strong>Consumer</strong> (Unidad 15) y ejecuta una acci&oacute;n con cada elemento. No devuelve nada &mdash; solo hace algo (imprimir, guardar, etc.).</p>
+<pre><code>.forEach(elemento -&gt; accion)</code></pre>
+            <p>Ya la has visto en los ejemplos anteriores. Es la forma m&aacute;s com&uacute;n de "consumir" un stream cuando solo quieres ejecutar algo por cada elemento.</p>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 6: COLLECT -->
+        <!-- ============================================ -->
+        <h2 id="collect">16.6 collect() &mdash; Convertir el Resultado a Lista</h2>
+
+        <div class="concept-box">
+            <h4>&#128196; Definici&oacute;n</h4>
+            <p><code>collect()</code> es una operaci&oacute;n terminal que <strong>recoge</strong> todos los elementos del stream y los pone en una nueva colecci&oacute;n (generalmente un ArrayList). Es la forma de "guardar" el resultado de un stream en una variable.</p>
+<pre><code><span class="keyword">import</span> java.util.stream.Collectors;
+
+<span class="comment">// Guardar el resultado filtrado en un nuevo ArrayList</span>
+<span class="type">ArrayList</span>&lt;<span class="type">String</span>&gt; resultado = menu.stream()
+    .filter(b -&gt; b.startsWith(<span class="string">"Latte"</span>))
+    .collect(Collectors.toCollection(<span class="type">ArrayList</span>::<span class="keyword">new</span>));</code></pre>
+        </div>
+
+        <div class="info-box">
+            <h4>&#128161; &iquest;Qu&eacute; es <code>Collectors.toCollection(ArrayList::new)</code>?</h4>
+            <p>Se lee: <em>"recolecta los elementos en una nueva colecci&oacute;n de tipo ArrayList"</em>. Necesitas importar <code>java.util.stream.Collectors</code>. Tambi&eacute;n puedes usar la forma m&aacute;s corta con <code>List</code>:</p>
+<pre><code><span class="keyword">import</span> java.util.List;
+<span class="keyword">import</span> java.util.stream.Collectors;
+
+<span class="comment">// Forma r&aacute;pida (devuelve un List, no exactamente ArrayList pero funciona igual)</span>
+<span class="type">List</span>&lt;<span class="type">String</span>&gt; resultado = menu.stream()
+    .filter(b -&gt; b.startsWith(<span class="string">"Latte"</span>))
+    .collect(Collectors.toList());</code></pre>
+            <p><code>List</code> es la interfaz padre de ArrayList. En la pr&aacute;ctica funciona igual para leer datos. Lo ver&aacute;s a fondo en la Unidad 18 (Generics).</p>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; Filtrar y guardar en nueva lista</h4>
+<pre><code><span class="keyword">import</span> java.util.ArrayList;
+<span class="keyword">import</span> java.util.List;
+<span class="keyword">import</span> java.util.stream.Collectors;
+
+<span class="type">ArrayList</span>&lt;<span class="type">Double</span>&gt; precios = <span class="keyword">new</span> <span class="type">ArrayList</span>&lt;&gt;();
+precios.add(<span class="number">40.0</span>);
+precios.add(<span class="number">55.0</span>);
+precios.add(<span class="number">50.0</span>);
+precios.add(<span class="number">60.0</span>);
+precios.add(<span class="number">35.0</span>);
+
+<span class="comment">// Obtener solo los precios mayores a 45 en una nueva lista</span>
+<span class="type">List</span>&lt;<span class="type">Double</span>&gt; caros = precios.stream()
+    .filter(p -&gt; p &gt; <span class="number">45</span>)
+    .collect(Collectors.toList());
+
+System.out.println(<span class="string">"Precios caros: "</span> + caros);  <span class="comment">// [55.0, 50.0, 60.0]</span>
+System.out.println(<span class="string">"Original intacto: "</span> + precios);  <span class="comment">// [40.0, 55.0, 50.0, 60.0, 35.0]</span></code></pre>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 7: OTROS MÉTODOS -->
+        <!-- ============================================ -->
+        <h2 id="otros">16.7 Otros M&eacute;todos &Uacute;tiles</h2>
+
+        <h3>sorted() &mdash; Ordenar</h3>
+
+        <div class="example-box">
+            <h4>&#9989; Ordenar alfab&eacute;ticamente y por precio</h4>
+<pre><code><span class="type">ArrayList</span>&lt;<span class="type">String</span>&gt; bebidas = <span class="keyword">new</span> <span class="type">ArrayList</span>&lt;&gt;();
+bebidas.add(<span class="string">"Mocha"</span>);
+bebidas.add(<span class="string">"Americano"</span>);
+bebidas.add(<span class="string">"Espresso"</span>);
+bebidas.add(<span class="string">"Latte"</span>);
+
+<span class="comment">// sorted() sin par&aacute;metros: orden natural (alfab&eacute;tico para Strings)</span>
+bebidas.stream()
+    .sorted()
+    .forEach(b -&gt; System.out.println(<span class="string">"  "</span> + b));
+<span class="comment">// Americano, Espresso, Latte, Mocha</span>
+
+<span class="comment">// sorted() con lambda: orden personalizado (por longitud)</span>
+bebidas.stream()
+    .sorted((a, b) -&gt; a.length() - b.length())
+    .forEach(b -&gt; System.out.println(<span class="string">"  "</span> + b));
+<span class="comment">// Mocha, Latte, Espresso, Americano</span></code></pre>
+        </div>
+
+        <h3>count() &mdash; Contar elementos</h3>
+
+        <div class="example-box">
+            <h4>&#9989; Contar cu&aacute;ntos cumplen una condici&oacute;n</h4>
+<pre><code><span class="type">ArrayList</span>&lt;<span class="type">Double</span>&gt; precios = <span class="keyword">new</span> <span class="type">ArrayList</span>&lt;&gt;();
+precios.add(<span class="number">40.0</span>);
+precios.add(<span class="number">55.0</span>);
+precios.add(<span class="number">50.0</span>);
+precios.add(<span class="number">60.0</span>);
+precios.add(<span class="number">35.0</span>);
+
+<span class="comment">// &iquest;Cu&aacute;ntas bebidas cuestan m&aacute;s de $45?</span>
+<span class="type">long</span> cantidad = precios.stream()
+    .filter(p -&gt; p &gt; <span class="number">45</span>)
+    .count();
+
+System.out.println(<span class="string">"Bebidas caras (&gt;$45): "</span> + cantidad);  <span class="comment">// 3</span></code></pre>
+            <p><strong>Nota:</strong> <code>count()</code> devuelve un <code>long</code> (n&uacute;mero entero grande), no un <code>int</code>. Para la mayor&iacute;a de los casos funciona igual.</p>
+        </div>
+
+        <h3>reduce() &mdash; Acumular/resumir en un solo valor</h3>
+
+        <div class="concept-box">
+            <h4>&#128196; &iquest;Qu&eacute; es reduce?</h4>
+            <p><code>reduce()</code> toma todos los elementos y los <strong>combina en uno solo</strong>: sumar todos, encontrar el mayor, concatenar textos, etc. Recibe un valor inicial y una lambda que dice c&oacute;mo combinar dos elementos.</p>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; Sumar todos los precios</h4>
+<pre><code><span class="type">ArrayList</span>&lt;<span class="type">Double</span>&gt; precios = <span class="keyword">new</span> <span class="type">ArrayList</span>&lt;&gt;();
+precios.add(<span class="number">40.0</span>);
+precios.add(<span class="number">55.0</span>);
+precios.add(<span class="number">50.0</span>);
+precios.add(<span class="number">60.0</span>);
+
+<span class="comment">// reduce: empezar en 0.0, ir sumando cada precio</span>
+<span class="type">double</span> total = precios.stream()
+    .reduce(<span class="number">0.0</span>, (acumulado, precio) -&gt; acumulado + precio);
+
+System.out.println(<span class="string">"Total: $"</span> + total);  <span class="comment">// $205.0</span>
+
+<span class="comment">// Encontrar el mayor precio</span>
+<span class="type">double</span> mayor = precios.stream()
+    .reduce(<span class="number">0.0</span>, (max, precio) -&gt; precio &gt; max ? precio : max);
+
+System.out.println(<span class="string">"M&aacute;s caro: $"</span> + mayor);  <span class="comment">// $60.0</span></code></pre>
+        </div>
+
+        <div class="info-box">
+            <h4>&#128161; &iquest;C&oacute;mo leer reduce?</h4>
+            <p><code>.reduce(0.0, (acumulado, precio) -&gt; acumulado + precio)</code> se lee:</p>
+            <ol>
+                <li>Empieza con 0.0 (valor inicial del acumulador)</li>
+                <li>Para cada precio: suma el acumulado actual + el precio</li>
+                <li>El resultado final es la suma de todos</li>
+            </ol>
+            <p>Es el patr&oacute;n "acumulador" de la Unidad 4 (ciclos), pero en una l&iacute;nea.</p>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 8: ENCADENAR -->
+        <!-- ============================================ -->
+        <h2 id="encadenar">16.8 Encadenar Operaciones (Pipeline)</h2>
+
+        <div class="concept-box">
+            <h4>&#128196; El poder del encadenamiento</h4>
+            <p>La verdadera fuerza de los Streams es <strong>combinar varias operaciones</strong> en una sola cadena fluida. Se lee de arriba a abajo como una receta:</p>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; Pipeline completo: filtrar + transformar + ordenar + recolectar</h4>
+<pre><code><span class="keyword">import</span> java.util.ArrayList;
+<span class="keyword">import</span> java.util.List;
+<span class="keyword">import</span> java.util.stream.Collectors;
+
+<span class="type">ArrayList</span>&lt;<span class="type">Double</span>&gt; precios = <span class="keyword">new</span> <span class="type">ArrayList</span>&lt;&gt;();
+precios.add(<span class="number">40.0</span>);
+precios.add(<span class="number">55.0</span>);
+precios.add(<span class="number">50.0</span>);
+precios.add(<span class="number">60.0</span>);
+precios.add(<span class="number">35.0</span>);
+
+<span class="comment">// Pipeline: precios &gt; $40, aplicar IVA, ordenar de menor a mayor</span>
+<span class="type">List</span>&lt;<span class="type">Double</span>&gt; preciosFinales = precios.stream()
+    .filter(p -&gt; p &gt; <span class="number">40</span>)             <span class="comment">// 1. Solo los &gt; $40</span>
+    .map(p -&gt; p * <span class="number">1.16</span>)             <span class="comment">// 2. Aplicar IVA a cada uno</span>
+    .sorted()                        <span class="comment">// 3. Ordenar de menor a mayor</span>
+    .collect(Collectors.toList());   <span class="comment">// 4. Guardar en nueva lista</span>
+
+System.out.println(<span class="string">"Precios finales: "</span> + preciosFinales);
+<span class="comment">// [58.0, 63.8, 69.6]</span></code></pre>
+            <p><strong>Lecci&oacute;n clave:</strong> Cada operaci&oacute;n intermedia devuelve un nuevo stream, as&iacute; puedes encadenar cuantas quieras. Solo al final pones la operaci&oacute;n terminal.</p>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; Pipeline con Strings: men&uacute; limpio y formateado</h4>
+<pre><code><span class="type">ArrayList</span>&lt;<span class="type">String</span>&gt; entradaSucia = <span class="keyword">new</span> <span class="type">ArrayList</span>&lt;&gt;();
+entradaSucia.add(<span class="string">"  latte  "</span>);
+entradaSucia.add(<span class="string">"ESPRESSO"</span>);
+entradaSucia.add(<span class="string">""</span>);
+entradaSucia.add(<span class="string">"  mocha"</span>);
+entradaSucia.add(<span class="string">"   "</span>);
+entradaSucia.add(<span class="string">"Americano  "</span>);
+
+<span class="comment">// Limpiar, quitar vac&iacute;os, normalizar, ordenar</span>
+<span class="type">List</span>&lt;<span class="type">String</span>&gt; menuLimpio = entradaSucia.stream()
+    .map(b -&gt; b.trim())                       <span class="comment">// 1. Quitar espacios</span>
+    .filter(b -&gt; !b.isEmpty())                 <span class="comment">// 2. Quitar vac&iacute;os</span>
+    .map(b -&gt; b.substring(<span class="number">0</span>,<span class="number">1</span>).toUpperCase() + b.substring(<span class="number">1</span>).toLowerCase())  <span class="comment">// 3. Capitalizar</span>
+    .sorted()                                  <span class="comment">// 4. Ordenar A-Z</span>
+    .collect(Collectors.toList());             <span class="comment">// 5. Guardar</span>
+
+System.out.println(<span class="string">"Men&uacute; limpio: "</span> + menuLimpio);
+<span class="comment">// [Americano, Espresso, Latte, Mocha]</span></code></pre>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 9: CON OBJETOS PROPIOS -->
+        <!-- ============================================ -->
+        <h2 id="objetos">16.9 Streams con Objetos Propios</h2>
+
+        <p>Los Streams brillan especialmente cuando trabajas con listas de objetos. Puedes filtrar por atributos, extraer campos, calcular totales, todo en pocas l&iacute;neas.</p>
+
+        <div class="example-box">
+            <h4>&#9989; Programa: Procesar el men&uacute; del Michi Caf&eacute; con Streams</h4>
+<pre><code><span class="keyword">import</span> java.util.ArrayList;
+<span class="keyword">import</span> java.util.List;
+<span class="keyword">import</span> java.util.stream.Collectors;
+
+<span class="keyword">public class</span> <span class="type">MenuStreams</span> {
+
+    <span class="keyword">static class</span> <span class="type">Bebida</span> {
+        <span class="type">String</span> nombre;
+        <span class="type">double</span> precio;
+        <span class="type">String</span> categoria;
+
+        <span class="type">Bebida</span>(<span class="type">String</span> nombre, <span class="type">double</span> precio, <span class="type">String</span> categoria) {
+            <span class="keyword">this</span>.nombre = nombre;
+            <span class="keyword">this</span>.precio = precio;
+            <span class="keyword">this</span>.categoria = categoria;
+        }
+
+        <span class="keyword">public</span> <span class="type">String</span> <span class="method">toString</span>() {
+            <span class="keyword">return</span> String.format(<span class="string">"%s ($%.0f) [%s]"</span>, nombre, precio, categoria);
+        }
+    }
+
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) {
+        <span class="type">ArrayList</span>&lt;<span class="type">Bebida</span>&gt; menu = <span class="keyword">new</span> <span class="type">ArrayList</span>&lt;&gt;();
+        menu.add(<span class="keyword">new</span> <span class="type">Bebida</span>(<span class="string">"Espresso"</span>, <span class="number">40</span>, <span class="string">"caliente"</span>));
+        menu.add(<span class="keyword">new</span> <span class="type">Bebida</span>(<span class="string">"Latte"</span>, <span class="number">55</span>, <span class="string">"caliente"</span>));
+        menu.add(<span class="keyword">new</span> <span class="type">Bebida</span>(<span class="string">"Frappe"</span>, <span class="number">65</span>, <span class="string">"fria"</span>));
+        menu.add(<span class="keyword">new</span> <span class="type">Bebida</span>(<span class="string">"Mocha"</span>, <span class="number">60</span>, <span class="string">"caliente"</span>));
+        menu.add(<span class="keyword">new</span> <span class="type">Bebida</span>(<span class="string">"T&eacute; Helado"</span>, <span class="number">35</span>, <span class="string">"fria"</span>));
+        menu.add(<span class="keyword">new</span> <span class="type">Bebida</span>(<span class="string">"Americano"</span>, <span class="number">38</span>, <span class="string">"caliente"</span>));
+
+        <span class="comment">// 1. Solo bebidas calientes</span>
+        System.out.println(<span class="string">"=== Bebidas calientes ==="</span>);
+        menu.stream()
+            .filter(b -&gt; b.categoria.equals(<span class="string">"caliente"</span>))
+            .forEach(b -&gt; System.out.println(<span class="string">"  "</span> + b));
+
+        <span class="comment">// 2. Nombres de bebidas baratas (&lt;$50)</span>
+        System.out.println(<span class="string">"\n=== Baratas (&lt;$50) ==="</span>);
+        <span class="type">List</span>&lt;<span class="type">String</span>&gt; baratas = menu.stream()
+            .filter(b -&gt; b.precio &lt; <span class="number">50</span>)
+            .map(b -&gt; b.nombre)           <span class="comment">// Extraer solo el nombre</span>
+            .collect(Collectors.toList());
+        System.out.println(<span class="string">"  "</span> + baratas);
+
+        <span class="comment">// 3. Precio promedio</span>
+        <span class="type">double</span> totalPrecios = menu.stream()
+            .map(b -&gt; b.precio)
+            .reduce(<span class="number">0.0</span>, (sum, p) -&gt; sum + p);
+        <span class="type">double</span> promedio = totalPrecios / menu.size();
+        System.out.println(String.format(<span class="string">"\nPrecio promedio: $%.2f"</span>, promedio));
+
+        <span class="comment">// 4. Beb. calientes ordenadas por precio (cara primero)</span>
+        System.out.println(<span class="string">"\n=== Calientes (cara a barata) ==="</span>);
+        menu.stream()
+            .filter(b -&gt; b.categoria.equals(<span class="string">"caliente"</span>))
+            .sorted((a, b) -&gt; Double.compare(b.precio, a.precio))
+            .forEach(b -&gt; System.out.println(<span class="string">"  "</span> + b));
+
+        <span class="comment">// 5. Contar fr&iacute;as</span>
+        <span class="type">long</span> frias = menu.stream()
+            .filter(b -&gt; b.categoria.equals(<span class="string">"fria"</span>))
+            .count();
+        System.out.println(<span class="string">"\nBebidas fr&iacute;as: "</span> + frias);
+    }
+}</code></pre>
+            <p><strong>Salida:</strong></p>
+<pre><code>=== Bebidas calientes ===
+  Espresso ($40) [caliente]
+  Latte ($55) [caliente]
+  Mocha ($60) [caliente]
+  Americano ($38) [caliente]
+
+=== Baratas (&lt;$50) ===
+  [Espresso, T&eacute; Helado, Americano]
+
+Precio promedio: $48.83
+
+=== Calientes (cara a barata) ===
+  Mocha ($60) [caliente]
+  Latte ($55) [caliente]
+  Espresso ($40) [caliente]
+  Americano ($38) [caliente]
+
+Bebidas fr&iacute;as: 2</code></pre>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 10: EJERCICIO INTEGRADOR -->
+        <!-- ============================================ -->
+        <h2 id="ejercicio">16.10 Ejercicio Integrador</h2>
+
+        <div class="example-box">
+            <h4>&#127919; Programa completo: Reporte de ventas con Streams</h4>
+<pre><code><span class="keyword">import</span> java.util.ArrayList;
+<span class="keyword">import</span> java.util.List;
+<span class="keyword">import</span> java.util.stream.Collectors;
+
+<span class="keyword">public class</span> <span class="type">ReporteVentas</span> {
+
+    <span class="keyword">static class</span> <span class="type">Venta</span> {
+        <span class="type">String</span> bebida;
+        <span class="type">double</span> monto;
+        <span class="type">String</span> turno;  <span class="comment">// "manana" o "tarde"</span>
+
+        <span class="type">Venta</span>(<span class="type">String</span> bebida, <span class="type">double</span> monto, <span class="type">String</span> turno) {
+            <span class="keyword">this</span>.bebida = bebida;
+            <span class="keyword">this</span>.monto = monto;
+            <span class="keyword">this</span>.turno = turno;
+        }
+    }
+
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) {
+        <span class="type">ArrayList</span>&lt;<span class="type">Venta</span>&gt; ventas = <span class="keyword">new</span> <span class="type">ArrayList</span>&lt;&gt;();
+        ventas.add(<span class="keyword">new</span> <span class="type">Venta</span>(<span class="string">"Latte"</span>, <span class="number">55</span>, <span class="string">"manana"</span>));
+        ventas.add(<span class="keyword">new</span> <span class="type">Venta</span>(<span class="string">"Espresso"</span>, <span class="number">40</span>, <span class="string">"manana"</span>));
+        ventas.add(<span class="keyword">new</span> <span class="type">Venta</span>(<span class="string">"Mocha"</span>, <span class="number">60</span>, <span class="string">"tarde"</span>));
+        ventas.add(<span class="keyword">new</span> <span class="type">Venta</span>(<span class="string">"Latte"</span>, <span class="number">55</span>, <span class="string">"tarde"</span>));
+        ventas.add(<span class="keyword">new</span> <span class="type">Venta</span>(<span class="string">"Frappe"</span>, <span class="number">65</span>, <span class="string">"tarde"</span>));
+        ventas.add(<span class="keyword">new</span> <span class="type">Venta</span>(<span class="string">"Espresso"</span>, <span class="number">40</span>, <span class="string">"manana"</span>));
+        ventas.add(<span class="keyword">new</span> <span class="type">Venta</span>(<span class="string">"Americano"</span>, <span class="number">38</span>, <span class="string">"manana"</span>));
+        ventas.add(<span class="keyword">new</span> <span class="type">Venta</span>(<span class="string">"Mocha"</span>, <span class="number">60</span>, <span class="string">"tarde"</span>));
+
+        System.out.println(<span class="string">"=== REPORTE DE VENTAS - MICHI CAF&Eacute; ===\n"</span>);
+
+        <span class="comment">// Total de ventas</span>
+        <span class="type">double</span> totalVentas = ventas.stream()
+            .map(v -&gt; v.monto)
+            .reduce(<span class="number">0.0</span>, (sum, m) -&gt; sum + m);
+        System.out.println(String.format(<span class="string">"Total ventas: $%.2f (%d transacciones)"</span>, totalVentas, ventas.size()));
+
+        <span class="comment">// Ventas por turno</span>
+        <span class="type">double</span> ventasManana = ventas.stream()
+            .filter(v -&gt; v.turno.equals(<span class="string">"manana"</span>))
+            .map(v -&gt; v.monto)
+            .reduce(<span class="number">0.0</span>, (s, m) -&gt; s + m);
+
+        <span class="type">double</span> ventasTarde = ventas.stream()
+            .filter(v -&gt; v.turno.equals(<span class="string">"tarde"</span>))
+            .map(v -&gt; v.monto)
+            .reduce(<span class="number">0.0</span>, (s, m) -&gt; s + m);
+
+        System.out.println(String.format(<span class="string">"  Ma&ntilde;ana: $%.2f"</span>, ventasManana));
+        System.out.println(String.format(<span class="string">"  Tarde:  $%.2f"</span>, ventasTarde));
+
+        <span class="comment">// Bebidas &uacute;nicas vendidas</span>
+        <span class="type">List</span>&lt;<span class="type">String</span>&gt; bebidasUnicas = ventas.stream()
+            .map(v -&gt; v.bebida)
+            .distinct()           <span class="comment">// Quita duplicados</span>
+            .sorted()
+            .collect(Collectors.toList());
+        System.out.println(<span class="string">"\nBebidas vendidas: "</span> + bebidasUnicas);
+
+        <span class="comment">// Top 3 ventas m&aacute;s altas</span>
+        System.out.println(<span class="string">"\nTop 3 ventas m&aacute;s altas:"</span>);
+        ventas.stream()
+            .sorted((a, b) -&gt; Double.compare(b.monto, a.monto))
+            .limit(<span class="number">3</span>)             <span class="comment">// Solo los primeros 3</span>
+            .forEach(v -&gt; System.out.println(String.format(<span class="string">"  %s - $%.0f (%s)"</span>, v.bebida, v.monto, v.turno)));
+
+        <span class="comment">// Promedio de venta</span>
+        <span class="type">double</span> promedio = totalVentas / ventas.size();
+        System.out.println(String.format(<span class="string">"\nVenta promedio: $%.2f"</span>, promedio));
+    }
+}</code></pre>
+            <p><strong>Salida:</strong></p>
+<pre><code>=== REPORTE DE VENTAS - MICHI CAF&Eacute; ===
+
+Total ventas: $413.00 (8 transacciones)
+  Ma&ntilde;ana: $173.00
+  Tarde:  $240.00
+
+Bebidas vendidas: [Americano, Espresso, Frappe, Latte, Mocha]
+
+Top 3 ventas m&aacute;s altas:
+  Frappe - $65 (tarde)
+  Mocha - $60 (tarde)
+  Mocha - $60 (tarde)
+
+Venta promedio: $51.63</code></pre>
+        </div>
+
+        <div class="info-box">
+            <h4>&#128161; M&eacute;todos nuevos usados en el ejercicio</h4>
+            <ul>
+                <li><code>.distinct()</code> &mdash; Quita elementos duplicados del stream</li>
+                <li><code>.limit(n)</code> &mdash; Toma solo los primeros n elementos</li>
+                <li><code>Double.compare(a, b)</code> &mdash; Compara dos doubles de forma segura (mejor que <code>a - b</code> para decimales)</li>
+            </ul>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- MINI QUIZ -->
+        <!-- ============================================ -->
+        <h2>&#128221; Mini Quiz - Unidad 16</h2>
+        <p>Comprueba tu comprensi&oacute;n antes de avanzar.</p>
+
+        <div id="quiz16" class="quiz-mini">
+            <div class="question" data-correct="c">
+                <h4><span class="q-number">1</span>&iquest;Qu&eacute; es un Stream en Java?</h4>
+                <label><input type="radio" name="u16q1" value="a"> Un tipo de ArrayList m&aacute;s r&aacute;pido</label>
+                <label><input type="radio" name="u16q1" value="b"> Una forma de leer archivos</label>
+                <label><input type="radio" name="u16q1" value="c"> Una secuencia de elementos que se procesan a trav&eacute;s de una cadena de operaciones (filtrar, transformar, etc.)</label>
+                <div class="feedback"></div>
+            </div>
+
+            <div class="question" data-correct="a">
+                <h4><span class="q-number">2</span>&iquest;Qu&eacute; hace <code>.filter(x -&gt; x &gt; 50)</code>?</h4>
+                <label><input type="radio" name="u16q2" value="a"> Deja pasar solo los elementos mayores a 50 (descarta el resto)</label>
+                <label><input type="radio" name="u16q2" value="b"> Multiplica cada elemento por 50</label>
+                <label><input type="radio" name="u16q2" value="c"> Cuenta cu&aacute;ntos son mayores a 50</label>
+                <div class="feedback"></div>
+            </div>
+
+            <div class="question" data-correct="b">
+                <h4><span class="q-number">3</span>&iquest;Qu&eacute; hace <code>.map(x -&gt; x * 1.16)</code>?</h4>
+                <label><input type="radio" name="u16q3" value="a"> Filtra los elementos que valen 1.16</label>
+                <label><input type="radio" name="u16q3" value="b"> Transforma cada elemento multiplic&aacute;ndolo por 1.16</label>
+                <label><input type="radio" name="u16q3" value="c"> Cuenta los elementos</label>
+                <div class="feedback"></div>
+            </div>
+
+            <div class="question" data-correct="c">
+                <h4><span class="q-number">4</span>&iquest;Qu&eacute; necesitas al final de un stream para obtener el resultado como lista?</h4>
+                <label><input type="radio" name="u16q4" value="a"> <code>.toList()</code> directamente</label>
+                <label><input type="radio" name="u16q4" value="b"> <code>.finish()</code></label>
+                <label><input type="radio" name="u16q4" value="c"> <code>.collect(Collectors.toList())</code></label>
+                <div class="feedback"></div>
+            </div>
+
+            <div style="text-align: center; margin: 1.5rem 0;">
+                <button onclick="checkMiniQuiz('quiz16')" style="padding: 0.7rem 1.5rem; background: #e65100; color: white; border: none; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer;">&#128203; Ver Resultados</button>
+                <button onclick="resetMiniQuiz('quiz16')" style="padding: 0.7rem 1.5rem; background: #616161; color: white; border: none; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; margin-left: 0.5rem;">&#128260; Reintentar</button>
+            </div>
+            <div class="mini-quiz-result" id="quiz16-result" style="display:none; text-align:center; padding:1rem; background:#fff3e0; border-radius:8px; font-weight:600; margin-bottom:1rem;"></div>
+        </div>
+
+        <!-- Navegación -->
+        <div class="page-nav">
+            <a href="unidad15.html">&larr; Unidad 15: Lambdas</a>
+            <a href="unidad17.html">Unidad 17: Optional &rarr;</a>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <p>Unidad 16 &mdash; Streams | <a href="index.html">Volver al &iacute;ndice</a></p>
+    </footer>
+
+    <script>
+    function checkMiniQuiz(quizId) {
+        const container = document.getElementById(quizId);
+        const questions = container.querySelectorAll('.question');
+        let correct = 0;
+        const total = questions.length;
+
+        questions.forEach((q, i) => {
+            const correctAnswer = q.dataset.correct;
+            const name = q.querySelector('input[type="radio"]').name;
+            const selected = document.querySelector(`input[name="${name}"]:checked`);
+            const feedback = q.querySelector('.feedback');
+
+            q.style.borderLeft = '';
+            feedback.style.display = 'none';
+
+            if (selected && selected.value === correctAnswer) {
+                correct++;
+                q.style.borderLeft = '4px solid #2e7d32';
+                feedback.textContent = '\u2713 \u00a1Correcto!';
+                feedback.style.display = 'block';
+                feedback.style.color = '#1b5e20';
+                feedback.style.background = '#e8f5e9';
+                feedback.style.padding = '0.5rem 1rem';
+                feedback.style.borderRadius = '6px';
+                feedback.style.marginTop = '0.5rem';
+            } else {
+                q.style.borderLeft = '4px solid #c62828';
+                feedback.textContent = '\u2717 Incorrecto. Revisa el tema arriba.';
+                feedback.style.display = 'block';
+                feedback.style.color = '#b71c1c';
+                feedback.style.background = '#ffebee';
+                feedback.style.padding = '0.5rem 1rem';
+                feedback.style.borderRadius = '6px';
+                feedback.style.marginTop = '0.5rem';
+            }
+        });
+
+        const resultEl = document.getElementById(quizId + '-result');
+        resultEl.style.display = 'block';
+        resultEl.textContent = `Resultado: ${correct} de ${total} correctas`;
+        if (correct === total) {
+            resultEl.style.background = '#e8f5e9';
+            resultEl.textContent += ' \uD83C\uDF89 \u00a1Perfecto!';
+        } else if (correct >= total / 2) {
+            resultEl.style.background = '#fff3e0';
+            resultEl.textContent += ' \uD83D\uDC4D \u00a1Buen intento!';
+        } else {
+            resultEl.style.background = '#fffde7';
+            resultEl.textContent += ' \uD83D\uDCD6 Repasa el material e intenta de nuevo.';
+        }
+    }
+
+    function resetMiniQuiz(quizId) {
+        const container = document.getElementById(quizId);
+        container.querySelectorAll('input[type="radio"]').forEach(r => r.checked = false);
+        container.querySelectorAll('.question').forEach(q => {
+            q.style.borderLeft = '';
+            q.querySelector('.feedback').style.display = 'none';
+        });
+        document.getElementById(quizId + '-result').style.display = 'none';
+    }
+    </script>
+    <script src="nav.js"></script>
+</body>
+</html>

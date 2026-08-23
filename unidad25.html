@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unidad 25 - Testing con JUnit | Java desde Cero</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="main-nav"></div>
+
+    <main class="main-content">
+        <span class="level-badge">Nivel 4: Integraci&oacute;n</span>
+        <h1>Unidad 25: Testing con JUnit (Probar tu C&oacute;digo Autom&aacute;ticamente)</h1>
+
+        <div class="toc">
+            <h4>&#128203; Contenido de esta unidad</h4>
+            <ol>
+                <li><a href="#por-que">&iquest;Por qu&eacute; escribir pruebas?</a></li>
+                <li><a href="#que-es">&iquest;Qu&eacute; es JUnit y un test?</a></li>
+                <li><a href="#primer-test">Tu primer test paso a paso</a></li>
+                <li><a href="#asserts">Los asserts m&aacute;s usados</a></li>
+                <li><a href="#patron">El patr&oacute;n AAA (Arrange-Act-Assert)</a></li>
+                <li><a href="#excepciones">Probar que algo lanza una excepci&oacute;n</a></li>
+                <li><a href="#ejercicio">Ejercicio integrador</a></li>
+            </ol>
+        </div>
+
+        <p>Hasta ahora, para saber si tu c&oacute;digo funciona lo ejecutabas y le&iacute;as la salida con tus ojos. Eso no escala: en un proyecto real hay cientos de m&eacute;todos y revisarlos a mano cada vez ser&iacute;a imposible. <strong>JUnit</strong> te permite escribir pruebas que revisan tu c&oacute;digo <em>solas</em>, en segundos, y te avisan si algo se rompi&oacute;.</p>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 1: POR QUÉ -->
+        <!-- ============================================ -->
+        <h2 id="por-que">25.1 &iquest;Por Qu&eacute; Escribir Pruebas?</h2>
+
+        <div class="concept-box">
+            <h4>&#128196; Definici&oacute;n: prueba automatizada (test)</h4>
+            <p>Una <strong>prueba automatizada</strong> es un peque&ntilde;o programa que ejecuta tu c&oacute;digo con datos conocidos y comprueba que el resultado sea el esperado. Si el resultado no coincide, la prueba <em>falla</em> y te avisa exactamente d&oacute;nde.</p>
+        </div>
+
+        <div class="analogy-box">
+            <h4>&#128049; Analog&iacute;a del Michi Caf&eacute;</h4>
+            <p>Es el <strong>control de calidad</strong> del caf&eacute;. Antes de abrir, alguien prueba que la m&aacute;quina de espresso saca la temperatura correcta, que la caja suma bien y que el datafono cobra. En vez de esperar a que un cliente se queje, detectas el problema antes. Las pruebas son ese control de calidad, pero para tu c&oacute;digo, y corren autom&aacute;ticamente.</p>
+        </div>
+
+        <div class="info-box">
+            <h4>&#128161; La gran ventaja: cambiar sin miedo</h4>
+            <p>Cuando tienes pruebas, puedes modificar tu c&oacute;digo y correrlas. Si todas pasan (est&aacute;n en verde), tienes confianza de que no rompiste nada. Sin pruebas, cada cambio es una apuesta. Por eso las empresas valoran tanto a quien sabe escribir tests.</p>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 2: QUÉ ES JUNIT -->
+        <!-- ============================================ -->
+        <h2 id="que-es">25.2 &iquest;Qu&eacute; es JUnit y un Test?</h2>
+
+        <div class="concept-box">
+            <h4>&#128196; Definici&oacute;n: JUnit</h4>
+            <p><strong>JUnit</strong> es la librer&iacute;a m&aacute;s usada en Java para escribir pruebas. Se agrega como dependencia en el <code>pom.xml</code> (justo lo que aprendiste en la Unidad 22) y da anotaciones y m&eacute;todos para escribir y ejecutar tus pruebas de forma sencilla.</p>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; Recordatorio: JUnit en el pom.xml (Unidad 22)</h4>
+<pre><code>&lt;dependency&gt;
+    &lt;groupId&gt;org.junit.jupiter&lt;/groupId&gt;
+    &lt;artifactId&gt;junit-jupiter&lt;/artifactId&gt;
+    &lt;version&gt;5.10.0&lt;/version&gt;
+    &lt;scope&gt;test&lt;/scope&gt;   <span class="comment">&lt;!-- solo para pruebas --&gt;</span>
+&lt;/dependency&gt;</code></pre>
+            <p>El <code>scope</code> <code>test</code> significa que JUnit solo se usa al probar, no forma parte de la aplicaci&oacute;n final que entregas al cliente.</p>
+        </div>
+
+        <div class="info-box">
+            <h4>&#128161; D&oacute;nde viven los tests</h4>
+            <p>Los tests van en <code>src/test/java</code> (Unidad 22), separados de tu c&oacute;digo real que est&aacute; en <code>src/main/java</code>. Por convenci&oacute;n, si tu clase se llama <code>Calculadora</code>, su prueba se llama <code>CalculadoraTest</code>.</p>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 3: PRIMER TEST -->
+        <!-- ============================================ -->
+        <h2 id="primer-test">25.3 Tu Primer Test Paso a Paso</h2>
+
+        <p>Vamos a probar una clase sencilla del Michi Caf&eacute; que calcula el total de una cuenta con propina.</p>
+
+        <div class="example-box">
+            <h4>&#9989; La clase que vamos a probar (en src/main/java)</h4>
+<pre><code><span class="keyword">public class</span> <span class="type">Cuenta</span> {
+
+    <span class="comment">// Calcula el total sumando una propina en porcentaje</span>
+    <span class="keyword">public double</span> <span class="method">calcularTotal</span>(<span class="type">double</span> subtotal, <span class="type">double</span> propinaPct) {
+        <span class="keyword">return</span> subtotal + (subtotal * propinaPct / <span class="number">100</span>);
+    }
+}</code></pre>
+        </div>
+
+        <div class="info-box">
+            <h4>&#128161; Antes de leer el test: qu&eacute; significa cada pieza</h4>
+            <ul>
+                <li><code>@Test</code> &mdash; anotaci&oacute;n (Unidad 23) que marca un m&eacute;todo como una prueba que JUnit debe ejecutar.</li>
+                <li><code>assertEquals(esperado, real)</code> &mdash; comprueba que dos valores sean iguales. Si no lo son, la prueba falla.</li>
+                <li>El <code>import static</code> &mdash; permite escribir <code>assertEquals(...)</code> directo, sin poner la clase delante.</li>
+            </ul>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; El test (en src/test/java)</h4>
+<pre><code><span class="keyword">import</span> org.junit.jupiter.api.Test;
+<span class="keyword">import static</span> org.junit.jupiter.api.Assertions.*;
+
+<span class="keyword">public class</span> <span class="type">CuentaTest</span> {
+
+    <span class="annotation">@Test</span>  <span class="comment">// Esto es una prueba</span>
+    <span class="keyword">void</span> <span class="method">totalConPropinaDel10PorCiento</span>() {
+        <span class="type">Cuenta</span> cuenta = <span class="keyword">new</span> <span class="type">Cuenta</span>();
+
+        <span class="comment">// Un subtotal de 100 con 10% de propina debe dar 110</span>
+        <span class="type">double</span> resultado = cuenta.calcularTotal(<span class="number">100</span>, <span class="number">10</span>);
+
+        <span class="comment">// Comprobamos: &iquest;el resultado es 110?</span>
+        assertEquals(<span class="number">110</span>, resultado);
+    }
+}</code></pre>
+            <p>Al ejecutarlo (con el bot&oacute;n de "play" en IntelliJ o <code>mvn test</code>), JUnit corre el m&eacute;todo, calcula y compara. Si da 110, la prueba pasa (verde). Si alguien rompe <code>calcularTotal</code> y ya no da 110, la prueba falla (rojo) y te dice qu&eacute; esperaba y qu&eacute; obtuvo.</p>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 4: ASSERTS -->
+        <!-- ============================================ -->
+        <h2 id="asserts">25.4 Los Asserts m&aacute;s Usados</h2>
+
+        <div class="concept-box">
+            <h4>&#128196; Definici&oacute;n: assert (afirmaci&oacute;n)</h4>
+            <p>Un <strong>assert</strong> es una afirmaci&oacute;n que <em>debe</em> ser verdadera. Le dices a JUnit "afirmo que esto es as&iacute;". Si tienes raz&oacute;n, la prueba sigue; si te equivocas, falla. Estos son los m&aacute;s usados:</p>
+            <table>
+                <thead>
+                    <tr><th>Assert</th><th>Comprueba que...</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td><code>assertEquals(esp, real)</code></td><td>Los dos valores son iguales</td></tr>
+                    <tr><td><code>assertTrue(cond)</code></td><td>La condici&oacute;n es <code>true</code></td></tr>
+                    <tr><td><code>assertFalse(cond)</code></td><td>La condici&oacute;n es <code>false</code></td></tr>
+                    <tr><td><code>assertNull(obj)</code></td><td>El objeto es <code>null</code></td></tr>
+                    <tr><td><code>assertNotNull(obj)</code></td><td>El objeto NO es <code>null</code></td></tr>
+                    <tr><td><code>assertThrows(...)</code></td><td>El c&oacute;digo lanza una excepci&oacute;n</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; Varios asserts en acci&oacute;n</h4>
+<pre><code><span class="keyword">import</span> org.junit.jupiter.api.Test;
+<span class="keyword">import static</span> org.junit.jupiter.api.Assertions.*;
+
+<span class="keyword">public class</span> <span class="type">MenuTest</span> {
+
+    <span class="annotation">@Test</span>
+    <span class="keyword">void</span> <span class="method">pruebasVariadas</span>() {
+        <span class="type">Menu</span> menu = <span class="keyword">new</span> <span class="type">Menu</span>();
+
+        <span class="comment">// &iquest;El precio del latte es 55?</span>
+        assertEquals(<span class="number">55</span>, menu.precioDe(<span class="string">"Latte"</span>));
+
+        <span class="comment">// &iquest;El men&uacute; tiene bebidas? (esperamos true)</span>
+        assertTrue(menu.tieneBebidas());
+
+        <span class="comment">// &iquest;Est&aacute; agotado el matcha? (esperamos false)</span>
+        assertFalse(menu.estaAgotado(<span class="string">"Matcha"</span>));
+
+        <span class="comment">// &iquest;Existe la bebida buscada? (esperamos que NO sea null)</span>
+        assertNotNull(menu.buscar(<span class="string">"Espresso"</span>));
+    }
+}</code></pre>
+        </div>
+
+        <div class="warning-box">
+            <h4>&#9888;&#65039; Error com&uacute;n: invertir esperado y real</h4>
+            <p>En <code>assertEquals</code>, el <strong>primer</strong> argumento es lo que <em>esperas</em> y el <strong>segundo</strong> es el resultado <em>real</em>. Si los inviertes, la prueba a&uacute;n funciona, pero los mensajes de error salen al rev&eacute;s ("esperaba X, obtuvo Y" con los papeles cambiados) y te confunden al depurar. Cuida el orden: <code>assertEquals(esperado, real)</code>.</p>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 5: PATRÓN AAA -->
+        <!-- ============================================ -->
+        <h2 id="patron">25.5 El Patr&oacute;n AAA (Arrange-Act-Assert)</h2>
+
+        <div class="concept-box">
+            <h4>&#128196; Definici&oacute;n: Arrange, Act, Assert</h4>
+            <p>Un buen test se organiza en tres pasos claros. En espa&ntilde;ol: <strong>Preparar, Actuar, Comprobar</strong>.</p>
+            <ul>
+                <li><strong>Arrange</strong> (preparar): creas los objetos y datos que necesitas.</li>
+                <li><strong>Act</strong> (actuar): ejecutas el m&eacute;todo que quieres probar.</li>
+                <li><strong>Assert</strong> (comprobar): verificas que el resultado es el esperado.</li>
+            </ul>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; Un test con los 3 pasos marcados</h4>
+<pre><code><span class="annotation">@Test</span>
+<span class="keyword">void</span> <span class="method">cobrarSumaAlTotal</span>() {
+    <span class="comment">// ARRANGE: preparar el escenario</span>
+    <span class="type">Caja</span> caja = <span class="keyword">new</span> <span class="type">Caja</span>();
+
+    <span class="comment">// ACT: ejecutar lo que queremos probar</span>
+    caja.cobrar(<span class="number">50</span>);
+    caja.cobrar(<span class="number">30</span>);
+
+    <span class="comment">// ASSERT: comprobar el resultado esperado</span>
+    assertEquals(<span class="number">80</span>, caja.getTotal());
+}</code></pre>
+            <p>Separar los pasos hace el test f&aacute;cil de leer: de un vistazo entiendes qu&eacute; se prepara, qu&eacute; se ejecuta y qu&eacute; se espera.</p>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 6: EXCEPCIONES -->
+        <!-- ============================================ -->
+        <h2 id="excepciones">25.6 Probar que Algo Lanza una Excepci&oacute;n</h2>
+
+        <p>A veces lo correcto es que tu c&oacute;digo <em>falle</em>: por ejemplo, pedir una bebida que no existe deber&iacute;a lanzar una excepci&oacute;n (Unidad 10). Con <code>assertThrows</code> pruebas justo eso.</p>
+
+        <div class="example-box">
+            <h4>&#9989; Verificar que se lanza la excepci&oacute;n esperada</h4>
+<pre><code><span class="keyword">import</span> org.junit.jupiter.api.Test;
+<span class="keyword">import static</span> org.junit.jupiter.api.Assertions.*;
+
+<span class="keyword">public class</span> <span class="type">FabricaTest</span> {
+
+    <span class="annotation">@Test</span>
+    <span class="keyword">void</span> <span class="method">bebidaInexistenteLanzaError</span>() {
+        <span class="type">Fabrica</span> fabrica = <span class="keyword">new</span> <span class="type">Fabrica</span>();
+
+        <span class="comment">// Afirmamos: crear "unicornio" DEBE lanzar IllegalArgumentException</span>
+        assertThrows(<span class="type">IllegalArgumentException</span>.<span class="keyword">class</span>, () -&gt; {
+            fabrica.crear(<span class="string">"unicornio"</span>);
+        });
+    }
+}</code></pre>
+            <p>El <code>() -&gt; { ... }</code> es una lambda (Unidad 15): le entrega a JUnit el c&oacute;digo que <em>deber&iacute;a</em> fallar. Si lanza la excepci&oacute;n indicada, la prueba pasa. Si NO la lanza, la prueba falla, porque esperabas el error y no ocurri&oacute;.</p>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 7: EJERCICIO -->
+        <!-- ============================================ -->
+        <h2 id="ejercicio">25.7 Ejercicio Integrador</h2>
+
+        <div class="example-box">
+            <h4>&#127919; Clase e conjunto de pruebas completo</h4>
+            <p>Primero, la clase a probar (en <code>src/main/java</code>):</p>
+<pre><code><span class="keyword">public class</span> <span class="type">Inventario</span> {
+    <span class="keyword">private</span> java.util.Map&lt;<span class="type">String</span>, <span class="type">Integer</span>&gt; stock = <span class="keyword">new</span> java.util.HashMap&lt;&gt;();
+
+    <span class="keyword">public void</span> <span class="method">agregar</span>(<span class="type">String</span> producto, <span class="type">int</span> cantidad) {
+        <span class="keyword">if</span> (cantidad &lt; <span class="number">0</span>) {
+            <span class="keyword">throw new</span> <span class="type">IllegalArgumentException</span>(<span class="string">"Cantidad negativa"</span>);
+        }
+        stock.merge(producto, cantidad, Integer::sum);
+    }
+
+    <span class="keyword">public int</span> <span class="method">cantidadDe</span>(<span class="type">String</span> producto) {
+        <span class="keyword">return</span> stock.getOrDefault(producto, <span class="number">0</span>);
+    }
+}</code></pre>
+            <p>Ahora las pruebas (en <code>src/test/java</code>):</p>
+<pre><code><span class="keyword">import</span> org.junit.jupiter.api.Test;
+<span class="keyword">import static</span> org.junit.jupiter.api.Assertions.*;
+
+<span class="keyword">public class</span> <span class="type">InventarioTest</span> {
+
+    <span class="annotation">@Test</span>
+    <span class="keyword">void</span> <span class="method">agregarAumentaLaCantidad</span>() {
+        <span class="comment">// Arrange</span>
+        <span class="type">Inventario</span> inv = <span class="keyword">new</span> <span class="type">Inventario</span>();
+        <span class="comment">// Act</span>
+        inv.agregar(<span class="string">"Caf&eacute;"</span>, <span class="number">10</span>);
+        inv.agregar(<span class="string">"Caf&eacute;"</span>, <span class="number">5</span>);
+        <span class="comment">// Assert</span>
+        assertEquals(<span class="number">15</span>, inv.cantidadDe(<span class="string">"Caf&eacute;"</span>));
+    }
+
+    <span class="annotation">@Test</span>
+    <span class="keyword">void</span> <span class="method">productoNuevoEmpiezaEnCero</span>() {
+        <span class="type">Inventario</span> inv = <span class="keyword">new</span> <span class="type">Inventario</span>();
+        assertEquals(<span class="number">0</span>, inv.cantidadDe(<span class="string">"Leche"</span>));
+    }
+
+    <span class="annotation">@Test</span>
+    <span class="keyword">void</span> <span class="method">cantidadNegativaLanzaError</span>() {
+        <span class="type">Inventario</span> inv = <span class="keyword">new</span> <span class="type">Inventario</span>();
+        assertThrows(<span class="type">IllegalArgumentException</span>.<span class="keyword">class</span>, () -&gt; {
+            inv.agregar(<span class="string">"Az&uacute;car"</span>, -<span class="number">3</span>);
+        });
+    }
+}</code></pre>
+            <p><strong>Practica:</strong> corre estas 3 pruebas con <code>mvn test</code>. Las tres deben salir en verde. Luego, cambia a prop&oacute;sito el <code>merge</code> por una asignaci&oacute;n directa (que borre el stock anterior) y observa c&oacute;mo la primera prueba se pone en rojo y te avisa del error. Eso es exactamente lo que hace valiosos a los tests.</p>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- MINI QUIZ -->
+        <!-- ============================================ -->
+        <h2>&#128221; Mini Quiz - Unidad 25</h2>
+        <p>Comprueba tu comprensi&oacute;n antes de avanzar.</p>
+
+        <div id="quiz25" class="quiz-mini">
+            <div class="question" data-correct="b">
+                <h4><span class="q-number">1</span>&iquest;Qu&eacute; anotaci&oacute;n marca un m&eacute;todo como prueba en JUnit?</h4>
+                <label><input type="radio" name="u25q1" value="a"> <code>@Override</code></label>
+                <label><input type="radio" name="u25q1" value="b"> <code>@Test</code></label>
+                <label><input type="radio" name="u25q1" value="c"> <code>@Prueba</code></label>
+                <div class="feedback"></div>
+            </div>
+
+            <div class="question" data-correct="c">
+                <h4><span class="q-number">2</span>&iquest;Qu&eacute; hace <code>assertEquals(110, resultado)</code>?</h4>
+                <label><input type="radio" name="u25q2" value="a"> Le asigna 110 a resultado</label>
+                <label><input type="radio" name="u25q2" value="b"> Imprime 110 en pantalla</label>
+                <label><input type="radio" name="u25q2" value="c"> Comprueba que resultado sea igual a 110; si no, la prueba falla</label>
+                <div class="feedback"></div>
+            </div>
+
+            <div class="question" data-correct="a">
+                <h4><span class="q-number">3</span>&iquest;Qu&eacute; significan las siglas AAA en un test?</h4>
+                <label><input type="radio" name="u25q3" value="a"> Arrange, Act, Assert (preparar, actuar, comprobar)</label>
+                <label><input type="radio" name="u25q3" value="b"> Add, Access, Assign</label>
+                <label><input type="radio" name="u25q3" value="c"> Array, Argument, Answer</label>
+                <div class="feedback"></div>
+            </div>
+
+            <div class="question" data-correct="b">
+                <h4><span class="q-number">4</span>&iquest;Qu&eacute; assert usas para verificar que un c&oacute;digo lanza una excepci&oacute;n?</h4>
+                <label><input type="radio" name="u25q4" value="a"> <code>assertTrue</code></label>
+                <label><input type="radio" name="u25q4" value="b"> <code>assertThrows</code></label>
+                <label><input type="radio" name="u25q4" value="c"> <code>assertNull</code></label>
+                <div class="feedback"></div>
+            </div>
+
+            <div style="text-align: center; margin: 1.5rem 0;">
+                <button onclick="checkMiniQuiz('quiz25')" style="padding: 0.7rem 1.5rem; background: #e65100; color: white; border: none; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer;">&#128203; Ver Resultados</button>
+                <button onclick="resetMiniQuiz('quiz25')" style="padding: 0.7rem 1.5rem; background: #616161; color: white; border: none; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; margin-left: 0.5rem;">&#128260; Reintentar</button>
+            </div>
+            <div class="mini-quiz-result" id="quiz25-result" style="display:none; text-align:center; padding:1rem; background:#fff3e0; border-radius:8px; font-weight:600; margin-bottom:1rem;"></div>
+        </div>
+
+        <!-- Navegación -->
+        <div class="page-nav">
+            <a href="unidad24.html">&larr; Unidad 24: Patrones de Dise&ntilde;o</a>
+            <a href="unidad26.html">Unidad 26: Proyecto Final &rarr;</a>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <p>Unidad 25 &mdash; Testing con JUnit | <a href="index.html">Volver al &iacute;ndice</a></p>
+    </footer>
+
+    <script>
+    function checkMiniQuiz(quizId) {
+        const container = document.getElementById(quizId);
+        const questions = container.querySelectorAll('.question');
+        let correct = 0;
+        const total = questions.length;
+        questions.forEach((q) => {
+            const correctAnswer = q.dataset.correct;
+            const name = q.querySelector('input[type="radio"]').name;
+            const selected = document.querySelector(`input[name="${name}"]:checked`);
+            const feedback = q.querySelector('.feedback');
+            q.style.borderLeft = '';
+            feedback.style.display = 'none';
+            if (selected && selected.value === correctAnswer) {
+                correct++;
+                q.style.borderLeft = '4px solid #2e7d32';
+                feedback.textContent = '\u2713 \u00a1Correcto!';
+                feedback.style.display = 'block';
+                feedback.style.color = '#1b5e20';
+                feedback.style.background = '#e8f5e9';
+                feedback.style.padding = '0.5rem 1rem';
+                feedback.style.borderRadius = '6px';
+                feedback.style.marginTop = '0.5rem';
+            } else {
+                q.style.borderLeft = '4px solid #c62828';
+                feedback.textContent = '\u2717 Incorrecto. Revisa el tema arriba.';
+                feedback.style.display = 'block';
+                feedback.style.color = '#b71c1c';
+                feedback.style.background = '#ffebee';
+                feedback.style.padding = '0.5rem 1rem';
+                feedback.style.borderRadius = '6px';
+                feedback.style.marginTop = '0.5rem';
+            }
+        });
+        const resultEl = document.getElementById(quizId + '-result');
+        resultEl.style.display = 'block';
+        resultEl.textContent = `Resultado: ${correct} de ${total} correctas`;
+        if (correct === total) { resultEl.style.background = '#e8f5e9'; resultEl.textContent += ' \uD83C\uDF89 \u00a1Perfecto!'; }
+        else if (correct >= total / 2) { resultEl.style.background = '#fff3e0'; resultEl.textContent += ' \uD83D\uDC4D \u00a1Buen intento!'; }
+        else { resultEl.style.background = '#fffde7'; resultEl.textContent += ' \uD83D\uDCD6 Repasa el material e intenta de nuevo.'; }
+    }
+    function resetMiniQuiz(quizId) {
+        const container = document.getElementById(quizId);
+        container.querySelectorAll('input[type="radio"]').forEach(r => r.checked = false);
+        container.querySelectorAll('.question').forEach(q => { q.style.borderLeft = ''; q.querySelector('.feedback').style.display = 'none'; });
+        document.getElementById(quizId + '-result').style.display = 'none';
+    }
+    </script>
+    <script src="nav.js"></script>
+</body>
+</html>

@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unidad 18 - Generics Básicos | Java desde Cero</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="main-nav"></div>
+
+    <main class="main-content">
+        <span class="level-badge">Nivel 3: Avanzado</span>
+        <h1>Unidad 18: Generics B&aacute;sicos</h1>
+
+        <div class="toc">
+            <h4>&#128203; Contenido de esta unidad</h4>
+            <ol>
+                <li><a href="#ya-los-usas">Ya los usas sin saberlo</a></li>
+                <li><a href="#que-son">&iquest;Qu&eacute; son los Generics?</a></li>
+                <li><a href="#sin-generics">El mundo sin Generics (por qu&eacute; existen)</a></li>
+                <li><a href="#clases-genericas">Crear clases gen&eacute;ricas</a></li>
+                <li><a href="#metodos-genericos">M&eacute;todos gen&eacute;ricos</a></li>
+                <li><a href="#bounded">Generics con l&iacute;mites (bounded)</a></li>
+                <li><a href="#wildcards">Wildcards: el signo de interrogaci&oacute;n (?)</a></li>
+                <li><a href="#practica">Generics en la pr&aacute;ctica diaria</a></li>
+                <li><a href="#ejercicio">Ejercicio integrador</a></li>
+            </ol>
+        </div>
+
+        <p>Desde la Unidad 8 has escrito cosas como <code>ArrayList&lt;String&gt;</code> y <code>HashMap&lt;String, Double&gt;</code>. Esos <code>&lt; &gt;</code> son <strong>Generics</strong>. En esta unidad entender&aacute;s a fondo qu&eacute; son, por qu&eacute; existen, y c&oacute;mo crear tus propias clases y m&eacute;todos gen&eacute;ricos. Es la &uacute;ltima pieza para leer cualquier c&oacute;digo Java moderno sin confusi&oacute;n.</p>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 1: YA LOS USAS -->
+        <!-- ============================================ -->
+        <h2 id="ya-los-usas">18.1 Ya los Usas sin Saberlo</h2>
+
+        <div class="example-box">
+            <h4>&#9989; Todos estos usan Generics</h4>
+<pre><code><span class="type">ArrayList</span>&lt;<span class="type">String</span>&gt; bebidas;         <span class="comment">// "Lista DE Strings"</span>
+<span class="type">ArrayList</span>&lt;<span class="type">Double</span>&gt; precios;         <span class="comment">// "Lista DE Doubles"</span>
+<span class="type">HashMap</span>&lt;<span class="type">String</span>, <span class="type">Double</span>&gt; carta;    <span class="comment">// "Mapa DE String A Double"</span>
+<span class="type">Optional</span>&lt;<span class="type">String</span>&gt; resultado;       <span class="comment">// "Optional DE String"</span>
+<span class="type">Predicate</span>&lt;<span class="type">Double</span>&gt; esCaro;         <span class="comment">// "Predicate DE Double"</span>
+<span class="type">Function</span>&lt;<span class="type">String</span>, <span class="type">Integer</span>&gt; longitud; <span class="comment">// "Function DE String A Integer"</span></code></pre>
+            <p>El patr&oacute;n <code>&lt;Tipo&gt;</code> entre los s&iacute;mbolos de "menor que" y "mayor que" es lo que llamamos <strong>Generic</strong>. Le dice a Java <em>"esta estructura trabaja con ESTE tipo de datos"</em>.</p>
+        </div>
+
+        <div class="info-box">
+            <h4>&#128161; C&oacute;mo leer Generics en espa&ntilde;ol</h4>
+            <ul>
+                <li><code>ArrayList&lt;String&gt;</code> &rarr; "ArrayList <strong>de</strong> Strings"</li>
+                <li><code>HashMap&lt;String, Double&gt;</code> &rarr; "HashMap <strong>de</strong> String <strong>a</strong> Double"</li>
+                <li><code>Optional&lt;Bebida&gt;</code> &rarr; "Optional <strong>de</strong> Bebida"</li>
+                <li><code>List&lt;? extends Producto&gt;</code> &rarr; "List <strong>de</strong> algo que <strong>extiende</strong> Producto"</li>
+            </ul>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 2: ¿QUÉ SON? -->
+        <!-- ============================================ -->
+        <h2 id="que-son">18.2 &iquest;Qu&eacute; son los Generics?</h2>
+
+        <div class="concept-box">
+            <h4>&#128196; Definici&oacute;n</h4>
+            <p><strong>Generics</strong> (gen&eacute;ricos) son una forma de escribir clases y m&eacute;todos que funcionan con <strong>cualquier tipo de dato</strong>, pero de forma <strong>segura</strong>. En vez de fijar el tipo (solo Strings, solo Doubles), usas un <strong>marcador de tipo</strong> (como <code>T</code>) que se reemplaza por el tipo real cuando se usa.</p>
+            <p>Piensa en Generics como un <strong>molde ajustable</strong>: la misma clase funciona para diferentes tipos, pero una vez que eliges el tipo, Java lo verifica y no te deja mezclar.</p>
+        </div>
+
+        <div class="analogy-box">
+            <h4>&#128049; Analog&iacute;a: Los estantes del almac&eacute;n del Michi Caf&eacute;</h4>
+            <p>El almac&eacute;n tiene estantes con etiquetas:</p>
+            <ul>
+                <li><strong>Estante&lt;Granos&gt;</strong> &mdash; Solo puedes poner granos de caf&eacute; aqu&iacute;. Si intentas poner una taza, no cabe.</li>
+                <li><strong>Estante&lt;Tazas&gt;</strong> &mdash; Solo tazas. Java te avisa si intentas poner algo m&aacute;s.</li>
+                <li><strong>Estante&lt;T&gt;</strong> (gen&eacute;rico) &mdash; El dise&ntilde;o del estante es el mismo para cualquier producto. Cuando lo construyes, decides qu&eacute; va a guardar.</li>
+            </ul>
+            <p>El estante gen&eacute;rico es UNA sola estructura que sirve para cualquier tipo. Eso es exactamente lo que hace <code>ArrayList&lt;T&gt;</code>: una clase que funciona para cualquier <code>T</code> que elijas.</p>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 3: SIN GENERICS -->
+        <!-- ============================================ -->
+        <h2 id="sin-generics">18.3 El Mundo sin Generics (Por Qu&eacute; Existen)</h2>
+
+        <div class="warning-box">
+            <h4>&#9888;&#65039; Sin Generics: errores en tiempo de ejecuci&oacute;n</h4>
+            <p>Antes de Java 5 (a&ntilde;o 2004), las colecciones no ten&iacute;an Generics. Todo era <code>Object</code> y pod&iacute;as mezclar tipos sin que Java te avisara:</p>
+<pre><code><span class="comment">// SIN generics (c&oacute;digo antiguo, NO hagas esto)</span>
+<span class="type">ArrayList</span> listaSinTipo = <span class="keyword">new</span> <span class="type">ArrayList</span>();  <span class="comment">// Sin &lt;Tipo&gt;</span>
+listaSinTipo.add(<span class="string">"Latte"</span>);       <span class="comment">// String</span>
+listaSinTipo.add(<span class="number">55.0</span>);          <span class="comment">// Double (!mezclado!)</span>
+listaSinTipo.add(<span class="keyword">true</span>);           <span class="comment">// Boolean (!!)</span>
+
+<span class="comment">// Compila sin error, pero al ejecutar...</span>
+<span class="type">String</span> bebida = (<span class="type">String</span>) listaSinTipo.get(<span class="number">1</span>);  <span class="comment">// BOOM! Es un Double, no un String</span>
+<span class="comment">// ClassCastException en tiempo de ejecuci&oacute;n</span></code></pre>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; CON generics: errores detectados al compilar</h4>
+<pre><code><span class="comment">// CON generics (Java moderno, SIEMPRE usa esto)</span>
+<span class="type">ArrayList</span>&lt;<span class="type">String</span>&gt; listaSegura = <span class="keyword">new</span> <span class="type">ArrayList</span>&lt;&gt;();
+listaSegura.add(<span class="string">"Latte"</span>);        <span class="comment">// OK</span>
+listaSegura.add(<span class="number">55.0</span>);           <span class="comment">// ERROR DE COMPILACI&Oacute;N: no es String</span>
+<span class="comment">// Java te avisa ANTES de ejecutar. Imposible mezclar tipos.</span>
+
+<span class="type">String</span> bebida = listaSegura.get(<span class="number">0</span>);  <span class="comment">// Sin cast, Java sabe que es String</span></code></pre>
+        </div>
+
+        <div class="info-box">
+            <h4>&#128161; Beneficios de los Generics</h4>
+            <ul>
+                <li><strong>Seguridad de tipos:</strong> Java verifica en compilaci&oacute;n que no mezcles tipos incompatibles.</li>
+                <li><strong>Sin casting:</strong> No necesitas hacer <code>(String)</code> al sacar datos. Java ya sabe el tipo.</li>
+                <li><strong>C&oacute;digo reutilizable:</strong> Escribes una clase/m&eacute;todo que funciona con cualquier tipo.</li>
+                <li><strong>Documentaci&oacute;n impl&iacute;cita:</strong> <code>List&lt;Bebida&gt;</code> te dice exactamente qu&eacute; contiene.</li>
+            </ul>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 4: CLASES GENÉRICAS -->
+        <!-- ============================================ -->
+        <h2 id="clases-genericas">18.4 Crear Clases Gen&eacute;ricas</h2>
+
+        <div class="concept-box">
+            <h4>&#128196; Sintaxis</h4>
+<pre><code><span class="comment">// T es el "marcador de tipo" (placeholder)</span>
+<span class="comment">// Se reemplaza por el tipo real cuando alguien usa la clase</span>
+<span class="keyword">public class</span> <span class="type">MiClase</span>&lt;<span class="type">T</span>&gt; {
+    <span class="keyword">private</span> <span class="type">T</span> valor;  <span class="comment">// El atributo es del tipo T (gen&eacute;rico)</span>
+
+    <span class="keyword">public void</span> <span class="method">set</span>(<span class="type">T</span> nuevoValor) {
+        <span class="keyword">this</span>.valor = nuevoValor;
+    }
+
+    <span class="keyword">public</span> <span class="type">T</span> <span class="method">get</span>() {
+        <span class="keyword">return</span> valor;
+    }
+}</code></pre>
+            <p>Convenciones para nombrar los marcadores de tipo:</p>
+            <table>
+                <thead>
+                    <tr><th>Letra</th><th>Significado convencional</th><th>Ejemplo</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td><code>T</code></td><td>Type (tipo general)</td><td><code>class Caja&lt;T&gt;</code></td></tr>
+                    <tr><td><code>E</code></td><td>Element (en colecciones)</td><td><code>class Lista&lt;E&gt;</code></td></tr>
+                    <tr><td><code>K</code></td><td>Key (clave en mapas)</td><td><code>class Mapa&lt;K, V&gt;</code></td></tr>
+                    <tr><td><code>V</code></td><td>Value (valor en mapas)</td><td><code>class Mapa&lt;K, V&gt;</code></td></tr>
+                    <tr><td><code>R</code></td><td>Return (tipo de retorno)</td><td><code>Function&lt;T, R&gt;</code></td></tr>
+                </tbody>
+            </table>
+            <p>Son solo convenciones, no reglas. Podr&iacute;as usar cualquier letra, pero estas son las que ver&aacute;s en todo c&oacute;digo Java.</p>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; Ejemplo: Clase gen&eacute;rica Contenedor</h4>
+<pre><code><span class="comment">// Una "caja" que puede guardar CUALQUIER tipo</span>
+<span class="keyword">public class</span> <span class="type">Contenedor</span>&lt;<span class="type">T</span>&gt; {
+    <span class="keyword">private</span> <span class="type">T</span> contenido;
+    <span class="keyword">private</span> <span class="type">String</span> etiqueta;
+
+    <span class="keyword">public</span> <span class="method">Contenedor</span>(<span class="type">String</span> etiqueta, <span class="type">T</span> contenido) {
+        <span class="keyword">this</span>.etiqueta = etiqueta;
+        <span class="keyword">this</span>.contenido = contenido;
+    }
+
+    <span class="keyword">public</span> <span class="type">T</span> <span class="method">getContenido</span>() { <span class="keyword">return</span> contenido; }
+    <span class="keyword">public void</span> <span class="method">setContenido</span>(<span class="type">T</span> contenido) { <span class="keyword">this</span>.contenido = contenido; }
+
+    <span class="keyword">public</span> <span class="type">String</span> <span class="method">toString</span>() {
+        <span class="keyword">return</span> <span class="string">"["</span> + etiqueta + <span class="string">": "</span> + contenido + <span class="string">"]"</span>;
+    }
+}
+
+<span class="comment">// USO: el mismo Contenedor funciona con cualquier tipo</span>
+<span class="type">Contenedor</span>&lt;<span class="type">String</span>&gt; cajaTexto = <span class="keyword">new</span> <span class="type">Contenedor</span>&lt;&gt;(<span class="string">"Bebida"</span>, <span class="string">"Latte"</span>);
+<span class="type">Contenedor</span>&lt;<span class="type">Double</span>&gt; cajaPrecio = <span class="keyword">new</span> <span class="type">Contenedor</span>&lt;&gt;(<span class="string">"Precio"</span>, <span class="number">55.0</span>);
+<span class="type">Contenedor</span>&lt;<span class="type">Integer</span>&gt; cajaStock = <span class="keyword">new</span> <span class="type">Contenedor</span>&lt;&gt;(<span class="string">"Stock"</span>, <span class="number">30</span>);
+
+System.out.println(cajaTexto);   <span class="comment">// [Bebida: Latte]</span>
+System.out.println(cajaPrecio);  <span class="comment">// [Precio: 55.0]</span>
+System.out.println(cajaStock);   <span class="comment">// [Stock: 30]</span>
+
+<span class="comment">// Seguridad de tipos: esto NO compila</span>
+<span class="comment">// cajaTexto.setContenido(55.0);  // ERROR: espera String, no Double</span></code></pre>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; Ejemplo pr&aacute;ctico: Par clave-valor gen&eacute;rico</h4>
+<pre><code><span class="keyword">public class</span> <span class="type">Par</span>&lt;<span class="type">K</span>, <span class="type">V</span>&gt; {
+    <span class="keyword">private</span> <span class="type">K</span> clave;
+    <span class="keyword">private</span> <span class="type">V</span> valor;
+
+    <span class="keyword">public</span> <span class="method">Par</span>(<span class="type">K</span> clave, <span class="type">V</span> valor) {
+        <span class="keyword">this</span>.clave = clave;
+        <span class="keyword">this</span>.valor = valor;
+    }
+
+    <span class="keyword">public</span> <span class="type">K</span> <span class="method">getClave</span>() { <span class="keyword">return</span> clave; }
+    <span class="keyword">public</span> <span class="type">V</span> <span class="method">getValor</span>() { <span class="keyword">return</span> valor; }
+
+    <span class="keyword">public</span> <span class="type">String</span> <span class="method">toString</span>() {
+        <span class="keyword">return</span> clave + <span class="string">" = "</span> + valor;
+    }
+}
+
+<span class="comment">// Uso con diferentes combinaciones de tipos</span>
+<span class="type">Par</span>&lt;<span class="type">String</span>, <span class="type">Double</span>&gt; precioLatte = <span class="keyword">new</span> <span class="type">Par</span>&lt;&gt;(<span class="string">"Latte"</span>, <span class="number">55.0</span>);
+<span class="type">Par</span>&lt;<span class="type">Integer</span>, <span class="type">String</span>&gt; mesaCliente = <span class="keyword">new</span> <span class="type">Par</span>&lt;&gt;(<span class="number">3</span>, <span class="string">"Daniel"</span>);
+<span class="type">Par</span>&lt;<span class="type">String</span>, <span class="type">Boolean</span>&gt; disponibilidad = <span class="keyword">new</span> <span class="type">Par</span>&lt;&gt;(<span class="string">"Mocha"</span>, <span class="keyword">true</span>);
+
+System.out.println(precioLatte);      <span class="comment">// Latte = 55.0</span>
+System.out.println(mesaCliente);      <span class="comment">// 3 = Daniel</span>
+System.out.println(disponibilidad);   <span class="comment">// Mocha = true</span></code></pre>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 5: MÉTODOS GENÉRICOS -->
+        <!-- ============================================ -->
+        <h2 id="metodos-genericos">18.5 M&eacute;todos Gen&eacute;ricos</h2>
+
+        <div class="concept-box">
+            <h4>&#128196; Definici&oacute;n</h4>
+            <p>Un <strong>m&eacute;todo gen&eacute;rico</strong> es un m&eacute;todo que declara su propio tipo gen&eacute;rico, independiente de la clase. Se escribe <code>&lt;T&gt;</code> antes del tipo de retorno:</p>
+<pre><code><span class="comment">// El &lt;T&gt; antes de void declara el tipo gen&eacute;rico del m&eacute;todo</span>
+<span class="keyword">public static</span> &lt;<span class="type">T</span>&gt; <span class="keyword">void</span> <span class="method">imprimir</span>(<span class="type">T</span> elemento) {
+    System.out.println(elemento);
+}
+
+<span class="comment">// Java infiere T autom&aacute;ticamente seg&uacute;n lo que le pases:</span>
+imprimir(<span class="string">"Latte"</span>);    <span class="comment">// T = String</span>
+imprimir(<span class="number">55.0</span>);       <span class="comment">// T = Double</span>
+imprimir(<span class="keyword">true</span>);       <span class="comment">// T = Boolean</span></code></pre>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; M&eacute;todo gen&eacute;rico: encontrar el primero que cumple una condici&oacute;n</h4>
+<pre><code><span class="keyword">import</span> java.util.ArrayList;
+<span class="keyword">import</span> java.util.Optional;
+<span class="keyword">import</span> java.util.function.Predicate;
+
+<span class="keyword">public class</span> <span class="type">Buscador</span> {
+
+    <span class="comment">// M&eacute;todo gen&eacute;rico: funciona con CUALQUIER tipo de lista</span>
+    <span class="keyword">public static</span> &lt;<span class="type">T</span>&gt; <span class="type">Optional</span>&lt;<span class="type">T</span>&gt; <span class="method">buscarPrimero</span>(<span class="type">ArrayList</span>&lt;<span class="type">T</span>&gt; lista, <span class="type">Predicate</span>&lt;<span class="type">T</span>&gt; condicion) {
+        <span class="keyword">for</span> (<span class="type">T</span> elemento : lista) {
+            <span class="keyword">if</span> (condicion.test(elemento)) {
+                <span class="keyword">return</span> Optional.of(elemento);
+            }
+        }
+        <span class="keyword">return</span> Optional.empty();
+    }
+
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) {
+        <span class="comment">// Funciona con Strings</span>
+        <span class="type">ArrayList</span>&lt;<span class="type">String</span>&gt; bebidas = <span class="keyword">new</span> <span class="type">ArrayList</span>&lt;&gt;();
+        bebidas.add(<span class="string">"Espresso"</span>);
+        bebidas.add(<span class="string">"Latte"</span>);
+        bebidas.add(<span class="string">"Mocha"</span>);
+
+        <span class="type">Optional</span>&lt;<span class="type">String</span>&gt; conL = buscarPrimero(bebidas, b -&gt; b.startsWith(<span class="string">"L"</span>));
+        System.out.println(conL.orElse(<span class="string">"No encontrada"</span>));  <span class="comment">// "Latte"</span>
+
+        <span class="comment">// El MISMO m&eacute;todo funciona con Doubles</span>
+        <span class="type">ArrayList</span>&lt;<span class="type">Double</span>&gt; precios = <span class="keyword">new</span> <span class="type">ArrayList</span>&lt;&gt;();
+        precios.add(<span class="number">40.0</span>);
+        precios.add(<span class="number">55.0</span>);
+        precios.add(<span class="number">60.0</span>);
+
+        <span class="type">Optional</span>&lt;<span class="type">Double</span>&gt; caro = buscarPrimero(precios, p -&gt; p &gt; <span class="number">50</span>);
+        System.out.println(caro.orElse(<span class="number">0.0</span>));  <span class="comment">// 55.0</span>
+    }
+}</code></pre>
+            <p><strong>Un solo m&eacute;todo, funciona con cualquier tipo.</strong> Eso es el poder de los Generics.</p>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 6: BOUNDED -->
+        <!-- ============================================ -->
+        <h2 id="bounded">18.6 Generics con L&iacute;mites (Bounded)</h2>
+
+        <div class="concept-box">
+            <h4>&#128196; Definici&oacute;n</h4>
+            <p>A veces quieres que un Generic no acepte <em>cualquier</em> tipo, sino solo tipos que cumplan cierta condici&oacute;n. Con <code>&lt;T extends Tipo&gt;</code> limitas T a que sea del tipo indicado o sus hijos (subclases).</p>
+<pre><code><span class="comment">// T puede ser CUALQUIER tipo que sea Comparable (que se pueda comparar)</span>
+<span class="keyword">public static</span> &lt;<span class="type">T</span> <span class="keyword">extends</span> <span class="type">Comparable</span>&lt;<span class="type">T</span>&gt;&gt; <span class="type">T</span> <span class="method">encontrarMayor</span>(<span class="type">ArrayList</span>&lt;<span class="type">T</span>&gt; lista) {
+    <span class="type">T</span> mayor = lista.get(<span class="number">0</span>);
+    <span class="keyword">for</span> (<span class="type">T</span> elemento : lista) {
+        <span class="keyword">if</span> (elemento.compareTo(mayor) &gt; <span class="number">0</span>) {
+            mayor = elemento;
+        }
+    }
+    <span class="keyword">return</span> mayor;
+}</code></pre>
+        </div>
+
+        <div class="analogy-box">
+            <h4>&#128049; Analog&iacute;a</h4>
+            <p><code>&lt;T extends Comparable&gt;</code> es como decir: <em>"Acepto cualquier producto en este estante, PERO solo los que tengan etiqueta de precio"</em> (porque necesito compararlos). Sin esa garant&iacute;a, no puedo hacer operaciones de comparaci&oacute;n.</p>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; M&eacute;todo gen&eacute;rico que solo acepta n&uacute;meros</h4>
+<pre><code><span class="comment">// &lt;T extends Number&gt; acepta Integer, Double, Float... pero NO String</span>
+<span class="keyword">public static</span> &lt;<span class="type">T</span> <span class="keyword">extends</span> <span class="type">Number</span>&gt; <span class="type">double</span> <span class="method">sumarTodos</span>(<span class="type">ArrayList</span>&lt;<span class="type">T</span>&gt; numeros) {
+    <span class="type">double</span> suma = <span class="number">0</span>;
+    <span class="keyword">for</span> (<span class="type">T</span> num : numeros) {
+        suma += num.doubleValue();  <span class="comment">// .doubleValue() existe en todos los Number</span>
+    }
+    <span class="keyword">return</span> suma;
+}
+
+<span class="comment">// Funciona con Integer:</span>
+<span class="type">ArrayList</span>&lt;<span class="type">Integer</span>&gt; enteros = <span class="keyword">new</span> <span class="type">ArrayList</span>&lt;&gt;();
+enteros.add(<span class="number">10</span>); enteros.add(<span class="number">20</span>); enteros.add(<span class="number">30</span>);
+System.out.println(sumarTodos(enteros));  <span class="comment">// 60.0</span>
+
+<span class="comment">// Funciona con Double:</span>
+<span class="type">ArrayList</span>&lt;<span class="type">Double</span>&gt; decimales = <span class="keyword">new</span> <span class="type">ArrayList</span>&lt;&gt;();
+decimales.add(<span class="number">1.5</span>); decimales.add(<span class="number">2.5</span>);
+System.out.println(sumarTodos(decimales));  <span class="comment">// 4.0</span>
+
+<span class="comment">// NO funciona con String (no es Number):</span>
+<span class="comment">// sumarTodos(listaDeStrings);  // ERROR DE COMPILACI&Oacute;N</span></code></pre>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 7: WILDCARDS -->
+        <!-- ============================================ -->
+        <h2 id="wildcards">18.7 Wildcards: el Signo de Interrogaci&oacute;n (?)</h2>
+
+        <div class="concept-box">
+            <h4>&#128196; Definici&oacute;n</h4>
+            <p>El <strong>wildcard</strong> (<code>?</code>) se usa cuando quieres aceptar "cualquier tipo" en un par&aacute;metro pero no necesitas referirte a ese tipo por nombre. Se lee como "algo" o "cualquier cosa".</p>
+            <table>
+                <thead>
+                    <tr><th>Wildcard</th><th>Se lee como</th><th>Acepta</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td><code>List&lt;?&gt;</code></td><td>"Lista de algo"</td><td>Cualquier tipo</td></tr>
+                    <tr><td><code>List&lt;? extends Number&gt;</code></td><td>"Lista de algo que sea Number o hijo"</td><td>Integer, Double, Float...</td></tr>
+                    <tr><td><code>List&lt;? super Integer&gt;</code></td><td>"Lista de algo que sea Integer o padre"</td><td>Integer, Number, Object</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; Wildcard en par&aacute;metros</h4>
+<pre><code><span class="keyword">import</span> java.util.ArrayList;
+
+<span class="comment">// Este m&eacute;todo acepta una lista DE CUALQUIER TIPO y la imprime</span>
+<span class="keyword">public static void</span> <span class="method">imprimirLista</span>(<span class="type">ArrayList</span>&lt;?&gt; lista) {
+    <span class="keyword">for</span> (<span class="type">Object</span> elemento : lista) {
+        System.out.println(<span class="string">"  "</span> + elemento);
+    }
+}
+
+<span class="comment">// Funciona con cualquier ArrayList:</span>
+<span class="type">ArrayList</span>&lt;<span class="type">String</span>&gt; nombres = <span class="keyword">new</span> <span class="type">ArrayList</span>&lt;&gt;();
+<span class="type">ArrayList</span>&lt;<span class="type">Integer</span>&gt; numeros = <span class="keyword">new</span> <span class="type">ArrayList</span>&lt;&gt;();
+
+imprimirLista(nombres);   <span class="comment">// OK</span>
+imprimirLista(numeros);   <span class="comment">// OK</span></code></pre>
+        </div>
+
+        <div class="info-box">
+            <h4>&#128161; &iquest;Wildcard (?) vs Gen&eacute;rico (T)?</h4>
+            <table>
+                <thead>
+                    <tr><th>Usa <code>&lt;T&gt;</code></th><th>Usa <code>&lt;?&gt;</code></th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>Necesitas USAR el tipo (retornarlo, almacenarlo)</td><td>Solo necesitas LEER la colecci&oacute;n (no modificarla)</td></tr>
+                    <tr><td><code>&lt;T&gt; T buscar(List&lt;T&gt; lista)</code></td><td><code>void imprimir(List&lt;?&gt; lista)</code></td></tr>
+                    <tr><td>El tipo aparece m&uacute;ltiples veces (par&aacute;metro + retorno)</td><td>El tipo solo aparece una vez</td></tr>
+                </tbody>
+            </table>
+            <p>En la pr&aacute;ctica diaria, <code>&lt;T&gt;</code> es mucho m&aacute;s com&uacute;n. Los wildcards se usan principalmente en librer&iacute;as y APIs avanzadas.</p>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 8: EN LA PRÁCTICA -->
+        <!-- ============================================ -->
+        <h2 id="practica">18.8 Generics en la Pr&aacute;ctica Diaria</h2>
+
+        <div class="concept-box">
+            <h4>&#128196; Lo que realmente necesitas saber para trabajar</h4>
+            <p>En el 95% de tu trabajo diario con Generics har&aacute;s dos cosas:</p>
+            <ol>
+                <li><strong>USAR clases gen&eacute;ricas que ya existen</strong> (ArrayList, HashMap, Optional, etc.) poniendo el tipo correcto entre <code>&lt; &gt;</code></li>
+                <li><strong>LEER c&oacute;digo gen&eacute;rico</strong> que otros escribieron (librer&iacute;as, Spring Boot, etc.)</li>
+            </ol>
+            <p>Crear tus propias clases gen&eacute;ricas es menos frecuente, pero entender c&oacute;mo funcionan te permite leer cualquier c&oacute;digo Java sin confusi&oacute;n.</p>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; La interfaz List&lt;E&gt; (lo que ver&aacute;s en Spring Boot)</h4>
+<pre><code><span class="keyword">import</span> java.util.List;
+<span class="keyword">import</span> java.util.ArrayList;
+
+<span class="comment">// En proyectos profesionales se usa List (interfaz) en vez de ArrayList (clase)</span>
+<span class="comment">// Esto es m&aacute;s flexible (podr&iacute;as cambiar la implementaci&oacute;n sin cambiar el c&oacute;digo)</span>
+<span class="type">List</span>&lt;<span class="type">String</span>&gt; bebidas = <span class="keyword">new</span> <span class="type">ArrayList</span>&lt;&gt;();
+bebidas.add(<span class="string">"Latte"</span>);
+bebidas.add(<span class="string">"Espresso"</span>);
+
+<span class="comment">// En Spring Boot ver&aacute;s cosas como:</span>
+<span class="comment">// List&lt;Bebida&gt; findAll();</span>
+<span class="comment">// Optional&lt;Bebida&gt; findById(Long id);</span>
+<span class="comment">// Map&lt;String, Object&gt; getProperties();</span>
+<span class="comment">// ResponseEntity&lt;List&lt;Bebida&gt;&gt; getBebidas();</span>
+
+<span class="comment">// Ahora puedes LEER todo eso sin confusi&oacute;n:</span>
+<span class="comment">// "findAll devuelve una Lista DE Bebidas"</span>
+<span class="comment">// "findById devuelve un Optional DE Bebida"</span>
+<span class="comment">// "getBebidas devuelve un ResponseEntity que contiene una Lista DE Bebidas"</span></code></pre>
+        </div>
+
+        <div class="info-box">
+            <h4>&#128161; List vs ArrayList: &iquest;cu&aacute;l usar?</h4>
+            <p>En c&oacute;digo profesional ver&aacute;s mucho <code>List&lt;String&gt;</code> en vez de <code>ArrayList&lt;String&gt;</code> como tipo de variable:</p>
+<pre><code><span class="comment">// Forma que has usado (funciona, m&aacute;s espec&iacute;fica)</span>
+<span class="type">ArrayList</span>&lt;<span class="type">String</span>&gt; lista = <span class="keyword">new</span> <span class="type">ArrayList</span>&lt;&gt;();
+
+<span class="comment">// Forma profesional (m&aacute;s flexible, misma funcionalidad)</span>
+<span class="type">List</span>&lt;<span class="type">String</span>&gt; lista = <span class="keyword">new</span> <span class="type">ArrayList</span>&lt;&gt;();</code></pre>
+            <p><code>List</code> es la <strong>interfaz</strong> (contrato) y <code>ArrayList</code> es la <strong>implementaci&oacute;n</strong>. Usar la interfaz como tipo te da flexibilidad (podr&iacute;as cambiar a <code>LinkedList</code> sin cambiar el resto del c&oacute;digo). Ambas formas son correctas, pero la segunda es la que ver&aacute;s en Spring Boot.</p>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 9: EJERCICIO INTEGRADOR -->
+        <!-- ============================================ -->
+        <h2 id="ejercicio">18.9 Ejercicio Integrador</h2>
+
+        <div class="example-box">
+            <h4>&#127919; Programa completo: Utilidades gen&eacute;ricas para el Michi Caf&eacute;</h4>
+<pre><code><span class="keyword">import</span> java.util.ArrayList;
+<span class="keyword">import</span> java.util.List;
+<span class="keyword">import</span> java.util.Optional;
+<span class="keyword">import</span> java.util.function.Predicate;
+<span class="keyword">import</span> java.util.function.Function;
+<span class="keyword">import</span> java.util.stream.Collectors;
+
+<span class="keyword">public class</span> <span class="type">UtilidadesGenericas</span> {
+
+    <span class="comment">// ======= CLASE GEN&Eacute;RICA: Resultado con &eacute;xito o error =======</span>
+    <span class="keyword">static class</span> <span class="type">Resultado</span>&lt;<span class="type">T</span>&gt; {
+        <span class="keyword">private</span> <span class="type">T</span> valor;
+        <span class="keyword">private</span> <span class="type">String</span> error;
+        <span class="keyword">private</span> <span class="type">boolean</span> exitoso;
+
+        <span class="keyword">private</span> <span class="method">Resultado</span>(<span class="type">T</span> valor, <span class="type">String</span> error, <span class="type">boolean</span> exitoso) {
+            <span class="keyword">this</span>.valor = valor;
+            <span class="keyword">this</span>.error = error;
+            <span class="keyword">this</span>.exitoso = exitoso;
+        }
+
+        <span class="keyword">public static</span> &lt;<span class="type">T</span>&gt; <span class="type">Resultado</span>&lt;<span class="type">T</span>&gt; <span class="method">exito</span>(<span class="type">T</span> valor) {
+            <span class="keyword">return new</span> <span class="type">Resultado</span>&lt;&gt;(valor, <span class="keyword">null</span>, <span class="keyword">true</span>);
+        }
+
+        <span class="keyword">public static</span> &lt;<span class="type">T</span>&gt; <span class="type">Resultado</span>&lt;<span class="type">T</span>&gt; <span class="method">fallo</span>(<span class="type">String</span> error) {
+            <span class="keyword">return new</span> <span class="type">Resultado</span>&lt;&gt;(<span class="keyword">null</span>, error, <span class="keyword">false</span>);
+        }
+
+        <span class="keyword">public boolean</span> <span class="method">esExitoso</span>() { <span class="keyword">return</span> exitoso; }
+        <span class="keyword">public</span> <span class="type">T</span> <span class="method">getValor</span>() { <span class="keyword">return</span> valor; }
+        <span class="keyword">public</span> <span class="type">String</span> <span class="method">getError</span>() { <span class="keyword">return</span> error; }
+
+        <span class="keyword">public</span> <span class="type">String</span> <span class="method">toString</span>() {
+            <span class="keyword">return</span> exitoso ? <span class="string">"OK: "</span> + valor : <span class="string">"ERROR: "</span> + error;
+        }
+    }
+
+    <span class="comment">// ======= M&Eacute;TODOS GEN&Eacute;RICOS =======</span>
+
+    <span class="comment">// Filtrar una lista con cualquier condici&oacute;n</span>
+    <span class="keyword">public static</span> &lt;<span class="type">T</span>&gt; <span class="type">List</span>&lt;<span class="type">T</span>&gt; <span class="method">filtrar</span>(<span class="type">List</span>&lt;<span class="type">T</span>&gt; lista, <span class="type">Predicate</span>&lt;<span class="type">T</span>&gt; condicion) {
+        <span class="keyword">return</span> lista.stream().filter(condicion).collect(Collectors.toList());
+    }
+
+    <span class="comment">// Transformar una lista</span>
+    <span class="keyword">public static</span> &lt;<span class="type">T</span>, <span class="type">R</span>&gt; <span class="type">List</span>&lt;<span class="type">R</span>&gt; <span class="method">transformar</span>(<span class="type">List</span>&lt;<span class="type">T</span>&gt; lista, <span class="type">Function</span>&lt;<span class="type">T</span>, <span class="type">R</span>&gt; transformacion) {
+        <span class="keyword">return</span> lista.stream().map(transformacion).collect(Collectors.toList());
+    }
+
+    <span class="comment">// Buscar con resultado expl&iacute;cito</span>
+    <span class="keyword">public static</span> &lt;<span class="type">T</span>&gt; <span class="type">Resultado</span>&lt;<span class="type">T</span>&gt; <span class="method">buscar</span>(<span class="type">List</span>&lt;<span class="type">T</span>&gt; lista, <span class="type">Predicate</span>&lt;<span class="type">T</span>&gt; condicion) {
+        <span class="type">Optional</span>&lt;<span class="type">T</span>&gt; encontrado = lista.stream().filter(condicion).findFirst();
+        <span class="keyword">return</span> encontrado
+            .map(valor -&gt; <span class="type">Resultado</span>.exito(valor))
+            .orElse(<span class="type">Resultado</span>.fallo(<span class="string">"No encontrado"</span>));
+    }
+
+    <span class="comment">// ======= MAIN =======</span>
+
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) {
+        <span class="type">List</span>&lt;<span class="type">String</span>&gt; bebidas = <span class="keyword">new</span> <span class="type">ArrayList</span>&lt;&gt;();
+        bebidas.add(<span class="string">"Espresso"</span>);
+        bebidas.add(<span class="string">"Latte"</span>);
+        bebidas.add(<span class="string">"Mocha"</span>);
+        bebidas.add(<span class="string">"Americano"</span>);
+        bebidas.add(<span class="string">"Latte Vainilla"</span>);
+
+        <span class="comment">// Filtrar gen&eacute;rico</span>
+        <span class="type">List</span>&lt;<span class="type">String</span>&gt; lattes = filtrar(bebidas, b -&gt; b.startsWith(<span class="string">"Latte"</span>));
+        System.out.println(<span class="string">"Lattes: "</span> + lattes);
+
+        <span class="comment">// Transformar gen&eacute;rico: String &rarr; Integer (longitud)</span>
+        <span class="type">List</span>&lt;<span class="type">Integer</span>&gt; longitudes = transformar(bebidas, b -&gt; b.length());
+        System.out.println(<span class="string">"Longitudes: "</span> + longitudes);
+
+        <span class="comment">// Buscar con Resultado gen&eacute;rico</span>
+        <span class="type">Resultado</span>&lt;<span class="type">String</span>&gt; busqueda1 = buscar(bebidas, b -&gt; b.equals(<span class="string">"Mocha"</span>));
+        System.out.println(<span class="string">"Buscar Mocha: "</span> + busqueda1);  <span class="comment">// OK: Mocha</span>
+
+        <span class="type">Resultado</span>&lt;<span class="type">String</span>&gt; busqueda2 = buscar(bebidas, b -&gt; b.equals(<span class="string">"T&eacute;"</span>));
+        System.out.println(<span class="string">"Buscar T&eacute;: "</span> + busqueda2);    <span class="comment">// ERROR: No encontrado</span>
+
+        <span class="comment">// Tambi&eacute;n funciona con n&uacute;meros (mismo m&eacute;todo)</span>
+        <span class="type">List</span>&lt;<span class="type">Double</span>&gt; precios = List.of(<span class="number">40.0</span>, <span class="number">55.0</span>, <span class="number">50.0</span>, <span class="number">60.0</span>);
+        <span class="type">List</span>&lt;<span class="type">Double</span>&gt; caros = filtrar(precios, p -&gt; p &gt; <span class="number">50</span>);
+        System.out.println(<span class="string">"Precios &gt; $50: "</span> + caros);
+
+        <span class="type">Resultado</span>&lt;<span class="type">Double</span>&gt; busquedaPrecio = buscar(precios, p -&gt; p &gt; <span class="number">55</span>);
+        System.out.println(<span class="string">"Precio &gt; $55: "</span> + busquedaPrecio);  <span class="comment">// OK: 60.0</span>
+    }
+}</code></pre>
+            <p><strong>Salida:</strong></p>
+<pre><code>Lattes: [Latte, Latte Vainilla]
+Longitudes: [8, 5, 5, 8, 14]
+Buscar Mocha: OK: Mocha
+Buscar T&eacute;: ERROR: No encontrado
+Precios &gt; $50: [55.0, 60.0]
+Precio &gt; $55: OK: 60.0</code></pre>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- MINI QUIZ -->
+        <!-- ============================================ -->
+        <h2>&#128221; Mini Quiz - Unidad 18</h2>
+        <p>Comprueba tu comprensi&oacute;n antes de avanzar.</p>
+
+        <div id="quiz18" class="quiz-mini">
+            <div class="question" data-correct="a">
+                <h4><span class="q-number">1</span>&iquest;Qu&eacute; son los Generics en Java?</h4>
+                <label><input type="radio" name="u18q1" value="a"> Una forma de escribir clases/m&eacute;todos que funcionan con cualquier tipo de forma segura, verificado en compilaci&oacute;n</label>
+                <label><input type="radio" name="u18q1" value="b"> Una librer&iacute;a externa para manejar listas</label>
+                <label><input type="radio" name="u18q1" value="c"> Un tipo especial de variable que guarda m&uacute;ltiples valores</label>
+                <div class="feedback"></div>
+            </div>
+
+            <div class="question" data-correct="c">
+                <h4><span class="q-number">2</span>&iquest;Qu&eacute; significa <code>HashMap&lt;String, Double&gt;</code>?</h4>
+                <label><input type="radio" name="u18q2" value="a"> Un HashMap que solo acepta Strings</label>
+                <label><input type="radio" name="u18q2" value="b"> Un HashMap donde la clave es Double y el valor es String</label>
+                <label><input type="radio" name="u18q2" value="c"> Un HashMap donde la clave es String y el valor es Double</label>
+                <div class="feedback"></div>
+            </div>
+
+            <div class="question" data-correct="b">
+                <h4><span class="q-number">3</span>&iquest;Qu&eacute; hace <code>&lt;T extends Number&gt;</code> en un m&eacute;todo gen&eacute;rico?</h4>
+                <label><input type="radio" name="u18q3" value="a"> Hace que T siempre sea exactamente Number</label>
+                <label><input type="radio" name="u18q3" value="b"> Limita T para que solo acepte tipos que sean Number o sus subclases (Integer, Double, etc.)</label>
+                <label><input type="radio" name="u18q3" value="c"> Convierte autom&aacute;ticamente T a Number</label>
+                <div class="feedback"></div>
+            </div>
+
+            <div class="question" data-correct="a">
+                <h4><span class="q-number">4</span>En c&oacute;digo profesional, &iquest;por qu&eacute; se escribe <code>List&lt;String&gt;</code> en vez de <code>ArrayList&lt;String&gt;</code> como tipo de variable?</h4>
+                <label><input type="radio" name="u18q4" value="a"> Porque usar la interfaz (List) da m&aacute;s flexibilidad: podr&iacute;as cambiar la implementaci&oacute;n sin modificar el c&oacute;digo</label>
+                <label><input type="radio" name="u18q4" value="b"> Porque List es m&aacute;s r&aacute;pido que ArrayList</label>
+                <label><input type="radio" name="u18q4" value="c"> Porque ArrayList ya no existe en Java moderno</label>
+                <div class="feedback"></div>
+            </div>
+
+            <div style="text-align: center; margin: 1.5rem 0;">
+                <button onclick="checkMiniQuiz('quiz18')" style="padding: 0.7rem 1.5rem; background: #e65100; color: white; border: none; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer;">&#128203; Ver Resultados</button>
+                <button onclick="resetMiniQuiz('quiz18')" style="padding: 0.7rem 1.5rem; background: #616161; color: white; border: none; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; margin-left: 0.5rem;">&#128260; Reintentar</button>
+            </div>
+            <div class="mini-quiz-result" id="quiz18-result" style="display:none; text-align:center; padding:1rem; background:#fff3e0; border-radius:8px; font-weight:600; margin-bottom:1rem;"></div>
+        </div>
+
+        <!-- Navegación -->
+        <div class="page-nav">
+            <a href="unidad17.html">&larr; Unidad 17: Optional</a>
+            <a href="unidad19.html">Unidad 19: Archivos (I/O) &rarr;</a>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <p>Unidad 18 &mdash; Generics B&aacute;sicos | <a href="index.html">Volver al &iacute;ndice</a></p>
+    </footer>
+
+    <script>
+    function checkMiniQuiz(quizId) {
+        const container = document.getElementById(quizId);
+        const questions = container.querySelectorAll('.question');
+        let correct = 0;
+        const total = questions.length;
+
+        questions.forEach((q, i) => {
+            const correctAnswer = q.dataset.correct;
+            const name = q.querySelector('input[type="radio"]').name;
+            const selected = document.querySelector(`input[name="${name}"]:checked`);
+            const feedback = q.querySelector('.feedback');
+
+            q.style.borderLeft = '';
+            feedback.style.display = 'none';
+
+            if (selected && selected.value === correctAnswer) {
+                correct++;
+                q.style.borderLeft = '4px solid #2e7d32';
+                feedback.textContent = '\u2713 \u00a1Correcto!';
+                feedback.style.display = 'block';
+                feedback.style.color = '#1b5e20';
+                feedback.style.background = '#e8f5e9';
+                feedback.style.padding = '0.5rem 1rem';
+                feedback.style.borderRadius = '6px';
+                feedback.style.marginTop = '0.5rem';
+            } else {
+                q.style.borderLeft = '4px solid #c62828';
+                feedback.textContent = '\u2717 Incorrecto. Revisa el tema arriba.';
+                feedback.style.display = 'block';
+                feedback.style.color = '#b71c1c';
+                feedback.style.background = '#ffebee';
+                feedback.style.padding = '0.5rem 1rem';
+                feedback.style.borderRadius = '6px';
+                feedback.style.marginTop = '0.5rem';
+            }
+        });
+
+        const resultEl = document.getElementById(quizId + '-result');
+        resultEl.style.display = 'block';
+        resultEl.textContent = `Resultado: ${correct} de ${total} correctas`;
+        if (correct === total) {
+            resultEl.style.background = '#e8f5e9';
+            resultEl.textContent += ' \uD83C\uDF89 \u00a1Perfecto!';
+        } else if (correct >= total / 2) {
+            resultEl.style.background = '#fff3e0';
+            resultEl.textContent += ' \uD83D\uDC4D \u00a1Buen intento!';
+        } else {
+            resultEl.style.background = '#fffde7';
+            resultEl.textContent += ' \uD83D\uDCD6 Repasa el material e intenta de nuevo.';
+        }
+    }
+
+    function resetMiniQuiz(quizId) {
+        const container = document.getElementById(quizId);
+        container.querySelectorAll('input[type="radio"]').forEach(r => r.checked = false);
+        container.querySelectorAll('.question').forEach(q => {
+            q.style.borderLeft = '';
+            q.querySelector('.feedback').style.display = 'none';
+        });
+        document.getElementById(quizId + '-result').style.display = 'none';
+    }
+    </script>
+    <script src="nav.js"></script>
+</body>
+</html>

@@ -1,0 +1,791 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unidad 8 - ArrayList: Listas Dinámicas | Java desde Cero</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="main-nav"></div>
+
+    <main class="main-content">
+        <span class="level-badge">Nivel 2: Intermedio</span>
+        <h1>Unidad 8: ArrayList &mdash; Listas Din&aacute;micas</h1>
+
+        <div class="toc">
+            <h4>&#128203; Contenido de esta unidad</h4>
+            <ol>
+                <li><a href="#problema">El problema de los arrays fijos</a></li>
+                <li><a href="#que-es">&iquest;Qu&eacute; es un ArrayList?</a></li>
+                <li><a href="#crear">Crear un ArrayList y agregar elementos</a></li>
+                <li><a href="#acceder">Acceder, modificar y eliminar elementos</a></li>
+                <li><a href="#recorrer">Recorrer un ArrayList</a></li>
+                <li><a href="#metodos">M&eacute;todos &uacute;tiles de ArrayList</a></li>
+                <li><a href="#objetos">ArrayList con objetos propios</a></li>
+                <li><a href="#comparacion">Array vs ArrayList: &iquest;cu&aacute;ndo usar cu&aacute;l?</a></li>
+                <li><a href="#ejercicio">Ejercicio integrador</a></li>
+            </ol>
+        </div>
+
+        <p>En el Nivel 1 aprendiste a usar <strong>arrays</strong>: listas de tama&ntilde;o fijo. Pero en la vida real, las listas crecen y se encogen: un d&iacute;a el Michi Caf&eacute; tiene 5 bebidas en el men&uacute;, al siguiente agrega 2 m&aacute;s, y la pr&oacute;xima semana quita 1. Un array no puede hacer eso. <strong>ArrayList</strong> s&iacute;.</p>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 1: EL PROBLEMA DE LOS ARRAYS FIJOS -->
+        <!-- ============================================ -->
+        <h2 id="problema">8.1 El Problema de los Arrays Fijos</h2>
+
+        <p>Recuerda de la Unidad 5 que un array se crea con un tama&ntilde;o definido y <strong>ese tama&ntilde;o no puede cambiar</strong>:</p>
+
+        <div class="example-box">
+            <h4>&#9989; Limitaci&oacute;n del array</h4>
+<pre><code><span class="comment">// Creamos un array para 3 bebidas</span>
+<span class="type">String</span>[] bebidas = <span class="keyword">new</span> <span class="type">String</span>[<span class="number">3</span>];
+bebidas[<span class="number">0</span>] = <span class="string">"Latte"</span>;
+bebidas[<span class="number">1</span>] = <span class="string">"Espresso"</span>;
+bebidas[<span class="number">2</span>] = <span class="string">"Mocha"</span>;
+
+<span class="comment">// Queremos agregar "Capuccino" pero...</span>
+bebidas[<span class="number">3</span>] = <span class="string">"Capuccino"</span>;  <span class="comment">// ERROR: ArrayIndexOutOfBoundsException</span>
+<span class="comment">// No hay espacio. El array solo tiene 3 posiciones (0, 1, 2).</span></code></pre>
+        </div>
+
+        <div class="warning-box">
+            <h4>&#9888;&#65039; Problemas de los arrays en la vida real</h4>
+            <ul>
+                <li><strong>Tama&ntilde;o fijo:</strong> Debes saber de antemano cu&aacute;ntos elementos tendr&aacute;s. Si necesitas m&aacute;s, no puedes agrandar el array.</li>
+                <li><strong>No puedes eliminar:</strong> Puedes poner <code>null</code> en una posici&oacute;n, pero el espacio sigue ah&iacute; (no se encoge).</li>
+                <li><strong>No puedes insertar en medio:</strong> Si quieres poner algo entre la posici&oacute;n 1 y 2, tendr&iacute;as que mover todo manualmente.</li>
+            </ul>
+        </div>
+
+        <p>Para resolver esto, Java tiene las <strong>colecciones</strong>: estructuras de datos que crecen y se encogen autom&aacute;ticamente. La m&aacute;s com&uacute;n y la que usar&aacute;s el 90% del tiempo es <strong>ArrayList</strong>.</p>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 2: ¿QUÉ ES UN ARRAYLIST? -->
+        <!-- ============================================ -->
+        <h2 id="que-es">8.2 &iquest;Qu&eacute; es un ArrayList?</h2>
+
+        <div class="concept-box">
+            <h4>&#128196; Definici&oacute;n</h4>
+            <p>Un <strong>ArrayList</strong> es una lista que puede <strong>crecer o encogerse</strong> autom&aacute;ticamente. Funciona como un array pero sin l&iacute;mite de tama&ntilde;o fijo: puedes agregar, quitar e insertar elementos en cualquier momento, y la lista se ajusta sola.</p>
+            <p>T&eacute;cnicamente es una <strong>clase</strong> de Java (como las que creaste en la Unidad 6) que viene incluida en el lenguaje y que gestiona un array interno por ti, agreg&aacute;ndolo cuando necesitas m&aacute;s espacio.</p>
+        </div>
+
+        <div class="analogy-box">
+            <h4>&#128049; Analog&iacute;a: La pizarra del men&uacute;</h4>
+            <p>Piensa en la <strong>pizarra</strong> del Michi Caf&eacute; donde se escriben las bebidas del d&iacute;a:</p>
+            <ul>
+                <li><strong>Array</strong> = Una pizarra peque&ntilde;a con espacio para exactamente 5 bebidas. Si quieres agregar una sexta, no hay espacio. Necesitar&iacute;as comprar una pizarra m&aacute;s grande y reescribir todo.</li>
+                <li><strong>ArrayList</strong> = Una pizarra m&aacute;gica que se agranda sola cuando escribes m&aacute;s bebidas, y se encoge cuando borras alguna. Nunca te quedas sin espacio.</li>
+            </ul>
+        </div>
+
+        <div class="info-box">
+            <h4>&#128161; &iquest;Qu&eacute; significa el <code>&lt;String&gt;</code> que ver&aacute;s en los ejemplos?</h4>
+            <p>Cuando creas un ArrayList, debes decirle <strong>qu&eacute; tipo de datos</strong> va a guardar. Eso se escribe entre los s&iacute;mbolos <code>&lt; &gt;</code> (llamados "angle brackets" o "diamante"):</p>
+            <ul>
+                <li><code>ArrayList&lt;String&gt;</code> &mdash; lista de textos</li>
+                <li><code>ArrayList&lt;Integer&gt;</code> &mdash; lista de n&uacute;meros enteros</li>
+                <li><code>ArrayList&lt;Double&gt;</code> &mdash; lista de n&uacute;meros decimales</li>
+                <li><code>ArrayList&lt;Bebida&gt;</code> &mdash; lista de objetos tipo Bebida</li>
+            </ul>
+            <p>Esto se llama <strong>gen&eacute;ricos</strong> (generics). Por ahora solo necesitas saber que es la forma de decirle a Java "esta lista solo guarda Strings" o "esta lista solo guarda n&uacute;meros". Lo veremos a fondo en el Nivel 3.</p>
+        </div>
+
+        <div class="warning-box">
+            <h4>&#9888;&#65039; Integer y Double en vez de int y double</h4>
+            <p>ArrayList <strong>no acepta tipos primitivos</strong> directamente (<code>int</code>, <code>double</code>, <code>boolean</code>). En su lugar se usan sus equivalentes en forma de clase (llamados "wrapper classes"):</p>
+            <table>
+                <thead>
+                    <tr><th>Tipo primitivo</th><th>Wrapper (para ArrayList)</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td><code>int</code></td><td><code>Integer</code></td></tr>
+                    <tr><td><code>double</code></td><td><code>Double</code></td></tr>
+                    <tr><td><code>boolean</code></td><td><code>Boolean</code></td></tr>
+                    <tr><td><code>char</code></td><td><code>Character</code></td></tr>
+                </tbody>
+            </table>
+            <p>Java convierte entre uno y otro autom&aacute;ticamente (esto se llama "autoboxing"), as&iacute; que en la pr&aacute;ctica puedes usar n&uacute;meros normales y Java se encarga:</p>
+<pre><code><span class="type">ArrayList</span>&lt;<span class="type">Integer</span>&gt; numeros = <span class="keyword">new</span> <span class="type">ArrayList</span>&lt;&gt;();
+numeros.add(<span class="number">42</span>);  <span class="comment">// Java convierte 42 (int) a Integer autom&aacute;ticamente</span></code></pre>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 3: CREAR Y AGREGAR -->
+        <!-- ============================================ -->
+        <h2 id="crear">8.3 Crear un ArrayList y Agregar Elementos</h2>
+
+        <div class="concept-box">
+            <h4>&#128196; Sintaxis para crear un ArrayList</h4>
+<pre><code><span class="comment">// Paso 1: Importar (siempre al inicio del archivo)</span>
+<span class="keyword">import</span> java.util.ArrayList;
+
+<span class="comment">// Paso 2: Crear la lista vac&iacute;a</span>
+<span class="type">ArrayList</span>&lt;<span class="type">String</span>&gt; bebidas = <span class="keyword">new</span> <span class="type">ArrayList</span>&lt;&gt;();
+
+<span class="comment">// Paso 3: Agregar elementos con .add()</span>
+bebidas.add(<span class="string">"Latte"</span>);
+bebidas.add(<span class="string">"Espresso"</span>);
+bebidas.add(<span class="string">"Mocha"</span>);</code></pre>
+            <p>Desglosemos cada parte:</p>
+            <ul>
+                <li><code>import java.util.ArrayList;</code> &mdash; Le dice a Java "voy a usar ArrayList, que vive en el paquete java.util". Sin esta l&iacute;nea, Java no sabe qu&eacute; es ArrayList.</li>
+                <li><code>ArrayList&lt;String&gt;</code> &mdash; El tipo de la variable: "una lista de Strings".</li>
+                <li><code>new ArrayList&lt;&gt;()</code> &mdash; Crea la lista vac&iacute;a en memoria. El <code>&lt;&gt;</code> vac&iacute;o es un atajo (Java infiere el tipo del lado izquierdo).</li>
+                <li><code>.add("Latte")</code> &mdash; Agrega un elemento al final de la lista.</li>
+            </ul>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; Programa completo: Crear el men&uacute; del Michi Caf&eacute;</h4>
+<pre><code><span class="keyword">import</span> java.util.ArrayList;
+
+<span class="keyword">public class</span> <span class="type">MenuCafe</span> {
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) {
+        <span class="comment">// Crear lista vac&iacute;a</span>
+        <span class="type">ArrayList</span>&lt;<span class="type">String</span>&gt; menu = <span class="keyword">new</span> <span class="type">ArrayList</span>&lt;&gt;();
+
+        <span class="comment">// Agregar bebidas (la lista crece sola)</span>
+        menu.add(<span class="string">"Espresso"</span>);
+        menu.add(<span class="string">"Latte"</span>);
+        menu.add(<span class="string">"Capuccino"</span>);
+        menu.add(<span class="string">"Mocha"</span>);
+        menu.add(<span class="string">"Americano"</span>);
+
+        <span class="comment">// Ver cu&aacute;ntos elementos tiene</span>
+        System.out.println(<span class="string">"Bebidas en el men&uacute;: "</span> + menu.size());
+
+        <span class="comment">// Imprimir la lista completa</span>
+        System.out.println(<span class="string">"Men&uacute;: "</span> + menu);
+
+        <span class="comment">// Agregar una m&aacute;s (sin problemas, crece sola)</span>
+        menu.add(<span class="string">"Chocolate caliente"</span>);
+        System.out.println(<span class="string">"Despu&eacute;s de agregar: "</span> + menu.size() + <span class="string">" bebidas"</span>);
+    }
+}</code></pre>
+            <p><strong>Salida:</strong></p>
+<pre><code>Bebidas en el men&uacute;: 5
+Men&uacute;: [Espresso, Latte, Capuccino, Mocha, Americano]
+Despu&eacute;s de agregar: 6 bebidas</code></pre>
+        </div>
+
+        <div class="info-box">
+            <h4>&#128161; .size() en vez de .length</h4>
+            <p>En arrays usabas <code>array.length</code> (sin par&eacute;ntesis). En ArrayList usas <code>lista.size()</code> (con par&eacute;ntesis, porque es un m&eacute;todo). Ambos te dicen cu&aacute;ntos elementos hay, pero la sintaxis es diferente.</p>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 4: ACCEDER, MODIFICAR, ELIMINAR -->
+        <!-- ============================================ -->
+        <h2 id="acceder">8.4 Acceder, Modificar y Eliminar Elementos</h2>
+
+        <div class="concept-box">
+            <h4>&#128196; Operaciones b&aacute;sicas</h4>
+            <table>
+                <thead>
+                    <tr><th>Operaci&oacute;n</th><th>M&eacute;todo</th><th>Ejemplo</th></tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Obtener un elemento por posici&oacute;n</td>
+                        <td><code>.get(indice)</code></td>
+                        <td><code>menu.get(0)</code> &rarr; "Espresso"</td>
+                    </tr>
+                    <tr>
+                        <td>Cambiar un elemento</td>
+                        <td><code>.set(indice, nuevoValor)</code></td>
+                        <td><code>menu.set(1, "Latte Vainilla")</code></td>
+                    </tr>
+                    <tr>
+                        <td>Eliminar por posici&oacute;n</td>
+                        <td><code>.remove(indice)</code></td>
+                        <td><code>menu.remove(2)</code></td>
+                    </tr>
+                    <tr>
+                        <td>Eliminar por valor</td>
+                        <td><code>.remove(objeto)</code></td>
+                        <td><code>menu.remove("Mocha")</code></td>
+                    </tr>
+                    <tr>
+                        <td>Saber si contiene un elemento</td>
+                        <td><code>.contains(valor)</code></td>
+                        <td><code>menu.contains("Latte")</code> &rarr; true</td>
+                    </tr>
+                    <tr>
+                        <td>Saber la posici&oacute;n de un elemento</td>
+                        <td><code>.indexOf(valor)</code></td>
+                        <td><code>menu.indexOf("Mocha")</code> &rarr; 3</td>
+                    </tr>
+                    <tr>
+                        <td>Vaciar toda la lista</td>
+                        <td><code>.clear()</code></td>
+                        <td><code>menu.clear()</code></td>
+                    </tr>
+                    <tr>
+                        <td>Saber si est&aacute; vac&iacute;a</td>
+                        <td><code>.isEmpty()</code></td>
+                        <td><code>menu.isEmpty()</code> &rarr; true/false</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="warning-box">
+            <h4>&#9888;&#65039; Diferencia importante: en arrays usas <code>[]</code>, en ArrayList usas m&eacute;todos</h4>
+<pre><code><span class="comment">// ARRAY: accedes con corchetes</span>
+<span class="type">String</span> primera = bebidas[<span class="number">0</span>];
+
+<span class="comment">// ARRAYLIST: accedes con .get()</span>
+<span class="type">String</span> primera = menu.get(<span class="number">0</span>);
+
+<span class="comment">// ARRAY: modificas con corchetes</span>
+bebidas[<span class="number">0</span>] = <span class="string">"Nuevo"</span>;
+
+<span class="comment">// ARRAYLIST: modificas con .set()</span>
+menu.set(<span class="number">0</span>, <span class="string">"Nuevo"</span>);</code></pre>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; Programa: Gestionar el men&uacute; (agregar, quitar, modificar)</h4>
+<pre><code><span class="keyword">import</span> java.util.ArrayList;
+
+<span class="keyword">public class</span> <span class="type">GestionMenu</span> {
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) {
+        <span class="type">ArrayList</span>&lt;<span class="type">String</span>&gt; menu = <span class="keyword">new</span> <span class="type">ArrayList</span>&lt;&gt;();
+        menu.add(<span class="string">"Espresso"</span>);
+        menu.add(<span class="string">"Latte"</span>);
+        menu.add(<span class="string">"Capuccino"</span>);
+        menu.add(<span class="string">"Mocha"</span>);
+
+        System.out.println(<span class="string">"Men&uacute; inicial: "</span> + menu);
+
+        <span class="comment">// Obtener un elemento</span>
+        <span class="type">String</span> primera = menu.get(<span class="number">0</span>);
+        System.out.println(<span class="string">"Primera bebida: "</span> + primera);
+
+        <span class="comment">// Modificar: cambiar "Latte" por "Latte Vainilla"</span>
+        menu.set(<span class="number">1</span>, <span class="string">"Latte Vainilla"</span>);
+        System.out.println(<span class="string">"Despu&eacute;s de modificar: "</span> + menu);
+
+        <span class="comment">// Eliminar por valor: quitar "Mocha" (temporada terminada)</span>
+        menu.remove(<span class="string">"Mocha"</span>);
+        System.out.println(<span class="string">"Despu&eacute;s de quitar Mocha: "</span> + menu);
+
+        <span class="comment">// Verificar si existe</span>
+        System.out.println(<span class="string">"&iquest;Hay Capuccino? "</span> + menu.contains(<span class="string">"Capuccino"</span>));
+        System.out.println(<span class="string">"&iquest;Hay Mocha? "</span> + menu.contains(<span class="string">"Mocha"</span>));
+
+        <span class="comment">// Agregar nueva bebida</span>
+        menu.add(<span class="string">"Frappe Oreo"</span>);
+        System.out.println(<span class="string">"Men&uacute; final: "</span> + menu);
+        System.out.println(<span class="string">"Total de bebidas: "</span> + menu.size());
+    }
+}</code></pre>
+            <p><strong>Salida:</strong></p>
+<pre><code>Men&uacute; inicial: [Espresso, Latte, Capuccino, Mocha]
+Primera bebida: Espresso
+Despu&eacute;s de modificar: [Espresso, Latte Vainilla, Capuccino, Mocha]
+Despu&eacute;s de quitar Mocha: [Espresso, Latte Vainilla, Capuccino]
+&iquest;Hay Capuccino? true
+&iquest;Hay Mocha? false
+Men&uacute; final: [Espresso, Latte Vainilla, Capuccino, Frappe Oreo]
+Total de bebidas: 4</code></pre>
+        </div>
+
+        <div class="info-box">
+            <h4>&#128161; Cuando eliminas, los dem&aacute;s se recorren</h4>
+            <p>Si eliminas el elemento de la posici&oacute;n 1, todos los que estaban despu&eacute;s se mueven una posici&oacute;n hacia atr&aacute;s. La lista no deja "huecos":</p>
+<pre><code><span class="comment">// Antes:  [A, B, C, D]  (posiciones 0,1,2,3)</span>
+<span class="comment">// Eliminar posici&oacute;n 1 (B)</span>
+<span class="comment">// Despu&eacute;s: [A, C, D]    (posiciones 0,1,2)</span></code></pre>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 5: RECORRER -->
+        <!-- ============================================ -->
+        <h2 id="recorrer">8.5 Recorrer un ArrayList</h2>
+
+        <p>Puedes recorrer un ArrayList con las mismas t&eacute;cnicas que aprendiste en la Unidad 4 (ciclos) y Unidad 5 (for-each):</p>
+
+        <h3>Opci&oacute;n 1: for cl&aacute;sico (cuando necesitas la posici&oacute;n)</h3>
+
+        <div class="example-box">
+            <h4>&#9989; Imprimir men&uacute; numerado</h4>
+<pre><code><span class="type">ArrayList</span>&lt;<span class="type">String</span>&gt; menu = <span class="keyword">new</span> <span class="type">ArrayList</span>&lt;&gt;();
+menu.add(<span class="string">"Espresso"</span>);
+menu.add(<span class="string">"Latte"</span>);
+menu.add(<span class="string">"Capuccino"</span>);
+
+System.out.println(<span class="string">"=== MEN&Uacute; ==="</span>);
+<span class="keyword">for</span> (<span class="type">int</span> i = <span class="number">0</span>; i &lt; menu.size(); i++) {
+    System.out.println((i + <span class="number">1</span>) + <span class="string">". "</span> + menu.get(i));
+}</code></pre>
+            <p><strong>Salida:</strong></p>
+<pre><code>=== MEN&Uacute; ===
+1. Espresso
+2. Latte
+3. Capuccino</code></pre>
+        </div>
+
+        <h3>Opci&oacute;n 2: for-each (cuando solo necesitas el valor)</h3>
+
+        <div class="example-box">
+            <h4>&#9989; Sumar todos los precios</h4>
+<pre><code><span class="type">ArrayList</span>&lt;<span class="type">Double</span>&gt; precios = <span class="keyword">new</span> <span class="type">ArrayList</span>&lt;&gt;();
+precios.add(<span class="number">40.0</span>);
+precios.add(<span class="number">55.0</span>);
+precios.add(<span class="number">50.0</span>);
+precios.add(<span class="number">60.0</span>);
+
+<span class="type">double</span> total = <span class="number">0</span>;
+<span class="keyword">for</span> (<span class="type">double</span> precio : precios) {
+    total += precio;
+}
+System.out.println(<span class="string">"Total del men&uacute;: $"</span> + total);  <span class="comment">// $205.0</span></code></pre>
+        </div>
+
+        <div class="info-box">
+            <h4>&#128161; Recuerda (Unidad 5): el for-each se lee "para cada __ en __"</h4>
+            <p><code>for (double precio : precios)</code> se lee: <em>"para cada double precio <strong>en</strong> la lista precios"</em>. En cada vuelta, <code>precio</code> toma el valor del siguiente elemento.</p>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 6: MÉTODOS ÚTILES -->
+        <!-- ============================================ -->
+        <h2 id="metodos">8.6 M&eacute;todos &Uacute;tiles de ArrayList</h2>
+
+        <div class="example-box">
+            <h4>&#9989; Insertar en una posici&oacute;n espec&iacute;fica</h4>
+<pre><code><span class="type">ArrayList</span>&lt;<span class="type">String</span>&gt; fila = <span class="keyword">new</span> <span class="type">ArrayList</span>&lt;&gt;();
+fila.add(<span class="string">"Daniel"</span>);
+fila.add(<span class="string">"Sof&iacute;a"</span>);
+fila.add(<span class="string">"Carlos"</span>);
+
+System.out.println(<span class="string">"Fila: "</span> + fila);  <span class="comment">// [Daniel, Sof&iacute;a, Carlos]</span>
+
+<span class="comment">// Insertar "Luis" en la posici&oacute;n 1 (entre Daniel y Sof&iacute;a)</span>
+fila.add(<span class="number">1</span>, <span class="string">"Luis"</span>);
+System.out.println(<span class="string">"Despu&eacute;s de insertar: "</span> + fila);  <span class="comment">// [Daniel, Luis, Sof&iacute;a, Carlos]</span></code></pre>
+            <p><code>.add(posicion, valor)</code> inserta el elemento en esa posici&oacute;n y empuja los dem&aacute;s hacia la derecha.</p>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; Buscar la posici&oacute;n de un elemento</h4>
+<pre><code><span class="type">ArrayList</span>&lt;<span class="type">String</span>&gt; bebidas = <span class="keyword">new</span> <span class="type">ArrayList</span>&lt;&gt;();
+bebidas.add(<span class="string">"Espresso"</span>);
+bebidas.add(<span class="string">"Latte"</span>);
+bebidas.add(<span class="string">"Mocha"</span>);
+
+<span class="type">int</span> posicion = bebidas.indexOf(<span class="string">"Mocha"</span>);
+System.out.println(<span class="string">"Mocha est&aacute; en posici&oacute;n: "</span> + posicion);  <span class="comment">// 2</span>
+
+<span class="type">int</span> noExiste = bebidas.indexOf(<span class="string">"T&eacute; verde"</span>);
+System.out.println(<span class="string">"T&eacute; verde: "</span> + noExiste);  <span class="comment">// -1 (no lo encontr&oacute;)</span></code></pre>
+            <p><code>.indexOf()</code> devuelve la posici&oacute;n del elemento, o <strong>-1</strong> si no existe en la lista.</p>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; Ordenar la lista alfab&eacute;ticamente</h4>
+<pre><code><span class="keyword">import</span> java.util.ArrayList;
+<span class="keyword">import</span> java.util.Collections;  <span class="comment">// Necesario para ordenar</span>
+
+<span class="keyword">public class</span> <span class="type">OrdenarMenu</span> {
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) {
+        <span class="type">ArrayList</span>&lt;<span class="type">String</span>&gt; menu = <span class="keyword">new</span> <span class="type">ArrayList</span>&lt;&gt;();
+        menu.add(<span class="string">"Mocha"</span>);
+        menu.add(<span class="string">"Americano"</span>);
+        menu.add(<span class="string">"Espresso"</span>);
+        menu.add(<span class="string">"Latte"</span>);
+
+        System.out.println(<span class="string">"Antes: "</span> + menu);
+
+        Collections.sort(menu);  <span class="comment">// Ordena alfab&eacute;ticamente</span>
+
+        System.out.println(<span class="string">"Despu&eacute;s: "</span> + menu);
+    }
+}</code></pre>
+            <p><strong>Salida:</strong></p>
+<pre><code>Antes: [Mocha, Americano, Espresso, Latte]
+Despu&eacute;s: [Americano, Espresso, Latte, Mocha]</code></pre>
+        </div>
+
+        <div class="info-box">
+            <h4>&#128161; &iquest;Qu&eacute; es Collections?</h4>
+            <p><code>Collections</code> es una clase de utilidades que Java incluye para trabajar con listas. Tiene m&eacute;todos est&aacute;ticos (como los de la Unidad 5) que reciben una lista y hacen algo con ella: ordenar, barajar, encontrar el m&aacute;ximo, etc. Necesitas importarla con <code>import java.util.Collections;</code>.</p>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 7: ARRAYLIST CON OBJETOS PROPIOS -->
+        <!-- ============================================ -->
+        <h2 id="objetos">8.7 ArrayList con Objetos Propios</h2>
+
+        <p>Lo m&aacute;s poderoso de ArrayList es que puedes guardar <strong>objetos de tus propias clases</strong> (las que creaste en la Unidad 6). Esto es lo que se hace en proyectos reales: listas de clientes, listas de productos, listas de pedidos.</p>
+
+        <div class="example-box">
+            <h4>&#9989; Clase Bebida + ArrayList de Bebidas</h4>
+<pre><code><span class="keyword">import</span> java.util.ArrayList;
+
+<span class="keyword">public class</span> <span class="type">SistemaMenu</span> {
+
+    <span class="comment">// Clase interna para el ejemplo (en un proyecto real ir&iacute;a en su propio archivo)</span>
+    <span class="keyword">static class</span> <span class="type">Bebida</span> {
+        <span class="keyword">private</span> <span class="type">String</span> nombre;
+        <span class="keyword">private</span> <span class="type">double</span> precio;
+        <span class="keyword">private</span> <span class="type">boolean</span> disponible;
+
+        <span class="keyword">public</span> <span class="method">Bebida</span>(<span class="type">String</span> nombre, <span class="type">double</span> precio) {
+            <span class="keyword">this</span>.nombre = nombre;
+            <span class="keyword">this</span>.precio = precio;
+            <span class="keyword">this</span>.disponible = <span class="keyword">true</span>;
+        }
+
+        <span class="keyword">public</span> <span class="type">String</span> <span class="method">getNombre</span>() { <span class="keyword">return</span> nombre; }
+        <span class="keyword">public</span> <span class="type">double</span> <span class="method">getPrecio</span>() { <span class="keyword">return</span> precio; }
+        <span class="keyword">public</span> <span class="type">boolean</span> <span class="method">isDisponible</span>() { <span class="keyword">return</span> disponible; }
+        <span class="keyword">public void</span> <span class="method">setDisponible</span>(<span class="type">boolean</span> disponible) { <span class="keyword">this</span>.disponible = disponible; }
+
+        <span class="keyword">public</span> <span class="type">String</span> <span class="method">toString</span>() {
+            <span class="type">String</span> estado = disponible ? <span class="string">"Disponible"</span> : <span class="string">"AGOTADA"</span>;
+            <span class="keyword">return</span> nombre + <span class="string">" ($"</span> + precio + <span class="string">") - "</span> + estado;
+        }
+    }
+
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) {
+        <span class="comment">// Crear lista de objetos Bebida</span>
+        <span class="type">ArrayList</span>&lt;<span class="type">Bebida</span>&gt; menu = <span class="keyword">new</span> <span class="type">ArrayList</span>&lt;&gt;();
+
+        <span class="comment">// Agregar bebidas</span>
+        menu.add(<span class="keyword">new</span> <span class="type">Bebida</span>(<span class="string">"Espresso"</span>, <span class="number">40.0</span>));
+        menu.add(<span class="keyword">new</span> <span class="type">Bebida</span>(<span class="string">"Latte"</span>, <span class="number">55.0</span>));
+        menu.add(<span class="keyword">new</span> <span class="type">Bebida</span>(<span class="string">"Capuccino"</span>, <span class="number">50.0</span>));
+        menu.add(<span class="keyword">new</span> <span class="type">Bebida</span>(<span class="string">"Mocha"</span>, <span class="number">60.0</span>));
+        menu.add(<span class="keyword">new</span> <span class="type">Bebida</span>(<span class="string">"Americano"</span>, <span class="number">35.0</span>));
+
+        <span class="comment">// Marcar una como agotada</span>
+        menu.get(<span class="number">3</span>).setDisponible(<span class="keyword">false</span>);  <span class="comment">// Mocha agotada</span>
+
+        <span class="comment">// Mostrar men&uacute; completo</span>
+        System.out.println(<span class="string">"=== MEN&Uacute; MICHI CAF&Eacute; ==="</span>);
+        <span class="keyword">for</span> (<span class="type">int</span> i = <span class="number">0</span>; i &lt; menu.size(); i++) {
+            System.out.println((i + <span class="number">1</span>) + <span class="string">". "</span> + menu.get(i));
+        }
+
+        <span class="comment">// Contar disponibles</span>
+        <span class="type">int</span> disponibles = <span class="number">0</span>;
+        <span class="keyword">for</span> (<span class="type">Bebida</span> b : menu) {
+            <span class="keyword">if</span> (b.isDisponible()) {
+                disponibles++;
+            }
+        }
+        System.out.println(<span class="string">"\nDisponibles: "</span> + disponibles + <span class="string">" de "</span> + menu.size());
+
+        <span class="comment">// Buscar la m&aacute;s cara</span>
+        <span class="type">Bebida</span> masCara = menu.get(<span class="number">0</span>);
+        <span class="keyword">for</span> (<span class="type">Bebida</span> b : menu) {
+            <span class="keyword">if</span> (b.getPrecio() &gt; masCara.getPrecio()) {
+                masCara = b;
+            }
+        }
+        System.out.println(<span class="string">"M&aacute;s cara: "</span> + masCara.getNombre() + <span class="string">" ($"</span> + masCara.getPrecio() + <span class="string">")"</span>);
+    }
+}</code></pre>
+            <p><strong>Salida:</strong></p>
+<pre><code>=== MEN&Uacute; MICHI CAF&Eacute; ===
+1. Espresso ($40.0) - Disponible
+2. Latte ($55.0) - Disponible
+3. Capuccino ($50.0) - Disponible
+4. Mocha ($60.0) - AGOTADA
+5. Americano ($35.0) - Disponible
+
+Disponibles: 4 de 5
+M&aacute;s cara: Mocha ($60.0)</code></pre>
+        </div>
+
+        <div class="info-box">
+            <h4>&#128161; &iquest;Qu&eacute; es el m&eacute;todo toString()?</h4>
+            <p>Cuando imprimes un objeto con <code>System.out.println()</code>, Java llama autom&aacute;ticamente a su m&eacute;todo <code>toString()</code>. Si no lo defines, imprime algo como <code>Bebida@3f2a1c</code> (la direcci&oacute;n en memoria, que no sirve de nada). Al definir <code>toString()</code> en tu clase, controlas c&oacute;mo se muestra tu objeto como texto.</p>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 8: COMPARACIÓN ARRAY vs ARRAYLIST -->
+        <!-- ============================================ -->
+        <h2 id="comparacion">8.8 Array vs ArrayList: &iquest;Cu&aacute;ndo Usar Cu&aacute;l?</h2>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Caracter&iacute;stica</th>
+                    <th>Array (<code>int[]</code>, <code>String[]</code>)</th>
+                    <th>ArrayList</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Tama&ntilde;o</td>
+                    <td>Fijo (se define al crear)</td>
+                    <td>Din&aacute;mico (crece y encoge solo)</td>
+                </tr>
+                <tr>
+                    <td>Agregar/quitar elementos</td>
+                    <td>No puedes (tama&ntilde;o fijo)</td>
+                    <td>S&iacute;: <code>.add()</code>, <code>.remove()</code></td>
+                </tr>
+                <tr>
+                    <td>Tipos primitivos</td>
+                    <td>S&iacute; (<code>int[]</code>, <code>double[]</code>)</td>
+                    <td>No directamente (usa Integer, Double)</td>
+                </tr>
+                <tr>
+                    <td>Acceso</td>
+                    <td><code>arr[i]</code> (corchetes)</td>
+                    <td><code>lista.get(i)</code> (m&eacute;todo)</td>
+                </tr>
+                <tr>
+                    <td>Tama&ntilde;o</td>
+                    <td><code>arr.length</code></td>
+                    <td><code>lista.size()</code></td>
+                </tr>
+                <tr>
+                    <td>Rendimiento</td>
+                    <td>Ligeramente m&aacute;s r&aacute;pido</td>
+                    <td>M&iacute;nimamente m&aacute;s lento (irrelevante en el 99% de los casos)</td>
+                </tr>
+                <tr>
+                    <td>&iquest;Cu&aacute;ndo usarlo?</td>
+                    <td>Sabes el tama&ntilde;o exacto y nunca cambia</td>
+                    <td><strong>Casi siempre</strong> &mdash; cuando la cantidad puede variar</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="analogy-box">
+            <h4>&#128049; Resumen pr&aacute;ctico</h4>
+            <p>En la industria, <strong>ArrayList se usa el 95% del tiempo</strong>. Los arrays fijos solo se usan en casos muy espec&iacute;ficos (como manejar bytes de una imagen o coordenadas de tama&ntilde;o fijo). Si tienes duda, usa ArrayList.</p>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 9: EJERCICIO INTEGRADOR -->
+        <!-- ============================================ -->
+        <h2 id="ejercicio">8.9 Ejercicio Integrador</h2>
+
+        <div class="example-box">
+            <h4>&#127919; Programa completo: Sistema de pedidos con ArrayList</h4>
+            <p>Este programa simula tomar pedidos de m&uacute;ltiples clientes usando listas din&aacute;micas.</p>
+<pre><code><span class="keyword">import</span> java.util.ArrayList;
+<span class="keyword">import</span> java.util.Scanner;
+
+<span class="keyword">public class</span> <span class="type">SistemaPedidos</span> {
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) {
+        <span class="type">Scanner</span> teclado = <span class="keyword">new</span> <span class="type">Scanner</span>(System.in);
+
+        <span class="comment">// Men&uacute; de bebidas disponibles</span>
+        <span class="type">ArrayList</span>&lt;<span class="type">String</span>&gt; menuNombres = <span class="keyword">new</span> <span class="type">ArrayList</span>&lt;&gt;();
+        <span class="type">ArrayList</span>&lt;<span class="type">Double</span>&gt; menuPrecios = <span class="keyword">new</span> <span class="type">ArrayList</span>&lt;&gt;();
+
+        menuNombres.add(<span class="string">"Espresso"</span>);     menuPrecios.add(<span class="number">40.0</span>);
+        menuNombres.add(<span class="string">"Latte"</span>);        menuPrecios.add(<span class="number">55.0</span>);
+        menuNombres.add(<span class="string">"Capuccino"</span>);    menuPrecios.add(<span class="number">50.0</span>);
+        menuNombres.add(<span class="string">"Mocha"</span>);        menuPrecios.add(<span class="number">60.0</span>);
+        menuNombres.add(<span class="string">"Americano"</span>);    menuPrecios.add(<span class="number">35.0</span>);
+
+        <span class="comment">// Lista del pedido actual (vac&iacute;a, se llena con lo que pida el cliente)</span>
+        <span class="type">ArrayList</span>&lt;<span class="type">String</span>&gt; pedido = <span class="keyword">new</span> <span class="type">ArrayList</span>&lt;&gt;();
+        <span class="type">ArrayList</span>&lt;<span class="type">Double</span>&gt; preciosPedido = <span class="keyword">new</span> <span class="type">ArrayList</span>&lt;&gt;();
+
+        <span class="type">int</span> opcion;
+
+        <span class="keyword">do</span> {
+            <span class="comment">// Mostrar men&uacute;</span>
+            System.out.println(<span class="string">"\n=== MICHI CAF&Eacute; - NUEVO PEDIDO ==="</span>);
+            <span class="keyword">for</span> (<span class="type">int</span> i = <span class="number">0</span>; i &lt; menuNombres.size(); i++) {
+                System.out.println((i + <span class="number">1</span>) + <span class="string">". "</span> + menuNombres.get(i) + <span class="string">" - $"</span> + menuPrecios.get(i));
+            }
+            System.out.println(<span class="string">"0. Terminar pedido"</span>);
+            System.out.print(<span class="string">"Elige bebida: "</span>);
+            opcion = teclado.nextInt();
+
+            <span class="keyword">if</span> (opcion &gt;= <span class="number">1</span> &amp;&amp; opcion &lt;= menuNombres.size()) {
+                <span class="type">String</span> bebidaElegida = menuNombres.get(opcion - <span class="number">1</span>);
+                <span class="type">double</span> precioElegido = menuPrecios.get(opcion - <span class="number">1</span>);
+
+                pedido.add(bebidaElegida);
+                preciosPedido.add(precioElegido);
+                System.out.println(<span class="string">"  &iexcl;Agregado: "</span> + bebidaElegida + <span class="string">"!"</span>);
+            } <span class="keyword">else if</span> (opcion != <span class="number">0</span>) {
+                System.out.println(<span class="string">"  Opci&oacute;n no v&aacute;lida"</span>);
+            }
+
+        } <span class="keyword">while</span> (opcion != <span class="number">0</span>);
+
+        <span class="comment">// Mostrar resumen del pedido</span>
+        <span class="keyword">if</span> (pedido.isEmpty()) {
+            System.out.println(<span class="string">"\nNo se agreg&oacute; nada al pedido."</span>);
+        } <span class="keyword">else</span> {
+            System.out.println(<span class="string">"\n=== RESUMEN DEL PEDIDO ==="</span>);
+            <span class="type">double</span> total = <span class="number">0</span>;
+
+            <span class="keyword">for</span> (<span class="type">int</span> i = <span class="number">0</span>; i &lt; pedido.size(); i++) {
+                System.out.println(<span class="string">"  "</span> + pedido.get(i) + <span class="string">" - $"</span> + preciosPedido.get(i));
+                total += preciosPedido.get(i);
+            }
+
+            System.out.println(<span class="string">"---------------------------"</span>);
+            System.out.println(<span class="string">"  Items: "</span> + pedido.size());
+            System.out.println(<span class="string">"  TOTAL: $"</span> + total);
+            System.out.println(<span class="string">"  &iexcl;Gracias por tu compra! &#128049;"</span>);
+        }
+
+        teclado.close();
+    }
+}</code></pre>
+            <p><strong>Ejemplo de ejecuci&oacute;n:</strong></p>
+<pre><code>=== MICHI CAF&Eacute; - NUEVO PEDIDO ===
+1. Espresso - $40.0
+2. Latte - $55.0
+3. Capuccino - $50.0
+4. Mocha - $60.0
+5. Americano - $35.0
+0. Terminar pedido
+Elige bebida: 2
+  &iexcl;Agregado: Latte!
+
+...
+Elige bebida: 4
+  &iexcl;Agregado: Mocha!
+
+Elige bebida: 0
+
+=== RESUMEN DEL PEDIDO ===
+  Latte - $55.0
+  Mocha - $60.0
+---------------------------
+  Items: 2
+  TOTAL: $115.0
+  &iexcl;Gracias por tu compra! &#128049;</code></pre>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- MINI QUIZ -->
+        <!-- ============================================ -->
+        <h2>&#128221; Mini Quiz - Unidad 8</h2>
+        <p>Comprueba tu comprensi&oacute;n antes de avanzar.</p>
+
+        <div id="quiz8" class="quiz-mini">
+            <div class="question" data-correct="b">
+                <h4><span class="q-number">1</span>&iquest;Cu&aacute;l es la principal ventaja de ArrayList sobre un array?</h4>
+                <label><input type="radio" name="u8q1" value="a"> Es m&aacute;s r&aacute;pido</label>
+                <label><input type="radio" name="u8q1" value="b"> Su tama&ntilde;o es din&aacute;mico: crece y encoge autom&aacute;ticamente</label>
+                <label><input type="radio" name="u8q1" value="c"> Puede guardar diferentes tipos de datos a la vez</label>
+                <div class="feedback"></div>
+            </div>
+
+            <div class="question" data-correct="c">
+                <h4><span class="q-number">2</span>&iquest;Qu&eacute; m&eacute;todo usas para obtener el elemento de la posici&oacute;n 3?</h4>
+                <label><input type="radio" name="u8q2" value="a"> <code>lista[3]</code></label>
+                <label><input type="radio" name="u8q2" value="b"> <code>lista.at(3)</code></label>
+                <label><input type="radio" name="u8q2" value="c"> <code>lista.get(3)</code></label>
+                <div class="feedback"></div>
+            </div>
+
+            <div class="question" data-correct="a">
+                <h4><span class="q-number">3</span>&iquest;Qu&eacute; tipo usas en el diamante <code>&lt; &gt;</code> si quieres guardar n&uacute;meros enteros?</h4>
+                <label><input type="radio" name="u8q3" value="a"> <code>Integer</code> (wrapper class de int)</label>
+                <label><input type="radio" name="u8q3" value="b"> <code>int</code> directamente</label>
+                <label><input type="radio" name="u8q3" value="c"> <code>Number</code></label>
+                <div class="feedback"></div>
+            </div>
+
+            <div class="question" data-correct="b">
+                <h4><span class="q-number">4</span>&iquest;Qu&eacute; pasa cuando eliminas un elemento de la posici&oacute;n 2 en un ArrayList de 5 elementos?</h4>
+                <label><input type="radio" name="u8q4" value="a"> Queda un hueco vac&iacute;o (null) en la posici&oacute;n 2</label>
+                <label><input type="radio" name="u8q4" value="b"> Los elementos de las posiciones 3 y 4 se mueven a 2 y 3, y la lista pasa a tener 4 elementos</label>
+                <label><input type="radio" name="u8q4" value="c"> Se elimina el &uacute;ltimo elemento en vez del de la posici&oacute;n 2</label>
+                <div class="feedback"></div>
+            </div>
+
+            <div style="text-align: center; margin: 1.5rem 0;">
+                <button onclick="checkMiniQuiz('quiz8')" style="padding: 0.7rem 1.5rem; background: #e65100; color: white; border: none; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer;">&#128203; Ver Resultados</button>
+                <button onclick="resetMiniQuiz('quiz8')" style="padding: 0.7rem 1.5rem; background: #616161; color: white; border: none; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; margin-left: 0.5rem;">&#128260; Reintentar</button>
+            </div>
+            <div class="mini-quiz-result" id="quiz8-result" style="display:none; text-align:center; padding:1rem; background:#fff3e0; border-radius:8px; font-weight:600; margin-bottom:1rem;"></div>
+        </div>
+
+        <!-- Navegación -->
+        <div class="page-nav">
+            <a href="unidad7.html">&larr; Unidad 7: Herencia e Interfaces</a>
+            <a href="unidad9.html">Unidad 9: HashMap &rarr;</a>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <p>Unidad 8 &mdash; ArrayList: Listas Din&aacute;micas | <a href="index.html">Volver al &iacute;ndice</a></p>
+    </footer>
+
+    <script>
+    function checkMiniQuiz(quizId) {
+        const container = document.getElementById(quizId);
+        const questions = container.querySelectorAll('.question');
+        let correct = 0;
+        const total = questions.length;
+
+        questions.forEach((q, i) => {
+            const correctAnswer = q.dataset.correct;
+            const name = q.querySelector('input[type="radio"]').name;
+            const selected = document.querySelector(`input[name="${name}"]:checked`);
+            const feedback = q.querySelector('.feedback');
+
+            q.style.borderLeft = '';
+            feedback.style.display = 'none';
+
+            if (selected && selected.value === correctAnswer) {
+                correct++;
+                q.style.borderLeft = '4px solid #2e7d32';
+                feedback.textContent = '\u2713 \u00a1Correcto!';
+                feedback.style.display = 'block';
+                feedback.style.color = '#1b5e20';
+                feedback.style.background = '#e8f5e9';
+                feedback.style.padding = '0.5rem 1rem';
+                feedback.style.borderRadius = '6px';
+                feedback.style.marginTop = '0.5rem';
+            } else {
+                q.style.borderLeft = '4px solid #c62828';
+                feedback.textContent = '\u2717 Incorrecto. Revisa el tema arriba.';
+                feedback.style.display = 'block';
+                feedback.style.color = '#b71c1c';
+                feedback.style.background = '#ffebee';
+                feedback.style.padding = '0.5rem 1rem';
+                feedback.style.borderRadius = '6px';
+                feedback.style.marginTop = '0.5rem';
+            }
+        });
+
+        const resultEl = document.getElementById(quizId + '-result');
+        resultEl.style.display = 'block';
+        resultEl.textContent = `Resultado: ${correct} de ${total} correctas`;
+        if (correct === total) {
+            resultEl.style.background = '#e8f5e9';
+            resultEl.textContent += ' \uD83C\uDF89 \u00a1Perfecto!';
+        } else if (correct >= total / 2) {
+            resultEl.style.background = '#fff3e0';
+            resultEl.textContent += ' \uD83D\uDC4D \u00a1Buen intento!';
+        } else {
+            resultEl.style.background = '#fffde7';
+            resultEl.textContent += ' \uD83D\uDCD6 Repasa el material e intenta de nuevo.';
+        }
+    }
+
+    function resetMiniQuiz(quizId) {
+        const container = document.getElementById(quizId);
+        container.querySelectorAll('input[type="radio"]').forEach(r => r.checked = false);
+        container.querySelectorAll('.question').forEach(q => {
+            q.style.borderLeft = '';
+            q.querySelector('.feedback').style.display = 'none';
+        });
+        document.getElementById(quizId + '-result').style.display = 'none';
+    }
+    </script>
+    <script src="nav.js"></script>
+</body>
+</html>

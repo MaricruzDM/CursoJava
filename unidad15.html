@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unidad 15 - Interfaces Funcionales y Lambdas | Java desde Cero</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="main-nav"></div>
+
+    <main class="main-content">
+        <span class="level-badge">Nivel 3: Avanzado</span>
+        <h1>Unidad 15: Interfaces Funcionales y Expresiones Lambda</h1>
+
+        <div class="toc">
+            <h4>&#128203; Contenido de esta unidad</h4>
+            <ol>
+                <li><a href="#problema">El problema: demasiado c&oacute;digo para algo simple</a></li>
+                <li><a href="#que-es-lambda">&iquest;Qu&eacute; es una expresi&oacute;n lambda?</a></li>
+                <li><a href="#sintaxis">Sintaxis de las lambdas</a></li>
+                <li><a href="#interfaz-funcional">&iquest;Qu&eacute; es una interfaz funcional?</a></li>
+                <li><a href="#predefinidas">Interfaces funcionales de Java (Predicate, Function, Consumer)</a></li>
+                <li><a href="#con-arraylist">Lambdas con ArrayList</a></li>
+                <li><a href="#propias">Crear tus propias interfaces funcionales</a></li>
+                <li><a href="#ejercicio">Ejercicio integrador</a></li>
+            </ol>
+        </div>
+
+        <p>Hasta ahora, cuando quer&iacute;as hacer algo tan simple como "filtrar las bebidas que cuestan m&aacute;s de $50" necesitabas un ciclo for, un if, y varias l&iacute;neas de c&oacute;digo. Las <strong>expresiones lambda</strong> permiten escribir eso en <strong>una sola l&iacute;nea</strong>. Son la base del Java moderno (Java 8+) y las ver&aacute;s en absolutamente todo proyecto profesional actual.</p>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 1: EL PROBLEMA -->
+        <!-- ============================================ -->
+        <h2 id="problema">15.1 El Problema: Demasiado C&oacute;digo para Algo Simple</h2>
+
+        <div class="example-box">
+            <h4>&#9989; Forma tradicional: filtrar bebidas caras (5+ l&iacute;neas)</h4>
+<pre><code><span class="type">ArrayList</span>&lt;<span class="type">String</span>&gt; menu = <span class="keyword">new</span> <span class="type">ArrayList</span>&lt;&gt;();
+menu.add(<span class="string">"Espresso $40"</span>);
+menu.add(<span class="string">"Latte $55"</span>);
+menu.add(<span class="string">"Mocha $60"</span>);
+menu.add(<span class="string">"Americano $35"</span>);
+
+<span class="comment">// Quiero imprimir solo las que contienen "5" o "6" (las caras)</span>
+<span class="comment">// Necesito: ciclo + condici&oacute;n + acci&oacute;n</span>
+<span class="keyword">for</span> (<span class="type">String</span> bebida : menu) {
+    <span class="keyword">if</span> (bebida.contains(<span class="string">"5"</span>) || bebida.contains(<span class="string">"6"</span>)) {
+        System.out.println(bebida);
+    }
+}</code></pre>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; Con lambda (1 l&iacute;nea &mdash; lo que aprender&aacute;s en esta unidad)</h4>
+<pre><code><span class="comment">// Exactamente el mismo resultado, pero m&aacute;s expresivo</span>
+menu.stream().filter(b -&gt; b.contains(<span class="string">"5"</span>) || b.contains(<span class="string">"6"</span>)).forEach(System.out::println);</code></pre>
+            <p>No te preocupes si no entiendes la l&iacute;nea de arriba todav&iacute;a. Al final de esta unidad y la siguiente (Streams), la leer&aacute;s como espa&ntilde;ol.</p>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 2: ¿QUÉ ES UNA LAMBDA? -->
+        <!-- ============================================ -->
+        <h2 id="que-es-lambda">15.2 &iquest;Qu&eacute; es una Expresi&oacute;n Lambda?</h2>
+
+        <div class="concept-box">
+            <h4>&#128196; Definici&oacute;n</h4>
+            <p>Una <strong>expresi&oacute;n lambda</strong> es una forma corta de escribir una funci&oacute;n (un bloque de c&oacute;digo) <strong>sin necesidad de crear una clase o un m&eacute;todo completo</strong>. Es como una "mini-funci&oacute;n an&oacute;nima" (sin nombre) que puedes pasar como dato.</p>
+            <p>En lugar de crear una clase con un m&eacute;todo solo para decir "haz esto con cada elemento", escribes la instrucci&oacute;n directamente donde la necesitas.</p>
+        </div>
+
+        <div class="analogy-box">
+            <h4>&#128049; Analog&iacute;a: Instrucciones r&aacute;pidas vs manual completo</h4>
+            <p>Imagina que el gerente del Michi Caf&eacute; quiere que el mesero haga algo con cada cliente de la fila:</p>
+            <ul>
+                <li><strong>Sin lambda (m&eacute;todo tradicional):</strong> El gerente escribe un manual completo de 3 p&aacute;ginas titulado "Procedimiento para saludar clientes", lo imprime, se lo entrega al mesero, y el mesero lo sigue.</li>
+                <li><strong>Con lambda:</strong> El gerente simplemente dice: <em>"A cada cliente, d&iacute;le hola"</em>. Una instrucci&oacute;n directa, sin manual, sin nombre, sin burocracia.</li>
+            </ul>
+            <p>La lambda ES esa instrucci&oacute;n directa: <code>cliente -&gt; decirHola(cliente)</code></p>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 3: SINTAXIS -->
+        <!-- ============================================ -->
+        <h2 id="sintaxis">15.3 Sintaxis de las Lambdas</h2>
+
+        <div class="concept-box">
+            <h4>&#128196; La flecha <code>-&gt;</code> (se lee "va a" o "hace")</h4>
+            <p>La sintaxis de una lambda tiene tres partes:</p>
+<pre><code><span class="comment">// Estructura:</span>
+(par&aacute;metros) -&gt; { cuerpo }
+
+<span class="comment">// Ejemplos:</span>
+(x) -&gt; { <span class="keyword">return</span> x * <span class="number">2</span>; }          <span class="comment">// Recibe x, devuelve x*2</span>
+(nombre) -&gt; { System.out.println(nombre); }  <span class="comment">// Recibe nombre, lo imprime</span></code></pre>
+            <ul>
+                <li><strong>Izquierda de la flecha</strong> <code>-&gt;</code>: los par&aacute;metros (lo que recibe)</li>
+                <li><strong>Derecha de la flecha</strong> <code>-&gt;</code>: lo que hace con ellos</li>
+            </ul>
+        </div>
+
+        <div class="info-box">
+            <h4>&#128161; Formas abreviadas (atajos)</h4>
+            <p>Java permite simplificar las lambdas cuando son cortas:</p>
+            <table>
+                <thead>
+                    <tr><th>Forma completa</th><th>Forma abreviada</th><th>Cu&aacute;ndo aplica</th></tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>(x) -&gt; { return x * 2; }</code></td>
+                        <td><code>x -&gt; x * 2</code></td>
+                        <td>Un par&aacute;metro + una sola expresi&oacute;n</td>
+                    </tr>
+                    <tr>
+                        <td><code>(a, b) -&gt; { return a + b; }</code></td>
+                        <td><code>(a, b) -&gt; a + b</code></td>
+                        <td>M&uacute;ltiples par&aacute;metros + una expresi&oacute;n</td>
+                    </tr>
+                    <tr>
+                        <td><code>(msg) -&gt; { System.out.println(msg); }</code></td>
+                        <td><code>msg -&gt; System.out.println(msg)</code></td>
+                        <td>Una sola instrucci&oacute;n (sin return)</td>
+                    </tr>
+                    <tr>
+                        <td><code>() -&gt; { System.out.println("Hola"); }</code></td>
+                        <td><code>() -&gt; System.out.println("Hola")</code></td>
+                        <td>Sin par&aacute;metros + una instrucci&oacute;n</td>
+                    </tr>
+                </tbody>
+            </table>
+            <p><strong>Regla simple:</strong> Si tiene un solo par&aacute;metro, puedes quitar los par&eacute;ntesis. Si tiene una sola l&iacute;nea, puedes quitar las llaves y el <code>return</code>.</p>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; Leyendo lambdas en espa&ntilde;ol</h4>
+<pre><code><span class="comment">// Lambda: "dada una bebida, imprimirla"</span>
+bebida -&gt; System.out.println(bebida)
+
+<span class="comment">// Lambda: "dado un precio, devolver true si es mayor a 50"</span>
+precio -&gt; precio &gt; <span class="number">50</span>
+
+<span class="comment">// Lambda: "dados a y b, devolver su suma"</span>
+(a, b) -&gt; a + b
+
+<span class="comment">// Lambda: "sin recibir nada, imprimir Hola"</span>
+() -&gt; System.out.println(<span class="string">"Hola"</span>)</code></pre>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 4: INTERFAZ FUNCIONAL -->
+        <!-- ============================================ -->
+        <h2 id="interfaz-funcional">15.4 &iquest;Qu&eacute; es una Interfaz Funcional?</h2>
+
+        <div class="concept-box">
+            <h4>&#128196; Definici&oacute;n</h4>
+            <p>Una <strong>interfaz funcional</strong> es una interfaz (como las de la Unidad 7) que tiene <strong>exactamente un m&eacute;todo abstracto</strong>. Las lambdas solo pueden usarse donde se espera una interfaz funcional. Java sabe que la lambda es la implementaci&oacute;n de ese &uacute;nico m&eacute;todo.</p>
+        </div>
+
+        <div class="analogy-box">
+            <h4>&#128049; Analog&iacute;a</h4>
+            <p>Piensa en la interfaz funcional como un <strong>"hueco con forma espec&iacute;fica"</strong> en la m&aacute;quina de caf&eacute;. Solo acepta piezas de esa forma. La lambda es la pieza que encaja perfectamente:</p>
+            <ul>
+                <li>El hueco dice: "Necesito algo que reciba un String y devuelva un boolean"</li>
+                <li>T&uacute; le das: <code>nombre -&gt; nombre.length() &gt; 5</code> (la pieza que encaja)</li>
+            </ul>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; Ejemplo: Comparator es una interfaz funcional</h4>
+<pre><code><span class="keyword">import</span> java.util.ArrayList;
+<span class="keyword">import</span> java.util.Collections;
+
+<span class="type">ArrayList</span>&lt;<span class="type">String</span>&gt; bebidas = <span class="keyword">new</span> <span class="type">ArrayList</span>&lt;&gt;();
+bebidas.add(<span class="string">"Mocha"</span>);
+bebidas.add(<span class="string">"Americano"</span>);
+bebidas.add(<span class="string">"Latte"</span>);
+
+<span class="comment">// Ordenar alfab&eacute;ticamente con lambda</span>
+<span class="comment">// Comparator tiene UN m&eacute;todo: compare(a, b)</span>
+<span class="comment">// La lambda implementa ese m&eacute;todo:</span>
+Collections.sort(bebidas, (a, b) -&gt; a.compareTo(b));
+
+System.out.println(bebidas);  <span class="comment">// [Americano, Latte, Mocha]</span>
+
+<span class="comment">// Ordenar por longitud del nombre (m&aacute;s corto primero)</span>
+Collections.sort(bebidas, (a, b) -&gt; a.length() - b.length());
+
+System.out.println(bebidas);  <span class="comment">// [Mocha, Latte, Americano]</span></code></pre>
+            <p><strong>Sin lambda</strong> necesitar&iacute;as crear una clase que implemente <code>Comparator</code> con un m&eacute;todo <code>compare</code>. Con lambda, lo escribes en una l&iacute;nea.</p>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 5: INTERFACES PREDEFINIDAS -->
+        <!-- ============================================ -->
+        <h2 id="predefinidas">15.5 Interfaces Funcionales de Java</h2>
+
+        <p>Java incluye varias interfaces funcionales listas para usar en el paquete <code>java.util.function</code>. Estas son las 3 que m&aacute;s usar&aacute;s:</p>
+
+        <div class="concept-box">
+            <h4>&#128196; Las 3 interfaces funcionales esenciales</h4>
+            <table>
+                <thead>
+                    <tr><th>Interfaz</th><th>Recibe</th><th>Devuelve</th><th>Uso com&uacute;n</th><th>Lambda ejemplo</th></tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>Predicate&lt;T&gt;</code></td>
+                        <td>Un valor T</td>
+                        <td><code>boolean</code></td>
+                        <td>Filtrar (s&iacute;/no)</td>
+                        <td><code>x -&gt; x &gt; 50</code></td>
+                    </tr>
+                    <tr>
+                        <td><code>Function&lt;T, R&gt;</code></td>
+                        <td>Un valor T</td>
+                        <td>Un valor R</td>
+                        <td>Transformar</td>
+                        <td><code>x -&gt; x * 2</code></td>
+                    </tr>
+                    <tr>
+                        <td><code>Consumer&lt;T&gt;</code></td>
+                        <td>Un valor T</td>
+                        <td>Nada (void)</td>
+                        <td>Hacer algo (imprimir, guardar)</td>
+                        <td><code>x -&gt; System.out.println(x)</code></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="analogy-box">
+            <h4>&#128049; Analog&iacute;a para recordarlas</h4>
+            <ul>
+                <li><strong>Predicate</strong> = El guardia de la puerta: <em>"&iquest;Puedes pasar? S&iacute; o no."</em> (devuelve boolean)</li>
+                <li><strong>Function</strong> = El barista: <em>"Dame granos, te devuelvo un caf&eacute;."</em> (transforma algo en otra cosa)</li>
+                <li><strong>Consumer</strong> = El cliente: <em>"Dame el caf&eacute; y me lo tomo."</em> (recibe algo y no devuelve nada)</li>
+            </ul>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; Predicate: filtrar con una condici&oacute;n</h4>
+<pre><code><span class="keyword">import</span> java.util.function.Predicate;
+
+<span class="keyword">public class</span> <span class="type">EjemploPredicate</span> {
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) {
+        <span class="comment">// Crear un Predicate: "es el precio mayor a 50?"</span>
+        <span class="type">Predicate</span>&lt;<span class="type">Double</span>&gt; esCaro = precio -&gt; precio &gt; <span class="number">50</span>;
+
+        <span class="comment">// Usar el Predicate con .test()</span>
+        System.out.println(esCaro.test(<span class="number">40.0</span>));  <span class="comment">// false</span>
+        System.out.println(esCaro.test(<span class="number">55.0</span>));  <span class="comment">// true</span>
+        System.out.println(esCaro.test(<span class="number">60.0</span>));  <span class="comment">// true</span>
+
+        <span class="comment">// Otro Predicate: "el nombre empieza con L?"</span>
+        <span class="type">Predicate</span>&lt;<span class="type">String</span>&gt; empiezaConL = nombre -&gt; nombre.startsWith(<span class="string">"L"</span>);
+
+        System.out.println(empiezaConL.test(<span class="string">"Latte"</span>));     <span class="comment">// true</span>
+        System.out.println(empiezaConL.test(<span class="string">"Espresso"</span>));  <span class="comment">// false</span>
+    }
+}</code></pre>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; Function: transformar un valor</h4>
+<pre><code><span class="keyword">import</span> java.util.function.Function;
+
+<span class="comment">// Function&lt;entrada, salida&gt;</span>
+<span class="type">Function</span>&lt;<span class="type">Double</span>, <span class="type">Double</span>&gt; aplicarIVA = precio -&gt; precio * <span class="number">1.16</span>;
+<span class="type">Function</span>&lt;<span class="type">String</span>, <span class="type">Integer</span>&gt; longitud = texto -&gt; texto.length();
+<span class="type">Function</span>&lt;<span class="type">String</span>, <span class="type">String</span>&gt; gritar = texto -&gt; texto.toUpperCase() + <span class="string">"!!!"</span>;
+
+<span class="comment">// Usar con .apply()</span>
+System.out.println(aplicarIVA.apply(<span class="number">100.0</span>));  <span class="comment">// 116.0</span>
+System.out.println(longitud.apply(<span class="string">"Latte"</span>));  <span class="comment">// 5</span>
+System.out.println(gritar.apply(<span class="string">"mocha"</span>));    <span class="comment">// "MOCHA!!!"</span></code></pre>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; Consumer: hacer algo sin devolver nada</h4>
+<pre><code><span class="keyword">import</span> java.util.function.Consumer;
+
+<span class="comment">// Consumer solo recibe, no devuelve nada</span>
+<span class="type">Consumer</span>&lt;<span class="type">String</span>&gt; saludar = nombre -&gt; System.out.println(<span class="string">"&iexcl;Hola, "</span> + nombre + <span class="string">"!"</span>);
+<span class="type">Consumer</span>&lt;<span class="type">Double</span>&gt; mostrarPrecio = precio -&gt; System.out.println(<span class="string">"Total: $"</span> + precio);
+
+<span class="comment">// Usar con .accept()</span>
+saludar.accept(<span class="string">"Daniel"</span>);      <span class="comment">// &iexcl;Hola, Daniel!</span>
+mostrarPrecio.accept(<span class="number">55.0</span>);   <span class="comment">// Total: $55.0</span></code></pre>
+        </div>
+
+        <div class="info-box">
+            <h4>&#128161; Resumen de c&oacute;mo "ejecutar" cada una</h4>
+            <table>
+                <thead>
+                    <tr><th>Interfaz</th><th>M&eacute;todo para ejecutar</th><th>Ejemplo</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>Predicate</td><td><code>.test(valor)</code></td><td><code>esCaro.test(55.0)</code> &rarr; true</td></tr>
+                    <tr><td>Function</td><td><code>.apply(valor)</code></td><td><code>aplicarIVA.apply(100.0)</code> &rarr; 116.0</td></tr>
+                    <tr><td>Consumer</td><td><code>.accept(valor)</code></td><td><code>saludar.accept("Daniel")</code></td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 6: CON ARRAYLIST -->
+        <!-- ============================================ -->
+        <h2 id="con-arraylist">15.6 Lambdas con ArrayList</h2>
+
+        <p>Aqu&iacute; es donde las lambdas se vuelven realmente &uacute;tiles. ArrayList tiene m&eacute;todos que aceptan lambdas directamente:</p>
+
+        <div class="concept-box">
+            <h4>&#128196; M&eacute;todos de ArrayList que usan lambdas</h4>
+            <table>
+                <thead>
+                    <tr><th>M&eacute;todo</th><th>Qu&eacute; hace</th><th>Tipo de lambda</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td><code>.forEach(lambda)</code></td><td>Ejecuta la lambda en cada elemento</td><td>Consumer</td></tr>
+                    <tr><td><code>.removeIf(lambda)</code></td><td>Elimina elementos que cumplan la condici&oacute;n</td><td>Predicate</td></tr>
+                    <tr><td><code>.sort(lambda)</code></td><td>Ordena seg&uacute;n la comparaci&oacute;n</td><td>Comparator</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; forEach: hacer algo con cada elemento</h4>
+<pre><code><span class="keyword">import</span> java.util.ArrayList;
+
+<span class="type">ArrayList</span>&lt;<span class="type">String</span>&gt; menu = <span class="keyword">new</span> <span class="type">ArrayList</span>&lt;&gt;();
+menu.add(<span class="string">"Espresso"</span>);
+menu.add(<span class="string">"Latte"</span>);
+menu.add(<span class="string">"Mocha"</span>);
+
+<span class="comment">// Forma tradicional (for-each de la Unidad 5)</span>
+<span class="keyword">for</span> (<span class="type">String</span> bebida : menu) {
+    System.out.println(<span class="string">"  - "</span> + bebida);
+}
+
+<span class="comment">// Forma con lambda (mismo resultado, m&aacute;s conciso)</span>
+menu.forEach(bebida -&gt; System.out.println(<span class="string">"  - "</span> + bebida));</code></pre>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; removeIf: eliminar seg&uacute;n condici&oacute;n</h4>
+<pre><code><span class="type">ArrayList</span>&lt;<span class="type">Double</span>&gt; precios = <span class="keyword">new</span> <span class="type">ArrayList</span>&lt;&gt;();
+precios.add(<span class="number">40.0</span>);
+precios.add(<span class="number">55.0</span>);
+precios.add(<span class="number">30.0</span>);
+precios.add(<span class="number">60.0</span>);
+precios.add(<span class="number">25.0</span>);
+
+System.out.println(<span class="string">"Antes: "</span> + precios);  <span class="comment">// [40.0, 55.0, 30.0, 60.0, 25.0]</span>
+
+<span class="comment">// Eliminar todos los precios menores a $35</span>
+precios.removeIf(precio -&gt; precio &lt; <span class="number">35</span>);
+
+System.out.println(<span class="string">"Despu&eacute;s: "</span> + precios);  <span class="comment">// [40.0, 55.0, 60.0]</span></code></pre>
+            <p>La lambda <code>precio -&gt; precio &lt; 35</code> se lee: <em>"para cada precio, &iquest;es menor a 35?"</em>. Si la respuesta es <code>true</code>, se elimina.</p>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; sort: ordenar con criterio personalizado</h4>
+<pre><code><span class="type">ArrayList</span>&lt;<span class="type">String</span>&gt; bebidas = <span class="keyword">new</span> <span class="type">ArrayList</span>&lt;&gt;();
+bebidas.add(<span class="string">"Capuccino"</span>);
+bebidas.add(<span class="string">"Latte"</span>);
+bebidas.add(<span class="string">"Mocha"</span>);
+bebidas.add(<span class="string">"Americano"</span>);
+
+<span class="comment">// Ordenar alfab&eacute;ticamente</span>
+bebidas.sort((a, b) -&gt; a.compareTo(b));
+System.out.println(bebidas);  <span class="comment">// [Americano, Capuccino, Latte, Mocha]</span>
+
+<span class="comment">// Ordenar por longitud de nombre (corto primero)</span>
+bebidas.sort((a, b) -&gt; a.length() - b.length());
+System.out.println(bebidas);  <span class="comment">// [Mocha, Latte, Americano, Capuccino]</span>
+
+<span class="comment">// Ordenar por longitud INVERSA (largo primero)</span>
+bebidas.sort((a, b) -&gt; b.length() - a.length());
+System.out.println(bebidas);  <span class="comment">// [Capuccino, Americano, Mocha, Latte]</span></code></pre>
+        </div>
+
+        <div class="info-box">
+            <h4>&#128161; &iquest;C&oacute;mo funciona el sort con lambda?</h4>
+            <p>La lambda del sort recibe <strong>dos elementos</strong> (a, b) y debe devolver:</p>
+            <ul>
+                <li><strong>N&uacute;mero negativo:</strong> a va antes que b</li>
+                <li><strong>Cero:</strong> son iguales (no importa el orden)</li>
+                <li><strong>N&uacute;mero positivo:</strong> b va antes que a</li>
+            </ul>
+            <p>Por eso <code>a.length() - b.length()</code> ordena de corto a largo: si a es m&aacute;s corto, el resultado es negativo y a va primero.</p>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 7: PROPIAS -->
+        <!-- ============================================ -->
+        <h2 id="propias">15.7 Crear Tus Propias Interfaces Funcionales</h2>
+
+        <div class="concept-box">
+            <h4>&#128196; Crear una interfaz funcional propia</h4>
+            <p>Puedes crear tus propias interfaces funcionales. Solo necesita tener <strong>un &uacute;nico m&eacute;todo abstracto</strong>. La anotaci&oacute;n <code>@FunctionalInterface</code> es opcional pero recomendada (le dice a Java que verifique que solo hay un m&eacute;todo).</p>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; Interfaz funcional personalizada: calcular descuento</h4>
+<pre><code><span class="comment">// Definir la interfaz funcional</span>
+<span class="keyword">@FunctionalInterface</span>
+<span class="keyword">interface</span> <span class="type">CalculadorDescuento</span> {
+    <span class="type">double</span> <span class="method">calcular</span>(<span class="type">double</span> precio, <span class="type">int</span> puntos);
+}
+
+<span class="keyword">public class</span> <span class="type">TiendaCafe</span> {
+
+    <span class="comment">// M&eacute;todo que RECIBE una lambda como par&aacute;metro</span>
+    <span class="keyword">public static double</span> <span class="method">cobrar</span>(<span class="type">double</span> precio, <span class="type">int</span> puntos, <span class="type">CalculadorDescuento</span> calculador) {
+        <span class="type">double</span> descuento = calculador.calcular(precio, puntos);
+        <span class="keyword">return</span> precio - descuento;
+    }
+
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) {
+        <span class="type">double</span> precio = <span class="number">100.0</span>;
+        <span class="type">int</span> puntos = <span class="number">200</span>;
+
+        <span class="comment">// Estrategia 1: 10% de descuento si tiene m&aacute;s de 150 puntos</span>
+        <span class="type">double</span> total1 = cobrar(precio, puntos,
+            (p, pts) -&gt; pts &gt; <span class="number">150</span> ? p * <span class="number">0.10</span> : <span class="number">0</span>
+        );
+        System.out.println(<span class="string">"Estrategia 1: $"</span> + total1);  <span class="comment">// $90.0</span>
+
+        <span class="comment">// Estrategia 2: $1 de descuento por cada 10 puntos</span>
+        <span class="type">double</span> total2 = cobrar(precio, puntos,
+            (p, pts) -&gt; pts / <span class="number">10.0</span>
+        );
+        System.out.println(<span class="string">"Estrategia 2: $"</span> + total2);  <span class="comment">// $80.0</span>
+
+        <span class="comment">// Estrategia 3: sin descuento</span>
+        <span class="type">double</span> total3 = cobrar(precio, puntos,
+            (p, pts) -&gt; <span class="number">0</span>
+        );
+        System.out.println(<span class="string">"Estrategia 3: $"</span> + total3);  <span class="comment">// $100.0</span>
+    }
+}</code></pre>
+            <p><strong>Lo poderoso:</strong> El m&eacute;todo <code>cobrar()</code> no sabe c&oacute;mo se calcula el descuento. T&uacute; le pasas la estrategia como lambda. Puedes tener infinitas formas de calcular descuento sin cambiar el m&eacute;todo.</p>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 8: EJERCICIO INTEGRADOR -->
+        <!-- ============================================ -->
+        <h2 id="ejercicio">15.8 Ejercicio Integrador</h2>
+
+        <div class="example-box">
+            <h4>&#127919; Programa completo: Filtrar, ordenar y procesar el men&uacute; con lambdas</h4>
+<pre><code><span class="keyword">import</span> java.util.ArrayList;
+<span class="keyword">import</span> java.util.function.Predicate;
+<span class="keyword">import</span> java.util.function.Consumer;
+<span class="keyword">import</span> java.util.function.Function;
+
+<span class="keyword">public class</span> <span class="type">MenuLambdas</span> {
+
+    <span class="comment">// M&eacute;todo gen&eacute;rico: filtra una lista seg&uacute;n cualquier condici&oacute;n</span>
+    <span class="keyword">public static</span> <span class="type">ArrayList</span>&lt;<span class="type">String</span>&gt; <span class="method">filtrar</span>(<span class="type">ArrayList</span>&lt;<span class="type">String</span>&gt; lista, <span class="type">Predicate</span>&lt;<span class="type">String</span>&gt; condicion) {
+        <span class="type">ArrayList</span>&lt;<span class="type">String</span>&gt; resultado = <span class="keyword">new</span> <span class="type">ArrayList</span>&lt;&gt;();
+        <span class="keyword">for</span> (<span class="type">String</span> item : lista) {
+            <span class="keyword">if</span> (condicion.test(item)) {
+                resultado.add(item);
+            }
+        }
+        <span class="keyword">return</span> resultado;
+    }
+
+    <span class="comment">// M&eacute;todo gen&eacute;rico: transforma cada elemento de una lista</span>
+    <span class="keyword">public static</span> <span class="type">ArrayList</span>&lt;<span class="type">String</span>&gt; <span class="method">transformar</span>(<span class="type">ArrayList</span>&lt;<span class="type">String</span>&gt; lista, <span class="type">Function</span>&lt;<span class="type">String</span>, <span class="type">String</span>&gt; transformacion) {
+        <span class="type">ArrayList</span>&lt;<span class="type">String</span>&gt; resultado = <span class="keyword">new</span> <span class="type">ArrayList</span>&lt;&gt;();
+        <span class="keyword">for</span> (<span class="type">String</span> item : lista) {
+            resultado.add(transformacion.apply(item));
+        }
+        <span class="keyword">return</span> resultado;
+    }
+
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) {
+        <span class="type">ArrayList</span>&lt;<span class="type">String</span>&gt; menu = <span class="keyword">new</span> <span class="type">ArrayList</span>&lt;&gt;();
+        menu.add(<span class="string">"Espresso"</span>);
+        menu.add(<span class="string">"Latte Vainilla"</span>);
+        menu.add(<span class="string">"Capuccino"</span>);
+        menu.add(<span class="string">"Mocha"</span>);
+        menu.add(<span class="string">"Latte Caramelo"</span>);
+        menu.add(<span class="string">"Americano"</span>);
+        menu.add(<span class="string">"Latte Cl&aacute;sico"</span>);
+
+        <span class="comment">// 1. Filtrar: solo los Lattes</span>
+        <span class="type">ArrayList</span>&lt;<span class="type">String</span>&gt; lattes = filtrar(menu, b -&gt; b.startsWith(<span class="string">"Latte"</span>));
+        System.out.println(<span class="string">"Lattes: "</span> + lattes);
+
+        <span class="comment">// 2. Filtrar: nombres con m&aacute;s de 7 caracteres</span>
+        <span class="type">ArrayList</span>&lt;<span class="type">String</span>&gt; largos = filtrar(menu, b -&gt; b.length() &gt; <span class="number">7</span>);
+        System.out.println(<span class="string">"Nombres largos: "</span> + largos);
+
+        <span class="comment">// 3. Transformar: todo a may&uacute;sculas</span>
+        <span class="type">ArrayList</span>&lt;<span class="type">String</span>&gt; mayusculas = transformar(menu, b -&gt; b.toUpperCase());
+        System.out.println(<span class="string">"May&uacute;sculas: "</span> + mayusculas);
+
+        <span class="comment">// 4. Transformar: agregar precio</span>
+        <span class="type">ArrayList</span>&lt;<span class="type">String</span>&gt; conPrecio = transformar(menu, b -&gt; b + <span class="string">" - $55"</span>);
+        System.out.println(<span class="string">"Con precio: "</span> + conPrecio);
+
+        <span class="comment">// 5. forEach: imprimir con formato</span>
+        System.out.println(<span class="string">"\n=== MEN&Uacute; FORMATEADO ==="</span>);
+        menu.forEach(b -&gt; System.out.println(<span class="string">"  &#9749; "</span> + b));
+
+        <span class="comment">// 6. Ordenar alfab&eacute;ticamente y mostrar</span>
+        menu.sort((a, b) -&gt; a.compareTo(b));
+        System.out.println(<span class="string">"\nOrdenado A-Z: "</span> + menu);
+
+        <span class="comment">// 7. Eliminar bebidas con nombre corto (&lt; 6 letras)</span>
+        menu.removeIf(b -&gt; b.length() &lt; <span class="number">6</span>);
+        System.out.println(<span class="string">"Sin nombres cortos: "</span> + menu);
+    }
+}</code></pre>
+            <p><strong>Salida:</strong></p>
+<pre><code>Lattes: [Latte Vainilla, Latte Caramelo, Latte Cl&aacute;sico]
+Nombres largos: [Espresso, Latte Vainilla, Capuccino, Latte Caramelo, Americano, Latte Cl&aacute;sico]
+May&uacute;sculas: [ESPRESSO, LATTE VAINILLA, CAPUCCINO, MOCHA, LATTE CARAMELO, AMERICANO, LATTE CL&Aacute;SICO]
+Con precio: [Espresso - $55, Latte Vainilla - $55, ...]
+
+=== MEN&Uacute; FORMATEADO ===
+  &#9749; Espresso
+  &#9749; Latte Vainilla
+  &#9749; Capuccino
+  &#9749; Mocha
+  &#9749; Latte Caramelo
+  &#9749; Americano
+  &#9749; Latte Cl&aacute;sico
+
+Ordenado A-Z: [Americano, Capuccino, Espresso, Latte Caramelo, Latte Cl&aacute;sico, Latte Vainilla, Mocha]
+Sin nombres cortos: [Americano, Capuccino, Espresso, Latte Caramelo, Latte Cl&aacute;sico, Latte Vainilla]</code></pre>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- MINI QUIZ -->
+        <!-- ============================================ -->
+        <h2>&#128221; Mini Quiz - Unidad 15</h2>
+        <p>Comprueba tu comprensi&oacute;n antes de avanzar.</p>
+
+        <div id="quiz15" class="quiz-mini">
+            <div class="question" data-correct="b">
+                <h4><span class="q-number">1</span>&iquest;Qu&eacute; es una expresi&oacute;n lambda?</h4>
+                <label><input type="radio" name="u15q1" value="a"> Un tipo de variable que guarda n&uacute;meros grandes</label>
+                <label><input type="radio" name="u15q1" value="b"> Una forma corta de escribir una funci&oacute;n an&oacute;nima (sin nombre) que se puede pasar como dato</label>
+                <label><input type="radio" name="u15q1" value="c"> Un ciclo que se ejecuta autom&aacute;ticamente</label>
+                <div class="feedback"></div>
+            </div>
+
+            <div class="question" data-correct="a">
+                <h4><span class="q-number">2</span>&iquest;Qu&eacute; tipo de interfaz funcional devuelve <code>true</code> o <code>false</code> (filtra)?</h4>
+                <label><input type="radio" name="u15q2" value="a"> <code>Predicate</code></label>
+                <label><input type="radio" name="u15q2" value="b"> <code>Function</code></label>
+                <label><input type="radio" name="u15q2" value="c"> <code>Consumer</code></label>
+                <div class="feedback"></div>
+            </div>
+
+            <div class="question" data-correct="c">
+                <h4><span class="q-number">3</span>&iquest;Qu&eacute; hace <code>lista.removeIf(x -&gt; x &lt; 10)</code>?</h4>
+                <label><input type="radio" name="u15q3" value="a"> Agrega 10 a cada elemento</label>
+                <label><input type="radio" name="u15q3" value="b"> Ordena los elementos menores a 10 primero</label>
+                <label><input type="radio" name="u15q3" value="c"> Elimina de la lista todos los elementos menores a 10</label>
+                <div class="feedback"></div>
+            </div>
+
+            <div class="question" data-correct="b">
+                <h4><span class="q-number">4</span>&iquest;Qu&eacute; requisito debe cumplir una interfaz para poder usar lambdas con ella?</h4>
+                <label><input type="radio" name="u15q4" value="a"> Debe tener m&iacute;nimo 3 m&eacute;todos abstractos</label>
+                <label><input type="radio" name="u15q4" value="b"> Debe tener exactamente UN m&eacute;todo abstracto (interfaz funcional)</label>
+                <label><input type="radio" name="u15q4" value="c"> Debe extender de la clase Lambda</label>
+                <div class="feedback"></div>
+            </div>
+
+            <div style="text-align: center; margin: 1.5rem 0;">
+                <button onclick="checkMiniQuiz('quiz15')" style="padding: 0.7rem 1.5rem; background: #e65100; color: white; border: none; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer;">&#128203; Ver Resultados</button>
+                <button onclick="resetMiniQuiz('quiz15')" style="padding: 0.7rem 1.5rem; background: #616161; color: white; border: none; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; margin-left: 0.5rem;">&#128260; Reintentar</button>
+            </div>
+            <div class="mini-quiz-result" id="quiz15-result" style="display:none; text-align:center; padding:1rem; background:#fff3e0; border-radius:8px; font-weight:600; margin-bottom:1rem;"></div>
+        </div>
+
+        <!-- Navegación -->
+        <div class="page-nav">
+            <a href="unidad14.html">&larr; Unidad 14: Proyecto Intermedio</a>
+            <a href="unidad16.html">Unidad 16: Streams &rarr;</a>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <p>Unidad 15 &mdash; Interfaces Funcionales y Lambdas | <a href="index.html">Volver al &iacute;ndice</a></p>
+    </footer>
+
+    <script>
+    function checkMiniQuiz(quizId) {
+        const container = document.getElementById(quizId);
+        const questions = container.querySelectorAll('.question');
+        let correct = 0;
+        const total = questions.length;
+
+        questions.forEach((q, i) => {
+            const correctAnswer = q.dataset.correct;
+            const name = q.querySelector('input[type="radio"]').name;
+            const selected = document.querySelector(`input[name="${name}"]:checked`);
+            const feedback = q.querySelector('.feedback');
+
+            q.style.borderLeft = '';
+            feedback.style.display = 'none';
+
+            if (selected && selected.value === correctAnswer) {
+                correct++;
+                q.style.borderLeft = '4px solid #2e7d32';
+                feedback.textContent = '\u2713 \u00a1Correcto!';
+                feedback.style.display = 'block';
+                feedback.style.color = '#1b5e20';
+                feedback.style.background = '#e8f5e9';
+                feedback.style.padding = '0.5rem 1rem';
+                feedback.style.borderRadius = '6px';
+                feedback.style.marginTop = '0.5rem';
+            } else {
+                q.style.borderLeft = '4px solid #c62828';
+                feedback.textContent = '\u2717 Incorrecto. Revisa el tema arriba.';
+                feedback.style.display = 'block';
+                feedback.style.color = '#b71c1c';
+                feedback.style.background = '#ffebee';
+                feedback.style.padding = '0.5rem 1rem';
+                feedback.style.borderRadius = '6px';
+                feedback.style.marginTop = '0.5rem';
+            }
+        });
+
+        const resultEl = document.getElementById(quizId + '-result');
+        resultEl.style.display = 'block';
+        resultEl.textContent = `Resultado: ${correct} de ${total} correctas`;
+        if (correct === total) {
+            resultEl.style.background = '#e8f5e9';
+            resultEl.textContent += ' \uD83C\uDF89 \u00a1Perfecto!';
+        } else if (correct >= total / 2) {
+            resultEl.style.background = '#fff3e0';
+            resultEl.textContent += ' \uD83D\uDC4D \u00a1Buen intento!';
+        } else {
+            resultEl.style.background = '#fffde7';
+            resultEl.textContent += ' \uD83D\uDCD6 Repasa el material e intenta de nuevo.';
+        }
+    }
+
+    function resetMiniQuiz(quizId) {
+        const container = document.getElementById(quizId);
+        container.querySelectorAll('input[type="radio"]').forEach(r => r.checked = false);
+        container.querySelectorAll('.question').forEach(q => {
+            q.style.borderLeft = '';
+            q.querySelector('.feedback').style.display = 'none';
+        });
+        document.getElementById(quizId + '-result').style.display = 'none';
+    }
+    </script>
+    <script src="nav.js"></script>
+</body>
+</html>

@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unidad 19 - Lectura y Escritura de Archivos | Java desde Cero</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="main-nav"></div>
+
+    <main class="main-content">
+        <span class="level-badge">Nivel 3: Avanzado</span>
+        <h1>Unidad 19: Lectura y Escritura de Archivos (I/O)</h1>
+
+        <div class="toc">
+            <h4>&#128203; Contenido de esta unidad</h4>
+            <ol>
+                <li><a href="#por-que">&iquest;Por qu&eacute; necesitas archivos?</a></li>
+                <li><a href="#path">Path: la direcci&oacute;n del archivo</a></li>
+                <li><a href="#leer">Leer archivos de texto</a></li>
+                <li><a href="#escribir">Escribir archivos de texto</a></li>
+                <li><a href="#try-resources">try-with-resources: cerrar autom&aacute;ticamente</a></li>
+                <li><a href="#csv">Leer y escribir CSV</a></li>
+                <li><a href="#verificar">Verificar si un archivo existe</a></li>
+                <li><a href="#ejercicio">Ejercicio integrador</a></li>
+            </ol>
+        </div>
+
+        <p>Hasta ahora todos los datos de tus programas se pierden cuando cierras la aplicaci&oacute;n. Si agregas 10 bebidas al men&uacute; y cierras el programa, al volver a abrirlo est&aacute; vac&iacute;o. Los <strong>archivos</strong> permiten <strong>guardar datos de forma permanente</strong> en el disco duro, y leerlos de nuevo cuando los necesites.</p>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 1: POR QUÉ -->
+        <!-- ============================================ -->
+        <h2 id="por-que">19.1 &iquest;Por Qu&eacute; Necesitas Archivos?</h2>
+
+        <div class="concept-box">
+            <h4>&#128196; Definici&oacute;n: I/O (Input/Output)</h4>
+            <p><strong>I/O</strong> significa <strong>Input/Output</strong> (Entrada/Salida). Es la forma en que tu programa se comunica con el mundo exterior:</p>
+            <ul>
+                <li><strong>Input (entrada):</strong> Leer datos desde un archivo, teclado, internet, etc.</li>
+                <li><strong>Output (salida):</strong> Escribir datos hacia un archivo, pantalla, impresora, etc.</li>
+            </ul>
+            <p>Ya has usado I/O sin saberlo: <code>Scanner</code> es Input (leer del teclado) y <code>System.out.println</code> es Output (escribir en pantalla). Ahora aprender&aacute;s a hacer I/O con <strong>archivos</strong>.</p>
+        </div>
+
+        <div class="analogy-box">
+            <h4>&#128049; Analog&iacute;a: El cuaderno del Michi Caf&eacute;</h4>
+            <p>Sin archivos, tu programa es como un mesero que tiene todo en la cabeza: cuando se va a casa, olvida todo. Con archivos, es como un mesero que <strong>anota en un cuaderno</strong>: al d&iacute;a siguiente abre el cuaderno y tiene todo lo del d&iacute;a anterior.</p>
+            <ul>
+                <li><strong>Escribir un archivo</strong> = Anotar en el cuaderno</li>
+                <li><strong>Leer un archivo</strong> = Abrir el cuaderno y leer lo anotado</li>
+            </ul>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 2: PATH -->
+        <!-- ============================================ -->
+        <h2 id="path">19.2 Path: La Direcci&oacute;n del Archivo</h2>
+
+        <div class="concept-box">
+            <h4>&#128196; &iquest;Qu&eacute; es un Path?</h4>
+            <p>Un <strong>Path</strong> es la <strong>direcci&oacute;n</strong> (ruta) de un archivo en tu computadora. Es como la direcci&oacute;n postal de una casa: le dice a Java exactamente d&oacute;nde buscar o crear el archivo.</p>
+<pre><code><span class="keyword">import</span> java.nio.file.Path;
+<span class="keyword">import</span> java.nio.file.Paths;
+
+<span class="comment">// Crear un Path (la direcci&oacute;n del archivo)</span>
+<span class="type">Path</span> ruta = Paths.get(<span class="string">"datos/menu.txt"</span>);
+
+<span class="comment">// Ruta relativa: busca desde la carpeta del proyecto</span>
+<span class="type">Path</span> relativa = Paths.get(<span class="string">"ventas.csv"</span>);
+
+<span class="comment">// Ruta absoluta: direcci&oacute;n completa en el sistema</span>
+<span class="type">Path</span> absoluta = Paths.get(<span class="string">"C:/MichiCafe/datos/menu.txt"</span>);</code></pre>
+        </div>
+
+        <div class="info-box">
+            <h4>&#128161; Ruta relativa vs absoluta</h4>
+            <ul>
+                <li><strong>Relativa:</strong> <code>"menu.txt"</code> o <code>"datos/menu.txt"</code> &mdash; Busca desde la carpeta donde est&aacute; tu proyecto. Es la m&aacute;s com&uacute;n.</li>
+                <li><strong>Absoluta:</strong> <code>"C:/Users/Daniel/menu.txt"</code> &mdash; Direcci&oacute;n completa. Solo &uacute;sala si necesitas un archivo fuera de tu proyecto.</li>
+            </ul>
+            <p>En la pr&aacute;ctica, casi siempre usar&aacute;s rutas relativas para que tu programa funcione en cualquier computadora.</p>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 3: LEER -->
+        <!-- ============================================ -->
+        <h2 id="leer">19.3 Leer Archivos de Texto</h2>
+
+        <div class="concept-box">
+            <h4>&#128196; La forma m&aacute;s simple: <code>Files.readAllLines()</code></h4>
+            <p>Lee <strong>todas las l&iacute;neas</strong> de un archivo y las devuelve como una <code>List&lt;String&gt;</code> (una lista donde cada elemento es una l&iacute;nea del archivo).</p>
+<pre><code><span class="keyword">import</span> java.nio.file.Files;
+<span class="keyword">import</span> java.nio.file.Path;
+<span class="keyword">import</span> java.nio.file.Paths;
+<span class="keyword">import</span> java.util.List;
+<span class="keyword">import</span> java.io.IOException;
+
+<span class="type">Path</span> ruta = Paths.get(<span class="string">"menu.txt"</span>);
+
+<span class="keyword">try</span> {
+    <span class="type">List</span>&lt;<span class="type">String</span>&gt; lineas = Files.readAllLines(ruta);
+    <span class="keyword">for</span> (<span class="type">String</span> linea : lineas) {
+        System.out.println(linea);
+    }
+} <span class="keyword">catch</span> (<span class="type">IOException</span> e) {
+    System.out.println(<span class="string">"Error al leer: "</span> + e.getMessage());
+}</code></pre>
+        </div>
+
+        <div class="warning-box">
+            <h4>&#9888;&#65039; &iquest;Qu&eacute; es IOException?</h4>
+            <p><code>IOException</code> es la excepci&oacute;n que Java lanza cuando algo sale mal con archivos: el archivo no existe, no tienes permiso, el disco est&aacute; lleno, etc. <strong>Java te OBLIGA</strong> a manejarla con try/catch (a diferencia de otras excepciones que son opcionales). Por eso siempre ver&aacute;s un try/catch alrededor del c&oacute;digo de archivos.</p>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; Programa completo: Leer el men&uacute; desde archivo</h4>
+            <p>Primero crea un archivo <code>menu.txt</code> en la ra&iacute;z de tu proyecto con este contenido:</p>
+<pre><code>Espresso,40.0
+Latte,55.0
+Capuccino,50.0
+Mocha,60.0
+Americano,35.0</code></pre>
+            <p>Luego este programa lo lee:</p>
+<pre><code><span class="keyword">import</span> java.nio.file.Files;
+<span class="keyword">import</span> java.nio.file.Paths;
+<span class="keyword">import</span> java.util.List;
+<span class="keyword">import</span> java.io.IOException;
+
+<span class="keyword">public class</span> <span class="type">LeerMenu</span> {
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) {
+        <span class="keyword">try</span> {
+            <span class="type">List</span>&lt;<span class="type">String</span>&gt; lineas = Files.readAllLines(Paths.get(<span class="string">"menu.txt"</span>));
+
+            System.out.println(<span class="string">"=== MEN&Uacute; (desde archivo) ==="</span>);
+            <span class="keyword">for</span> (<span class="type">String</span> linea : lineas) {
+                <span class="type">String</span>[] partes = linea.split(<span class="string">","</span>);   <span class="comment">// Dividir por coma</span>
+                <span class="type">String</span> nombre = partes[<span class="number">0</span>];
+                <span class="type">double</span> precio = Double.parseDouble(partes[<span class="number">1</span>]);
+                System.out.println(String.format(<span class="string">"  %s - $%.2f"</span>, nombre, precio));
+            }
+
+            System.out.println(<span class="string">"\nTotal de bebidas: "</span> + lineas.size());
+        } <span class="keyword">catch</span> (<span class="type">IOException</span> e) {
+            System.out.println(<span class="string">"No se pudo leer el archivo: "</span> + e.getMessage());
+        }
+    }
+}</code></pre>
+            <p><strong>Salida:</strong></p>
+<pre><code>=== MEN&Uacute; (desde archivo) ===
+  Espresso - $40.00
+  Latte - $55.00
+  Capuccino - $50.00
+  Mocha - $60.00
+  Americano - $35.00
+
+Total de bebidas: 5</code></pre>
+        </div>
+
+        <div class="info-box">
+            <h4>&#128161; <code>Double.parseDouble()</code>: convertir texto a n&uacute;mero</h4>
+            <p>Cuando lees un archivo, TODO viene como texto (String). Si necesitas un n&uacute;mero, debes convertirlo:</p>
+            <ul>
+                <li><code>Integer.parseInt("42")</code> &rarr; int 42</li>
+                <li><code>Double.parseDouble("55.0")</code> &rarr; double 55.0</li>
+            </ul>
+            <p>Si el texto no es un n&uacute;mero v&aacute;lido (ej: "hola"), lanza <code>NumberFormatException</code>.</p>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 4: ESCRIBIR -->
+        <!-- ============================================ -->
+        <h2 id="escribir">19.4 Escribir Archivos de Texto</h2>
+
+        <div class="concept-box">
+            <h4>&#128196; La forma m&aacute;s simple: <code>Files.write()</code></h4>
+            <p>Escribe una lista de Strings en un archivo (cada String es una l&iacute;nea). Si el archivo no existe, lo crea. Si ya existe, lo <strong>reemplaza</strong> por defecto.</p>
+<pre><code><span class="keyword">import</span> java.nio.file.Files;
+<span class="keyword">import</span> java.nio.file.Paths;
+<span class="keyword">import</span> java.util.List;
+<span class="keyword">import</span> java.io.IOException;
+
+<span class="type">List</span>&lt;<span class="type">String</span>&gt; lineas = List.of(
+    <span class="string">"Espresso,40.0"</span>,
+    <span class="string">"Latte,55.0"</span>,
+    <span class="string">"Mocha,60.0"</span>
+);
+
+<span class="keyword">try</span> {
+    Files.write(Paths.get(<span class="string">"menu_nuevo.txt"</span>), lineas);
+    System.out.println(<span class="string">"Archivo guardado exitosamente."</span>);
+} <span class="keyword">catch</span> (<span class="type">IOException</span> e) {
+    System.out.println(<span class="string">"Error al escribir: "</span> + e.getMessage());
+}</code></pre>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; Agregar l&iacute;neas a un archivo existente (sin borrar lo anterior)</h4>
+<pre><code><span class="keyword">import</span> java.nio.file.Files;
+<span class="keyword">import</span> java.nio.file.Paths;
+<span class="keyword">import</span> java.nio.file.StandardOpenOption;
+<span class="keyword">import</span> java.util.List;
+<span class="keyword">import</span> java.io.IOException;
+
+<span class="type">List</span>&lt;<span class="type">String</span>&gt; nuevas = List.of(<span class="string">"Frappe,65.0"</span>, <span class="string">"T&eacute; Helado,35.0"</span>);
+
+<span class="keyword">try</span> {
+    <span class="comment">// StandardOpenOption.APPEND: agrega al final sin borrar lo existente</span>
+    Files.write(Paths.get(<span class="string">"menu.txt"</span>), nuevas, StandardOpenOption.APPEND);
+    System.out.println(<span class="string">"L&iacute;neas agregadas."</span>);
+} <span class="keyword">catch</span> (<span class="type">IOException</span> e) {
+    System.out.println(<span class="string">"Error: "</span> + e.getMessage());
+}</code></pre>
+        </div>
+
+        <div class="info-box">
+            <h4>&#128161; Files.write() opciones</h4>
+            <table>
+                <thead>
+                    <tr><th>Opci&oacute;n</th><th>Qu&eacute; hace</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>Sin opci&oacute;n (default)</td><td>Crea el archivo o <strong>reemplaza</strong> todo su contenido</td></tr>
+                    <tr><td><code>StandardOpenOption.APPEND</code></td><td>Agrega al final sin borrar lo existente</td></tr>
+                    <tr><td><code>StandardOpenOption.CREATE_NEW</code></td><td>Solo crea si NO existe (error si ya existe)</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 5: TRY-WITH-RESOURCES -->
+        <!-- ============================================ -->
+        <h2 id="try-resources">19.5 try-with-resources: Cerrar Autom&aacute;ticamente</h2>
+
+        <div class="concept-box">
+            <h4>&#128196; Definici&oacute;n</h4>
+            <p>Cuando trabajas con archivos grandes o necesitas leer l&iacute;nea por l&iacute;nea, usas <code>BufferedReader</code> o <code>BufferedWriter</code>. Estos recursos deben <strong>cerrarse</strong> cuando terminas (como cerrar un grifo de agua). <code>try-with-resources</code> los cierra autom&aacute;ticamente al terminar, sin que tengas que acordarte.</p>
+<pre><code><span class="comment">// El recurso se declara DENTRO de los par&eacute;ntesis del try</span>
+<span class="comment">// Java lo cierra autom&aacute;ticamente al salir del bloque</span>
+<span class="keyword">try</span> (<span class="type">BufferedReader</span> reader = Files.newBufferedReader(ruta)) {
+    <span class="comment">// Usar el reader aqu&iacute;...</span>
+} <span class="keyword">catch</span> (<span class="type">IOException</span> e) {
+    <span class="comment">// Manejar error</span>
+}
+<span class="comment">// reader ya est&aacute; cerrado aqu&iacute; (autom&aacute;ticamente)</span></code></pre>
+        </div>
+
+        <div class="analogy-box">
+            <h4>&#128049; Analog&iacute;a</h4>
+            <p>Es como la puerta autom&aacute;tica del Michi Caf&eacute;: se abre cuando entras y se cierra sola cuando sales. No tienes que recordar cerrarla manualmente.</p>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; Leer archivo grande l&iacute;nea por l&iacute;nea (eficiente en memoria)</h4>
+<pre><code><span class="keyword">import</span> java.nio.file.Files;
+<span class="keyword">import</span> java.nio.file.Paths;
+<span class="keyword">import</span> java.io.BufferedReader;
+<span class="keyword">import</span> java.io.IOException;
+
+<span class="keyword">try</span> (<span class="type">BufferedReader</span> reader = Files.newBufferedReader(Paths.get(<span class="string">"ventas.csv"</span>))) {
+    <span class="type">String</span> linea;
+    <span class="type">int</span> contador = <span class="number">0</span>;
+
+    <span class="keyword">while</span> ((linea = reader.readLine()) != <span class="keyword">null</span>) {
+        contador++;
+        System.out.println(contador + <span class="string">": "</span> + linea);
+    }
+
+    System.out.println(<span class="string">"\nTotal l&iacute;neas: "</span> + contador);
+} <span class="keyword">catch</span> (<span class="type">IOException</span> e) {
+    System.out.println(<span class="string">"Error: "</span> + e.getMessage());
+}</code></pre>
+            <p><strong>&iquest;Cu&aacute;ndo usar cu&aacute;l?</strong></p>
+            <ul>
+                <li><code>Files.readAllLines()</code> &mdash; Archivos peque&ntilde;os (los carga todos en memoria de una vez)</li>
+                <li><code>BufferedReader</code> &mdash; Archivos grandes (lee una l&iacute;nea a la vez, no satura la memoria)</li>
+            </ul>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; Escribir con BufferedWriter (l&iacute;nea por l&iacute;nea)</h4>
+<pre><code><span class="keyword">import</span> java.nio.file.Files;
+<span class="keyword">import</span> java.nio.file.Paths;
+<span class="keyword">import</span> java.io.BufferedWriter;
+<span class="keyword">import</span> java.io.IOException;
+
+<span class="keyword">try</span> (<span class="type">BufferedWriter</span> writer = Files.newBufferedWriter(Paths.get(<span class="string">"reporte.txt"</span>))) {
+    writer.write(<span class="string">"=== REPORTE MICHI CAF&Eacute; ==="</span>);
+    writer.newLine();  <span class="comment">// Salto de l&iacute;nea</span>
+    writer.write(<span class="string">"Total ventas: $1500.00"</span>);
+    writer.newLine();
+    writer.write(<span class="string">"Bebidas vendidas: 45"</span>);
+    writer.newLine();
+
+    System.out.println(<span class="string">"Reporte guardado en reporte.txt"</span>);
+} <span class="keyword">catch</span> (<span class="type">IOException</span> e) {
+    System.out.println(<span class="string">"Error: "</span> + e.getMessage());
+}</code></pre>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 6: CSV -->
+        <!-- ============================================ -->
+        <h2 id="csv">19.6 Leer y Escribir CSV</h2>
+
+        <div class="concept-box">
+            <h4>&#128196; &iquest;Qu&eacute; es un CSV?</h4>
+            <p>Un <strong>CSV</strong> (Comma-Separated Values = Valores Separados por Coma) es un formato de archivo de texto donde cada l&iacute;nea es un registro y los campos se separan con comas. Es la forma m&aacute;s simple de guardar datos tabulares (como una tabla de Excel pero en texto plano).</p>
+<pre><code><span class="comment">// Archivo: clientes.csv</span>
+nombre,puntos,nivel
+Daniel,250,PLATA
+Sof&iacute;a,400,ORO
+Carlos,80,NUEVO</code></pre>
+            <p>La primera l&iacute;nea suele ser el <strong>encabezado</strong> (nombres de las columnas).</p>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; Programa: Leer CSV y crear objetos</h4>
+<pre><code><span class="keyword">import</span> java.nio.file.Files;
+<span class="keyword">import</span> java.nio.file.Paths;
+<span class="keyword">import</span> java.util.ArrayList;
+<span class="keyword">import</span> java.util.List;
+<span class="keyword">import</span> java.io.IOException;
+
+<span class="keyword">public class</span> <span class="type">LeerCSV</span> {
+
+    <span class="keyword">static class</span> <span class="type">Cliente</span> {
+        <span class="type">String</span> nombre;
+        <span class="type">int</span> puntos;
+        <span class="type">String</span> nivel;
+
+        <span class="type">Cliente</span>(<span class="type">String</span> nombre, <span class="type">int</span> puntos, <span class="type">String</span> nivel) {
+            <span class="keyword">this</span>.nombre = nombre;
+            <span class="keyword">this</span>.puntos = puntos;
+            <span class="keyword">this</span>.nivel = nivel;
+        }
+
+        <span class="keyword">public</span> <span class="type">String</span> <span class="method">toString</span>() {
+            <span class="keyword">return</span> String.format(<span class="string">"%s (%d pts, %s)"</span>, nombre, puntos, nivel);
+        }
+    }
+
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) {
+        <span class="type">ArrayList</span>&lt;<span class="type">Cliente</span>&gt; clientes = <span class="keyword">new</span> <span class="type">ArrayList</span>&lt;&gt;();
+
+        <span class="keyword">try</span> {
+            <span class="type">List</span>&lt;<span class="type">String</span>&gt; lineas = Files.readAllLines(Paths.get(<span class="string">"clientes.csv"</span>));
+
+            <span class="comment">// Saltar la primera l&iacute;nea (encabezado)</span>
+            <span class="keyword">for</span> (<span class="type">int</span> i = <span class="number">1</span>; i &lt; lineas.size(); i++) {
+                <span class="type">String</span>[] campos = lineas.get(i).split(<span class="string">","</span>);
+                <span class="type">String</span> nombre = campos[<span class="number">0</span>].trim();
+                <span class="type">int</span> puntos = Integer.parseInt(campos[<span class="number">1</span>].trim());
+                <span class="type">String</span> nivel = campos[<span class="number">2</span>].trim();
+
+                clientes.add(<span class="keyword">new</span> <span class="type">Cliente</span>(nombre, puntos, nivel));
+            }
+
+            System.out.println(<span class="string">"Clientes cargados: "</span> + clientes.size());
+            clientes.forEach(c -&gt; System.out.println(<span class="string">"  "</span> + c));
+
+        } <span class="keyword">catch</span> (<span class="type">IOException</span> e) {
+            System.out.println(<span class="string">"Error al leer archivo: "</span> + e.getMessage());
+        }
+    }
+}</code></pre>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; Programa: Guardar datos a CSV</h4>
+<pre><code><span class="keyword">import</span> java.nio.file.Files;
+<span class="keyword">import</span> java.nio.file.Paths;
+<span class="keyword">import</span> java.util.ArrayList;
+<span class="keyword">import</span> java.util.List;
+<span class="keyword">import</span> java.util.stream.Collectors;
+<span class="keyword">import</span> java.io.IOException;
+
+<span class="keyword">public class</span> <span class="type">GuardarCSV</span> {
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) {
+        <span class="comment">// Datos a guardar</span>
+        <span class="type">ArrayList</span>&lt;<span class="type">String</span>&gt; lineas = <span class="keyword">new</span> <span class="type">ArrayList</span>&lt;&gt;();
+        lineas.add(<span class="string">"bebida,precio,stock"</span>);  <span class="comment">// Encabezado</span>
+        lineas.add(<span class="string">"Espresso,40.0,50"</span>);
+        lineas.add(<span class="string">"Latte,55.0,30"</span>);
+        lineas.add(<span class="string">"Mocha,60.0,20"</span>);
+        lineas.add(<span class="string">"Americano,35.0,45"</span>);
+
+        <span class="keyword">try</span> {
+            Files.write(Paths.get(<span class="string">"inventario.csv"</span>), lineas);
+            System.out.println(<span class="string">"Inventario guardado en inventario.csv"</span>);
+        } <span class="keyword">catch</span> (<span class="type">IOException</span> e) {
+            System.out.println(<span class="string">"Error: "</span> + e.getMessage());
+        }
+    }
+}</code></pre>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 7: VERIFICAR EXISTENCIA -->
+        <!-- ============================================ -->
+        <h2 id="verificar">19.7 Verificar si un Archivo Existe</h2>
+
+        <div class="example-box">
+            <h4>&#9989; Verificar antes de leer</h4>
+<pre><code><span class="keyword">import</span> java.nio.file.Files;
+<span class="keyword">import</span> java.nio.file.Path;
+<span class="keyword">import</span> java.nio.file.Paths;
+
+<span class="type">Path</span> ruta = Paths.get(<span class="string">"menu.txt"</span>);
+
+<span class="keyword">if</span> (Files.exists(ruta)) {
+    System.out.println(<span class="string">"El archivo existe, procediendo a leer..."</span>);
+    <span class="comment">// Leer el archivo</span>
+} <span class="keyword">else</span> {
+    System.out.println(<span class="string">"El archivo no existe. Creando uno nuevo..."</span>);
+    <span class="comment">// Crear archivo con datos por defecto</span>
+}
+
+<span class="comment">// Otros m&eacute;todos &uacute;tiles de Files:</span>
+System.out.println(<span class="string">"Existe: "</span> + Files.exists(ruta));
+System.out.println(<span class="string">"Es archivo: "</span> + Files.isRegularFile(ruta));
+System.out.println(<span class="string">"Es carpeta: "</span> + Files.isDirectory(ruta));</code></pre>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 8: EJERCICIO INTEGRADOR -->
+        <!-- ============================================ -->
+        <h2 id="ejercicio">19.8 Ejercicio Integrador</h2>
+
+        <div class="example-box">
+            <h4>&#127919; Programa: Sistema de inventario persistente</h4>
+            <p>Guarda y carga el inventario del Michi Caf&eacute; desde un archivo CSV. Los datos sobreviven al cerrar el programa.</p>
+<pre><code><span class="keyword">import</span> java.nio.file.Files;
+<span class="keyword">import</span> java.nio.file.Paths;
+<span class="keyword">import</span> java.nio.file.Path;
+<span class="keyword">import</span> java.util.ArrayList;
+<span class="keyword">import</span> java.util.List;
+<span class="keyword">import</span> java.util.Scanner;
+<span class="keyword">import</span> java.io.IOException;
+
+<span class="keyword">public class</span> <span class="type">InventarioPersistente</span> {
+    <span class="keyword">static final</span> <span class="type">String</span> ARCHIVO = <span class="string">"inventario_michi.csv"</span>;
+
+    <span class="keyword">static class</span> <span class="type">Producto</span> {
+        <span class="type">String</span> nombre;
+        <span class="type">double</span> precio;
+        <span class="type">int</span> stock;
+
+        <span class="type">Producto</span>(<span class="type">String</span> nombre, <span class="type">double</span> precio, <span class="type">int</span> stock) {
+            <span class="keyword">this</span>.nombre = nombre;
+            <span class="keyword">this</span>.precio = precio;
+            <span class="keyword">this</span>.stock = stock;
+        }
+
+        <span class="type">String</span> <span class="method">toCSV</span>() {
+            <span class="keyword">return</span> nombre + <span class="string">","</span> + precio + <span class="string">","</span> + stock;
+        }
+
+        <span class="keyword">public</span> <span class="type">String</span> <span class="method">toString</span>() {
+            <span class="keyword">return</span> String.format(<span class="string">"%-15s $%6.2f  Stock: %d"</span>, nombre, precio, stock);
+        }
+    }
+
+    <span class="comment">// Cargar desde archivo</span>
+    <span class="keyword">static</span> <span class="type">ArrayList</span>&lt;<span class="type">Producto</span>&gt; <span class="method">cargar</span>() {
+        <span class="type">ArrayList</span>&lt;<span class="type">Producto</span>&gt; productos = <span class="keyword">new</span> <span class="type">ArrayList</span>&lt;&gt;();
+        <span class="type">Path</span> ruta = Paths.get(ARCHIVO);
+
+        <span class="keyword">if</span> (!Files.exists(ruta)) {
+            System.out.println(<span class="string">"No hay archivo previo. Empezando vac&iacute;o."</span>);
+            <span class="keyword">return</span> productos;
+        }
+
+        <span class="keyword">try</span> {
+            <span class="type">List</span>&lt;<span class="type">String</span>&gt; lineas = Files.readAllLines(ruta);
+            <span class="keyword">for</span> (<span class="type">int</span> i = <span class="number">1</span>; i &lt; lineas.size(); i++) {  <span class="comment">// Saltar encabezado</span>
+                <span class="type">String</span>[] c = lineas.get(i).split(<span class="string">","</span>);
+                <span class="keyword">if</span> (c.length == <span class="number">3</span>) {
+                    productos.add(<span class="keyword">new</span> <span class="type">Producto</span>(c[<span class="number">0</span>].trim(),
+                        Double.parseDouble(c[<span class="number">1</span>].trim()),
+                        Integer.parseInt(c[<span class="number">2</span>].trim())));
+                }
+            }
+            System.out.println(<span class="string">"Cargados "</span> + productos.size() + <span class="string">" productos desde archivo."</span>);
+        } <span class="keyword">catch</span> (<span class="type">IOException</span> e) {
+            System.out.println(<span class="string">"Error al cargar: "</span> + e.getMessage());
+        }
+        <span class="keyword">return</span> productos;
+    }
+
+    <span class="comment">// Guardar a archivo</span>
+    <span class="keyword">static void</span> <span class="method">guardar</span>(<span class="type">ArrayList</span>&lt;<span class="type">Producto</span>&gt; productos) {
+        <span class="type">ArrayList</span>&lt;<span class="type">String</span>&gt; lineas = <span class="keyword">new</span> <span class="type">ArrayList</span>&lt;&gt;();
+        lineas.add(<span class="string">"nombre,precio,stock"</span>);  <span class="comment">// Encabezado</span>
+        <span class="keyword">for</span> (<span class="type">Producto</span> p : productos) {
+            lineas.add(p.toCSV());
+        }
+
+        <span class="keyword">try</span> {
+            Files.write(Paths.get(ARCHIVO), lineas);
+            System.out.println(<span class="string">"Inventario guardado ("</span> + productos.size() + <span class="string">" productos)."</span>);
+        } <span class="keyword">catch</span> (<span class="type">IOException</span> e) {
+            System.out.println(<span class="string">"Error al guardar: "</span> + e.getMessage());
+        }
+    }
+
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) {
+        <span class="type">Scanner</span> teclado = <span class="keyword">new</span> <span class="type">Scanner</span>(System.in);
+        <span class="type">ArrayList</span>&lt;<span class="type">Producto</span>&gt; inventario = cargar();
+        <span class="type">int</span> opcion;
+
+        <span class="keyword">do</span> {
+            System.out.println(<span class="string">"\n=== INVENTARIO MICHI CAF&Eacute; ==="</span>);
+            System.out.println(<span class="string">"1. Ver inventario"</span>);
+            System.out.println(<span class="string">"2. Agregar producto"</span>);
+            System.out.println(<span class="string">"3. Guardar y salir"</span>);
+            System.out.print(<span class="string">"Opci&oacute;n: "</span>);
+            opcion = teclado.nextInt();
+            teclado.nextLine();
+
+            <span class="keyword">if</span> (opcion == <span class="number">1</span>) {
+                <span class="keyword">if</span> (inventario.isEmpty()) {
+                    System.out.println(<span class="string">"  Inventario vac&iacute;o."</span>);
+                } <span class="keyword">else</span> {
+                    inventario.forEach(p -&gt; System.out.println(<span class="string">"  "</span> + p));
+                }
+            } <span class="keyword">else if</span> (opcion == <span class="number">2</span>) {
+                System.out.print(<span class="string">"  Nombre: "</span>);
+                <span class="type">String</span> nombre = teclado.nextLine();
+                System.out.print(<span class="string">"  Precio: "</span>);
+                <span class="type">double</span> precio = teclado.nextDouble();
+                System.out.print(<span class="string">"  Stock: "</span>);
+                <span class="type">int</span> stock = teclado.nextInt();
+                inventario.add(<span class="keyword">new</span> <span class="type">Producto</span>(nombre, precio, stock));
+                System.out.println(<span class="string">"  Agregado: "</span> + nombre);
+            }
+        } <span class="keyword">while</span> (opcion != <span class="number">3</span>);
+
+        guardar(inventario);
+        System.out.println(<span class="string">"&iexcl;Hasta ma&ntilde;ana! &#128049;"</span>);
+        teclado.close();
+    }
+}</code></pre>
+            <p><strong>Lo importante:</strong> Si cierras el programa y lo vuelves a abrir, los productos siguen ah&iacute; porque se guardaron en el archivo CSV.</p>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- MINI QUIZ -->
+        <!-- ============================================ -->
+        <h2>&#128221; Mini Quiz - Unidad 19</h2>
+        <p>Comprueba tu comprensi&oacute;n antes de avanzar.</p>
+
+        <div id="quiz19" class="quiz-mini">
+            <div class="question" data-correct="b">
+                <h4><span class="q-number">1</span>&iquest;Qu&eacute; m&eacute;todo usas para leer todas las l&iacute;neas de un archivo de texto?</h4>
+                <label><input type="radio" name="u19q1" value="a"> <code>Files.open()</code></label>
+                <label><input type="radio" name="u19q1" value="b"> <code>Files.readAllLines()</code></label>
+                <label><input type="radio" name="u19q1" value="c"> <code>Scanner.readFile()</code></label>
+                <div class="feedback"></div>
+            </div>
+
+            <div class="question" data-correct="c">
+                <h4><span class="q-number">2</span>&iquest;Qu&eacute; excepci&oacute;n lanza Java cuando hay un problema con archivos?</h4>
+                <label><input type="radio" name="u19q2" value="a"> <code>FileNotFoundException</code> siempre</label>
+                <label><input type="radio" name="u19q2" value="b"> <code>NullPointerException</code></label>
+                <label><input type="radio" name="u19q2" value="c"> <code>IOException</code> (y Java te OBLIGA a manejarla con try/catch)</label>
+                <div class="feedback"></div>
+            </div>
+
+            <div class="question" data-correct="a">
+                <h4><span class="q-number">3</span>&iquest;Qu&eacute; ventaja tiene <code>try-with-resources</code> sobre un try/catch normal?</h4>
+                <label><input type="radio" name="u19q3" value="a"> Cierra autom&aacute;ticamente los recursos (archivos, conexiones) al terminar el bloque</label>
+                <label><input type="radio" name="u19q3" value="b"> Es m&aacute;s r&aacute;pido de ejecutar</label>
+                <label><input type="radio" name="u19q3" value="c"> No necesita catch</label>
+                <div class="feedback"></div>
+            </div>
+
+            <div class="question" data-correct="b">
+                <h4><span class="q-number">4</span>&iquest;Qu&eacute; opci&oacute;n usas con <code>Files.write()</code> para AGREGAR l&iacute;neas sin borrar el contenido existente?</h4>
+                <label><input type="radio" name="u19q4" value="a"> <code>StandardOpenOption.CREATE_NEW</code></label>
+                <label><input type="radio" name="u19q4" value="b"> <code>StandardOpenOption.APPEND</code></label>
+                <label><input type="radio" name="u19q4" value="c"> No se puede, siempre reemplaza</label>
+                <div class="feedback"></div>
+            </div>
+
+            <div style="text-align: center; margin: 1.5rem 0;">
+                <button onclick="checkMiniQuiz('quiz19')" style="padding: 0.7rem 1.5rem; background: #e65100; color: white; border: none; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer;">&#128203; Ver Resultados</button>
+                <button onclick="resetMiniQuiz('quiz19')" style="padding: 0.7rem 1.5rem; background: #616161; color: white; border: none; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; margin-left: 0.5rem;">&#128260; Reintentar</button>
+            </div>
+            <div class="mini-quiz-result" id="quiz19-result" style="display:none; text-align:center; padding:1rem; background:#fff3e0; border-radius:8px; font-weight:600; margin-bottom:1rem;"></div>
+        </div>
+
+        <!-- Navegación -->
+        <div class="page-nav">
+            <a href="unidad18.html">&larr; Unidad 18: Generics</a>
+            <a href="unidad20.html">Unidad 20: Fechas y Tiempo &rarr;</a>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <p>Unidad 19 &mdash; Lectura y Escritura de Archivos | <a href="index.html">Volver al &iacute;ndice</a></p>
+    </footer>
+
+    <script>
+    function checkMiniQuiz(quizId) {
+        const container = document.getElementById(quizId);
+        const questions = container.querySelectorAll('.question');
+        let correct = 0;
+        const total = questions.length;
+        questions.forEach((q) => {
+            const correctAnswer = q.dataset.correct;
+            const name = q.querySelector('input[type="radio"]').name;
+            const selected = document.querySelector(`input[name="${name}"]:checked`);
+            const feedback = q.querySelector('.feedback');
+            q.style.borderLeft = '';
+            feedback.style.display = 'none';
+            if (selected && selected.value === correctAnswer) {
+                correct++;
+                q.style.borderLeft = '4px solid #2e7d32';
+                feedback.textContent = '\u2713 \u00a1Correcto!';
+                feedback.style.display = 'block';
+                feedback.style.color = '#1b5e20';
+                feedback.style.background = '#e8f5e9';
+                feedback.style.padding = '0.5rem 1rem';
+                feedback.style.borderRadius = '6px';
+                feedback.style.marginTop = '0.5rem';
+            } else {
+                q.style.borderLeft = '4px solid #c62828';
+                feedback.textContent = '\u2717 Incorrecto. Revisa el tema arriba.';
+                feedback.style.display = 'block';
+                feedback.style.color = '#b71c1c';
+                feedback.style.background = '#ffebee';
+                feedback.style.padding = '0.5rem 1rem';
+                feedback.style.borderRadius = '6px';
+                feedback.style.marginTop = '0.5rem';
+            }
+        });
+        const resultEl = document.getElementById(quizId + '-result');
+        resultEl.style.display = 'block';
+        resultEl.textContent = `Resultado: ${correct} de ${total} correctas`;
+        if (correct === total) { resultEl.style.background = '#e8f5e9'; resultEl.textContent += ' \uD83C\uDF89 \u00a1Perfecto!'; }
+        else if (correct >= total / 2) { resultEl.style.background = '#fff3e0'; resultEl.textContent += ' \uD83D\uDC4D \u00a1Buen intento!'; }
+        else { resultEl.style.background = '#fffde7'; resultEl.textContent += ' \uD83D\uDCD6 Repasa el material e intenta de nuevo.'; }
+    }
+    function resetMiniQuiz(quizId) {
+        const container = document.getElementById(quizId);
+        container.querySelectorAll('input[type="radio"]').forEach(r => r.checked = false);
+        container.querySelectorAll('.question').forEach(q => { q.style.borderLeft = ''; q.querySelector('.feedback').style.display = 'none'; });
+        document.getElementById(quizId + '-result').style.display = 'none';
+    }
+    </script>
+    <script src="nav.js"></script>
+</body>
+</html>

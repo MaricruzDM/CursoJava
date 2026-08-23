@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unidad 22 - Maven | Java desde Cero</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="main-nav"></div>
+
+    <main class="main-content">
+        <span class="level-badge">Nivel 4: Integraci&oacute;n</span>
+        <h1>Unidad 22: Maven (Gesti&oacute;n de Proyectos y Dependencias)</h1>
+
+        <div class="toc">
+            <h4>&#128203; Contenido de esta unidad</h4>
+            <ol>
+                <li><a href="#problema">El problema que resuelve Maven</a></li>
+                <li><a href="#que-es">&iquest;Qu&eacute; es Maven?</a></li>
+                <li><a href="#estructura">La estructura de un proyecto Maven</a></li>
+                <li><a href="#pom">El archivo pom.xml por dentro</a></li>
+                <li><a href="#dependencias">Dependencias: usar c&oacute;digo de otros</a></li>
+                <li><a href="#ciclo">El ciclo de vida de Maven</a></li>
+                <li><a href="#comandos">Comandos que usar&aacute;s a diario</a></li>
+                <li><a href="#ejercicio">Ejercicio integrador</a></li>
+            </ol>
+        </div>
+
+        <p>Hasta ahora has compilado y ejecutado tus programas a mano (o con el bot&oacute;n de IntelliJ). Eso funciona para un solo archivo, pero los proyectos reales tienen decenas de archivos y usan librer&iacute;as escritas por otras personas. Aqu&iacute; entra <strong>Maven</strong>: la herramienta que organiza tu proyecto, descarga las librer&iacute;as que necesitas y compila todo por ti.</p>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 1: EL PROBLEMA -->
+        <!-- ============================================ -->
+        <h2 id="problema">22.1 El Problema que Resuelve Maven</h2>
+
+        <p>Imagina que tu programa del Michi Caf&eacute; necesita leer un archivo JSON, conectarse a una base de datos y generar un PDF de la factura. T&uacute; no vas a escribir todo ese c&oacute;digo desde cero: usar&aacute;s <strong>librer&iacute;as</strong> (c&oacute;digo ya hecho por otras personas). Pero eso trae tres dolores de cabeza:</p>
+
+        <div class="warning-box">
+            <h4>&#9888;&#65039; Sin una herramienta como Maven</h4>
+            <ul>
+                <li><strong>Descargar a mano:</strong> tendr&iacute;as que ir a una web, bajar el archivo <code>.jar</code> de cada librer&iacute;a y copiarlo a tu proyecto.</li>
+                <li><strong>Dependencias de dependencias:</strong> una librer&iacute;a suele necesitar otras. Terminar&iacute;as descargando 20 archivos para usar solo 1.</li>
+                <li><strong>Versiones:</strong> &iquest;cu&aacute;l versi&oacute;n bajaste? &iquest;funciona con las dem&aacute;s? Un compa&ntilde;ero podr&iacute;a tener otra y el proyecto se rompe en su m&aacute;quina.</li>
+            </ul>
+        </div>
+
+        <div class="concept-box">
+            <h4>&#128196; Definici&oacute;n: dependencia</h4>
+            <p>Una <strong>dependencia</strong> (dependency) es una librer&iacute;a externa de la que tu proyecto <em>depende</em> para funcionar. En vez de escribir ese c&oacute;digo t&uacute;, lo reutilizas. Maven se encarga de descargarla y ponerla a disposici&oacute;n de tu programa.</p>
+        </div>
+
+        <div class="analogy-box">
+            <h4>&#128049; Analog&iacute;a del Michi Caf&eacute;</h4>
+            <p>Piensa en Maven como el <strong>proveedor mayorista</strong> del caf&eacute;. En vez de que t&uacute; vayas finca por finca a comprar el caf&eacute;, la leche y el az&uacute;car (y averiguar qu&eacute; marca combina con qu&eacute;), le pasas una <strong>lista de pedido</strong> (el archivo <code>pom.xml</code>) y &eacute;l te trae todo a la puerta, en las cantidades correctas y compatible entre s&iacute;. T&uacute; solo cocinas; &eacute;l consigue los ingredientes.</p>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 2: QUÉ ES MAVEN -->
+        <!-- ============================================ -->
+        <h2 id="que-es">22.2 &iquest;Qu&eacute; es Maven?</h2>
+
+        <div class="concept-box">
+            <h4>&#128196; Definici&oacute;n: Maven</h4>
+            <p><strong>Maven</strong> es una herramienta de <em>gesti&oacute;n de proyectos</em> para Java. Hace tres trabajos principales:</p>
+            <ul>
+                <li><strong>Gestiona dependencias:</strong> descarga autom&aacute;ticamente las librer&iacute;as que declaras (y las que ellas necesitan).</li>
+                <li><strong>Compila y empaqueta:</strong> convierte tu c&oacute;digo <code>.java</code> en algo ejecutable (un <code>.jar</code>).</li>
+                <li><strong>Estandariza:</strong> todos los proyectos Maven tienen la misma estructura de carpetas, as&iacute; cualquier desarrollador entiende el tuyo al instante.</li>
+            </ul>
+        </div>
+
+        <div class="info-box">
+            <h4>&#128161; &iquest;De d&oacute;nde salen las librer&iacute;as?</h4>
+            <p>Maven las descarga de un repositorio central en internet llamado <strong>Maven Central</strong>. La primera vez las guarda en una carpeta oculta de tu computadora (<code>~/.m2</code>), as&iacute; que la segunda vez ya no vuelve a descargarlas. Por eso el primer <code>build</code> tarda m&aacute;s.</p>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 3: ESTRUCTURA -->
+        <!-- ============================================ -->
+        <h2 id="estructura">22.3 La Estructura de un Proyecto Maven</h2>
+
+        <p>Todo proyecto Maven sigue la misma organizaci&oacute;n de carpetas. Esto no es opcional: es una <strong>convenci&oacute;n</strong> (un acuerdo com&uacute;n) que Maven espera encontrar.</p>
+
+        <div class="example-box">
+            <h4>&#9989; Carpetas de un proyecto Maven</h4>
+<pre><code>michi-cafe/
+&#9500;&#9472;&#9472; pom.xml              <span class="comment">&larr; La "lista de pedido" del proyecto</span>
+&#9492;&#9472;&#9472; src/
+    &#9500;&#9472;&#9472; main/
+    &#9474;   &#9492;&#9472;&#9472; java/        <span class="comment">&larr; Tu c&oacute;digo va aqu&iacute;</span>
+    &#9474;       &#9492;&#9472;&#9472; com/michicafe/
+    &#9474;           &#9492;&#9472;&#9472; App.java
+    &#9492;&#9472;&#9472; test/
+        &#9492;&#9472;&#9472; java/        <span class="comment">&larr; Tus pruebas van aqu&iacute; (Unidad 25)</span>
+            &#9492;&#9472;&#9472; com/michicafe/
+                &#9492;&#9472;&#9472; AppTest.java</code></pre>
+            <p><strong>La regla de oro:</strong> el c&oacute;digo de tu aplicaci&oacute;n va en <code>src/main/java</code> y las pruebas en <code>src/test/java</code>. Maven busca ah&iacute; autom&aacute;ticamente.</p>
+        </div>
+
+        <div class="info-box">
+            <h4>&#128161; Recuerda los paquetes (Unidad 11)</h4>
+            <p>La carpeta <code>com/michicafe/</code> corresponde al paquete <code>com.michicafe</code> que aprendiste en la Unidad 11. Maven usa esa misma estructura de paquetes dentro de <code>src/main/java</code>.</p>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 4: EL POM.XML -->
+        <!-- ============================================ -->
+        <h2 id="pom">22.4 El Archivo pom.xml por Dentro</h2>
+
+        <div class="concept-box">
+            <h4>&#128196; Definici&oacute;n: pom.xml</h4>
+            <p><strong>POM</strong> significa <em>Project Object Model</em> (modelo de objeto del proyecto). El archivo <code>pom.xml</code> es el <strong>coraz&oacute;n</strong> del proyecto: ah&iacute; declaras el nombre, la versi&oacute;n, la versi&oacute;n de Java y todas las dependencias. Est&aacute; escrito en <strong>XML</strong>, un formato de etiquetas <code>&lt;asi&gt;...&lt;/asi&gt;</code> parecido al HTML.</p>
+        </div>
+
+        <div class="info-box">
+            <h4>&#128161; Antes de leer el c&oacute;digo: c&oacute;mo se lee XML</h4>
+            <p>XML usa <strong>etiquetas</strong> que abren y cierran. Por ejemplo <code>&lt;version&gt;17&lt;/version&gt;</code> significa "el dato version vale 17". Las etiquetas pueden contener otras etiquetas (anidarse). No lleva punto y coma; solo etiquetas que envuelven valores.</p>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; Un pom.xml m&iacute;nimo comentado</h4>
+<pre><code><span class="comment">&lt;!-- Cabecera est&aacute;ndar, siempre igual --&gt;</span>
+&lt;project xmlns=<span class="string">"http://maven.apache.org/POM/4.0.0"</span>&gt;
+
+    <span class="comment">&lt;!-- Versi&oacute;n del formato del pom (siempre 4.0.0) --&gt;</span>
+    &lt;modelVersion&gt;4.0.0&lt;/modelVersion&gt;
+
+    <span class="comment">&lt;!-- Estas 3 etiquetas identifican tu proyecto de forma &uacute;nica --&gt;</span>
+    &lt;groupId&gt;com.michicafe&lt;/groupId&gt;       <span class="comment">&lt;!-- Organizaci&oacute;n/empresa --&gt;</span>
+    &lt;artifactId&gt;michi-cafe&lt;/artifactId&gt;    <span class="comment">&lt;!-- Nombre del proyecto --&gt;</span>
+    &lt;version&gt;1.0.0&lt;/version&gt;               <span class="comment">&lt;!-- Versi&oacute;n de TU proyecto --&gt;</span>
+
+    <span class="comment">&lt;!-- Configuraci&oacute;n: qu&eacute; versi&oacute;n de Java usamos --&gt;</span>
+    &lt;properties&gt;
+        &lt;maven.compiler.source&gt;17&lt;/maven.compiler.source&gt;
+        &lt;maven.compiler.target&gt;17&lt;/maven.compiler.target&gt;
+        &lt;project.build.sourceEncoding&gt;UTF-8&lt;/project.build.sourceEncoding&gt;
+    &lt;/properties&gt;
+
+    <span class="comment">&lt;!-- Aqu&iacute; van las librer&iacute;as que necesitamos --&gt;</span>
+    &lt;dependencies&gt;
+        <span class="comment">&lt;!-- (vac&iacute;o por ahora, lo llenamos abajo) --&gt;</span>
+    &lt;/dependencies&gt;
+
+&lt;/project&gt;</code></pre>
+        </div>
+
+        <div class="concept-box">
+            <h4>&#128196; Las 3 coordenadas (groupId, artifactId, version)</h4>
+            <p>Estas tres etiquetas juntas identifican <strong>cualquier</strong> proyecto Java del mundo de forma &uacute;nica, como una direcci&oacute;n postal:</p>
+            <table>
+                <thead>
+                    <tr><th>Coordenada</th><th>Qu&eacute; es</th><th>Ejemplo</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td><code>groupId</code></td><td>Qui&eacute;n lo hizo (empresa/grupo, al rev&eacute;s como un dominio)</td><td>com.michicafe</td></tr>
+                    <tr><td><code>artifactId</code></td><td>El nombre del proyecto o librer&iacute;a</td><td>michi-cafe</td></tr>
+                    <tr><td><code>version</code></td><td>Qu&eacute; versi&oacute;n es</td><td>1.0.0</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 5: DEPENDENCIAS -->
+        <!-- ============================================ -->
+        <h2 id="dependencias">22.5 Dependencias: Usar C&oacute;digo de Otros</h2>
+
+        <p>Para agregar una librer&iacute;a, escribes un bloque <code>&lt;dependency&gt;</code> dentro de <code>&lt;dependencies&gt;</code>, usando las mismas 3 coordenadas de la librer&iacute;a que quieres.</p>
+
+        <div class="example-box">
+            <h4>&#9989; Agregar la librer&iacute;a Gson (para leer/escribir JSON)</h4>
+<pre><code>&lt;dependencies&gt;
+
+    <span class="comment">&lt;!-- Gson: convierte objetos Java a JSON y viceversa --&gt;</span>
+    &lt;dependency&gt;
+        &lt;groupId&gt;com.google.code.gson&lt;/groupId&gt;
+        &lt;artifactId&gt;gson&lt;/artifactId&gt;
+        &lt;version&gt;2.10.1&lt;/version&gt;
+    &lt;/dependency&gt;
+
+&lt;/dependencies&gt;</code></pre>
+            <p>Con solo esas 5 l&iacute;neas, Maven descarga Gson (y lo que Gson necesite) y ya puedes hacer <code>import com.google.gson.Gson;</code> en tu c&oacute;digo. No descargaste nada a mano.</p>
+        </div>
+
+        <div class="concept-box">
+            <h4>&#128196; El "scope" de una dependencia</h4>
+            <p>Algunas dependencias solo se usan al programar pruebas, no en la app final. Para eso existe <code>&lt;scope&gt;</code>. El m&aacute;s com&uacute;n es <code>test</code> (usaremos esto con JUnit en la Unidad 25):</p>
+<pre><code>&lt;dependency&gt;
+    &lt;groupId&gt;org.junit.jupiter&lt;/groupId&gt;
+    &lt;artifactId&gt;junit-jupiter&lt;/artifactId&gt;
+    &lt;version&gt;5.10.0&lt;/version&gt;
+    &lt;scope&gt;test&lt;/scope&gt;   <span class="comment">&lt;!-- Solo para las pruebas --&gt;</span>
+&lt;/dependency&gt;</code></pre>
+        </div>
+
+        <div class="warning-box">
+            <h4>&#9888;&#65039; Error com&uacute;n: no guardar y recargar</h4>
+            <p>Cuando agregas una dependencia al <code>pom.xml</code>, IntelliJ no la descarga sola siempre. Debes <strong>guardar el archivo</strong> y darle al bot&oacute;n de recargar Maven (aparece un &iacute;cono flotante) o al elefantito de "Reload All Maven Projects". Si haces <code>import</code> y no aparece la clase, casi siempre es porque falt&oacute; recargar.</p>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 6: CICLO DE VIDA -->
+        <!-- ============================================ -->
+        <h2 id="ciclo">22.6 El Ciclo de Vida de Maven</h2>
+
+        <div class="concept-box">
+            <h4>&#128196; Definici&oacute;n: fases del ciclo de vida</h4>
+            <p>Maven construye tu proyecto en <strong>fases</strong> ordenadas. Cada fase incluye a las anteriores: si pides una fase, se ejecutan todas las que van antes. Las principales son:</p>
+            <table>
+                <thead>
+                    <tr><th>Fase</th><th>Qu&eacute; hace</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td><code>validate</code></td><td>Revisa que el proyecto est&eacute; bien formado</td></tr>
+                    <tr><td><code>compile</code></td><td>Compila tu c&oacute;digo (<code>.java</code> &rarr; <code>.class</code>)</td></tr>
+                    <tr><td><code>test</code></td><td>Ejecuta las pruebas autom&aacute;ticas</td></tr>
+                    <tr><td><code>package</code></td><td>Empaqueta todo en un archivo <code>.jar</code></td></tr>
+                    <tr><td><code>install</code></td><td>Copia el <code>.jar</code> a tu repositorio local para reusarlo</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="analogy-box">
+            <h4>&#128049; Analog&iacute;a: preparar un pedido para llevar</h4>
+            <p>El ciclo de vida es como preparar un pedido del Michi Caf&eacute; paso a paso: primero <strong>revisas</strong> que est&eacute;n los ingredientes (validate), <strong>preparas</strong> la bebida (compile), la <strong>pruebas</strong> antes de darla (test) y por &uacute;ltimo la <strong>empaquetas</strong> en el vaso para llevar (package). No puedes empaquetar sin antes haberla preparado; por eso las fases van en orden.</p>
+        </div>
+
+        <div class="diagram">
+            <h4>Orden de las fases</h4>
+            <div class="diagram-row">
+                <div class="diagram-box">validate</div>
+                <span class="diagram-arrow">&rarr;</span>
+                <div class="diagram-box secondary">compile</div>
+                <span class="diagram-arrow">&rarr;</span>
+                <div class="diagram-box secondary">test</div>
+                <span class="diagram-arrow">&rarr;</span>
+                <div class="diagram-box accent">package</div>
+                <span class="diagram-arrow">&rarr;</span>
+                <div class="diagram-box">install</div>
+            </div>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 7: COMANDOS -->
+        <!-- ============================================ -->
+        <h2 id="comandos">22.7 Comandos que Usar&aacute;s a Diario</h2>
+
+        <p>Los comandos de Maven se escriben en la terminal empezando con <code>mvn</code> seguido de la fase que quieres. Recuerda: al pedir una fase, corre tambi&eacute;n las anteriores.</p>
+
+        <div class="example-box">
+            <h4>&#9989; Comandos m&aacute;s usados</h4>
+<pre><code><span class="comment"># Compilar el c&oacute;digo</span>
+mvn compile
+
+<span class="comment"># Ejecutar las pruebas (compila y luego prueba)</span>
+mvn test
+
+<span class="comment"># Crear el .jar (compila, prueba y empaqueta)</span>
+mvn package
+
+<span class="comment"># Borrar lo generado antes (la carpeta target/)</span>
+mvn clean
+
+<span class="comment"># Combo muy com&uacute;n: limpiar y volver a empaquetar desde cero</span>
+mvn clean package</code></pre>
+        </div>
+
+        <div class="info-box">
+            <h4>&#128161; La carpeta target/</h4>
+            <p>Cuando compilas, Maven crea una carpeta <code>target/</code> con los <code>.class</code> y el <code>.jar</code> final. Esa carpeta es <strong>generada</strong>: no la editas a mano y no se sube al control de versiones (suele estar en <code>.gitignore</code>). Si algo se comporta raro, <code>mvn clean</code> la borra y empiezas limpio.</p>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 8: EJERCICIO -->
+        <!-- ============================================ -->
+        <h2 id="ejercicio">22.8 Ejercicio Integrador</h2>
+
+        <div class="example-box">
+            <h4>&#127919; pom.xml completo para el Michi Caf&eacute;</h4>
+            <p>Este es un <code>pom.xml</code> listo para el proyecto del curso: usa Java 17, incluye Gson para JSON y JUnit para pruebas.</p>
+<pre><code>&lt;project xmlns=<span class="string">"http://maven.apache.org/POM/4.0.0"</span>&gt;
+    &lt;modelVersion&gt;4.0.0&lt;/modelVersion&gt;
+
+    &lt;groupId&gt;com.michicafe&lt;/groupId&gt;
+    &lt;artifactId&gt;michi-cafe&lt;/artifactId&gt;
+    &lt;version&gt;1.0.0&lt;/version&gt;
+
+    &lt;properties&gt;
+        &lt;maven.compiler.source&gt;17&lt;/maven.compiler.source&gt;
+        &lt;maven.compiler.target&gt;17&lt;/maven.compiler.target&gt;
+        &lt;project.build.sourceEncoding&gt;UTF-8&lt;/project.build.sourceEncoding&gt;
+    &lt;/properties&gt;
+
+    &lt;dependencies&gt;
+        <span class="comment">&lt;!-- Para trabajar con JSON --&gt;</span>
+        &lt;dependency&gt;
+            &lt;groupId&gt;com.google.code.gson&lt;/groupId&gt;
+            &lt;artifactId&gt;gson&lt;/artifactId&gt;
+            &lt;version&gt;2.10.1&lt;/version&gt;
+        &lt;/dependency&gt;
+
+        <span class="comment">&lt;!-- Para las pruebas automatizadas (Unidad 25) --&gt;</span>
+        &lt;dependency&gt;
+            &lt;groupId&gt;org.junit.jupiter&lt;/groupId&gt;
+            &lt;artifactId&gt;junit-jupiter&lt;/artifactId&gt;
+            &lt;version&gt;5.10.0&lt;/version&gt;
+            &lt;scope&gt;test&lt;/scope&gt;
+        &lt;/dependency&gt;
+    &lt;/dependencies&gt;
+&lt;/project&gt;</code></pre>
+            <p><strong>Practica:</strong> crea un proyecto Maven en IntelliJ (New Project &rarr; Maven), pega estas dependencias, recarga Maven y comprueba que puedes escribir <code>import com.google.gson.Gson;</code> sin error. Luego corre <code>mvn clean package</code> y busca el <code>.jar</code> en la carpeta <code>target/</code>.</p>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- MINI QUIZ -->
+        <!-- ============================================ -->
+        <h2>&#128221; Mini Quiz - Unidad 22</h2>
+        <p>Comprueba tu comprensi&oacute;n antes de avanzar.</p>
+
+        <div id="quiz22" class="quiz-mini">
+            <div class="question" data-correct="c">
+                <h4><span class="q-number">1</span>&iquest;Para qu&eacute; sirve principalmente Maven?</h4>
+                <label><input type="radio" name="u22q1" value="a"> Para dise&ntilde;ar interfaces gr&aacute;ficas</label>
+                <label><input type="radio" name="u22q1" value="b"> Para conectarse a internet m&aacute;s r&aacute;pido</label>
+                <label><input type="radio" name="u22q1" value="c"> Para gestionar dependencias, compilar y empaquetar el proyecto</label>
+                <div class="feedback"></div>
+            </div>
+
+            <div class="question" data-correct="b">
+                <h4><span class="q-number">2</span>&iquest;En qu&eacute; archivo declaras las dependencias de tu proyecto?</h4>
+                <label><input type="radio" name="u22q2" value="a"> <code>App.java</code></label>
+                <label><input type="radio" name="u22q2" value="b"> <code>pom.xml</code></label>
+                <label><input type="radio" name="u22q2" value="c"> <code>maven.txt</code></label>
+                <div class="feedback"></div>
+            </div>
+
+            <div class="question" data-correct="a">
+                <h4><span class="q-number">3</span>&iquest;D&oacute;nde debe ir el c&oacute;digo de tu aplicaci&oacute;n en un proyecto Maven?</h4>
+                <label><input type="radio" name="u22q3" value="a"> En <code>src/main/java</code></label>
+                <label><input type="radio" name="u22q3" value="b"> En <code>target/</code></label>
+                <label><input type="radio" name="u22q3" value="c"> En la carpeta ra&iacute;z, junto al pom.xml</label>
+                <div class="feedback"></div>
+            </div>
+
+            <div class="question" data-correct="c">
+                <h4><span class="q-number">4</span>&iquest;Qu&eacute; hace <code>mvn package</code>?</h4>
+                <label><input type="radio" name="u22q4" value="a"> Solo descarga dependencias, sin compilar</label>
+                <label><input type="radio" name="u22q4" value="b"> Borra la carpeta target</label>
+                <label><input type="radio" name="u22q4" value="c"> Compila, ejecuta las pruebas y crea el archivo .jar</label>
+                <div class="feedback"></div>
+            </div>
+
+            <div style="text-align: center; margin: 1.5rem 0;">
+                <button onclick="checkMiniQuiz('quiz22')" style="padding: 0.7rem 1.5rem; background: #e65100; color: white; border: none; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer;">&#128203; Ver Resultados</button>
+                <button onclick="resetMiniQuiz('quiz22')" style="padding: 0.7rem 1.5rem; background: #616161; color: white; border: none; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; margin-left: 0.5rem;">&#128260; Reintentar</button>
+            </div>
+            <div class="mini-quiz-result" id="quiz22-result" style="display:none; text-align:center; padding:1rem; background:#fff3e0; border-radius:8px; font-weight:600; margin-bottom:1rem;"></div>
+        </div>
+
+        <!-- Navegación -->
+        <div class="page-nav">
+            <a href="evaluacion3.html">&larr; Evaluaci&oacute;n Nivel 3</a>
+            <a href="unidad23.html">Unidad 23: Anotaciones &rarr;</a>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <p>Unidad 22 &mdash; Maven | <a href="index.html">Volver al &iacute;ndice</a></p>
+    </footer>
+
+    <script>
+    function checkMiniQuiz(quizId) {
+        const container = document.getElementById(quizId);
+        const questions = container.querySelectorAll('.question');
+        let correct = 0;
+        const total = questions.length;
+        questions.forEach((q) => {
+            const correctAnswer = q.dataset.correct;
+            const name = q.querySelector('input[type="radio"]').name;
+            const selected = document.querySelector(`input[name="${name}"]:checked`);
+            const feedback = q.querySelector('.feedback');
+            q.style.borderLeft = '';
+            feedback.style.display = 'none';
+            if (selected && selected.value === correctAnswer) {
+                correct++;
+                q.style.borderLeft = '4px solid #2e7d32';
+                feedback.textContent = '\u2713 \u00a1Correcto!';
+                feedback.style.display = 'block';
+                feedback.style.color = '#1b5e20';
+                feedback.style.background = '#e8f5e9';
+                feedback.style.padding = '0.5rem 1rem';
+                feedback.style.borderRadius = '6px';
+                feedback.style.marginTop = '0.5rem';
+            } else {
+                q.style.borderLeft = '4px solid #c62828';
+                feedback.textContent = '\u2717 Incorrecto. Revisa el tema arriba.';
+                feedback.style.display = 'block';
+                feedback.style.color = '#b71c1c';
+                feedback.style.background = '#ffebee';
+                feedback.style.padding = '0.5rem 1rem';
+                feedback.style.borderRadius = '6px';
+                feedback.style.marginTop = '0.5rem';
+            }
+        });
+        const resultEl = document.getElementById(quizId + '-result');
+        resultEl.style.display = 'block';
+        resultEl.textContent = `Resultado: ${correct} de ${total} correctas`;
+        if (correct === total) { resultEl.style.background = '#e8f5e9'; resultEl.textContent += ' \uD83C\uDF89 \u00a1Perfecto!'; }
+        else if (correct >= total / 2) { resultEl.style.background = '#fff3e0'; resultEl.textContent += ' \uD83D\uDC4D \u00a1Buen intento!'; }
+        else { resultEl.style.background = '#fffde7'; resultEl.textContent += ' \uD83D\uDCD6 Repasa el material e intenta de nuevo.'; }
+    }
+    function resetMiniQuiz(quizId) {
+        const container = document.getElementById(quizId);
+        container.querySelectorAll('input[type="radio"]').forEach(r => r.checked = false);
+        container.querySelectorAll('.question').forEach(q => { q.style.borderLeft = ''; q.querySelector('.feedback').style.display = 'none'; });
+        document.getElementById(quizId + '-result').style.display = 'none';
+    }
+    </script>
+    <script src="nav.js"></script>
+</body>
+</html>

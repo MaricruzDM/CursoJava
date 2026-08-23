@@ -702,3 +702,119 @@ li strong {
         padding: 0 1rem;
     }
 }
+
+/* Nav active state (usado por nav.js) */
+.nav-links a.nav-active {
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 4px;
+}
+
+/* Level badge (Nivel 2: Intermedio, etc.) */
+.level-badge {
+    display: inline-block;
+    background: var(--primary);
+    color: white;
+    padding: 0.3rem 0.9rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+    letter-spacing: 0.5px;
+}
+
+/* Tablas responsivas: scroll horizontal en móvil */
+table {
+    display: block;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+/* Menú hamburguesa para móvil */
+.nav-toggle {
+    display: none;
+    background: none;
+    border: none;
+    color: white;
+    font-size: 1.5rem;
+    cursor: pointer;
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+    transition: background 0.2s;
+}
+
+.nav-toggle:hover {
+    background: rgba(255, 255, 255, 0.15);
+}
+
+@media (max-width: 768px) {
+    .nav-toggle {
+        display: block;
+    }
+
+    .nav-links {
+        display: none;
+        width: 100%;
+        flex-direction: column;
+        gap: 0.25rem;
+        padding-top: 0.75rem;
+        border-top: 1px solid rgba(255, 255, 255, 0.2);
+        margin-top: 0.75rem;
+    }
+
+    .nav-links.nav-open {
+        display: flex;
+    }
+
+    .nav-links li a {
+        display: block;
+        padding: 0.5rem 0.75rem;
+        border-radius: 4px;
+    }
+
+    .nav-links li a:hover,
+    .nav-links li a.nav-active {
+        background: rgba(255, 255, 255, 0.15);
+    }
+
+    .nav-container {
+        flex-wrap: wrap;
+    }
+
+    /* Hacer que brand y toggle estén en la misma fila */
+    .nav-container {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        grid-template-rows: auto auto;
+    }
+
+    .nav-brand {
+        grid-column: 1;
+        grid-row: 1;
+    }
+
+    .nav-toggle {
+        grid-column: 2;
+        grid-row: 1;
+        align-self: center;
+    }
+
+    .nav-links {
+        grid-column: 1 / -1;
+        grid-row: 2;
+    }
+
+    /* Bloques de código no se desborden */
+    pre {
+        max-width: 100%;
+        overflow-x: auto;
+    }
+
+    /* Diagramas scroll horizontal */
+    .diagram {
+        overflow-x: auto;
+    }
+
+    .diagram-row {
+        min-width: max-content;
+    }
+}

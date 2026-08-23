@@ -1,0 +1,453 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Evaluación Nivel 2 | Java desde Cero</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .quiz-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .question {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: var(--shadow);
+            transition: border-color 0.3s;
+        }
+        .question h4 {
+            margin-top: 0;
+            margin-bottom: 1rem;
+            color: var(--text);
+            font-size: 1rem;
+        }
+        .question h4 .q-number {
+            display: inline-block;
+            background: var(--primary-light);
+            color: var(--primary-dark);
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 28px;
+            font-size: 0.85rem;
+            margin-right: 0.5rem;
+        }
+        .question label {
+            display: block;
+            padding: 0.6rem 1rem;
+            margin: 0.4rem 0;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.2s;
+            font-size: 0.95rem;
+        }
+        .question label:hover {
+            background: var(--primary-light);
+        }
+        .question input[type="radio"] {
+            margin-right: 0.5rem;
+        }
+        .quiz-results {
+            display: none;
+            text-align: center;
+            background: var(--white);
+            border: 2px solid var(--primary);
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+            margin: 2rem 0;
+            box-shadow: var(--shadow-lg);
+        }
+        .quiz-results.show {
+            display: block;
+        }
+        .quiz-results .score {
+            font-size: 3rem;
+            font-weight: 800;
+            color: var(--primary);
+            margin: 0.5rem 0;
+        }
+        .quiz-results .score-label {
+            font-size: 1.1rem;
+            color: var(--text-light);
+            margin-bottom: 0.5rem;
+        }
+        .quiz-results .grade {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin: 1rem 0;
+            padding: 0.5rem 1.5rem;
+            border-radius: 30px;
+            display: inline-block;
+        }
+        .quiz-results .grade.excellent {
+            background: #d1fae5;
+            color: #065f46;
+        }
+        .quiz-results .grade.good {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+        .quiz-results .grade.regular {
+            background: #fef3c7;
+            color: #92400e;
+        }
+        .quiz-results .grade.needs-work {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+        .quiz-results .message {
+            font-size: 1rem;
+            color: var(--text-light);
+            margin-top: 1rem;
+        }
+        .quiz-btn {
+            display: inline-block;
+            padding: 0.85rem 2rem;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: var(--radius);
+            font-size: 1.05rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+            margin: 0.5rem;
+        }
+        .quiz-btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-1px);
+        }
+        .quiz-btn.secondary {
+            background: var(--text-light);
+        }
+        .quiz-btn.secondary:hover {
+            background: var(--text);
+        }
+        .section-divider {
+            text-align: center;
+            margin: 2rem 0 1.5rem;
+            padding: 0.75rem;
+            background: var(--primary-light);
+            border-radius: var(--radius);
+            font-weight: 600;
+            color: var(--primary-dark);
+        }
+    </style>
+</head>
+<body>
+    <div id="main-nav"></div>
+
+    <main class="main-content">
+        <span class="level-badge">Nivel 2: Intermedio</span>
+        <h1>&#127919; Evaluaci&oacute;n &mdash; Nivel 2</h1>
+        <p>Esta evaluaci&oacute;n cubre las unidades 8 a 13 del Nivel 2 (4 preguntas por unidad = 24 preguntas totales). Selecciona la respuesta correcta y da clic en "Ver resultados". Ver&aacute;s tu puntaje y calificaci&oacute;n, pero <strong>no se revelan las respuestas correctas</strong>. Puedes reintentar las veces que quieras.</p>
+
+        <div class="quiz-container" id="quizContainer">
+
+            <!-- UNIDAD 8: ARRAYLIST -->
+            <div class="section-divider">&#9749; Unidad 8: ArrayList</div>
+
+            <div class="question" data-correct="b">
+                <h4><span class="q-number">1</span>&iquest;Cu&aacute;l es la principal ventaja de ArrayList sobre un array fijo?</h4>
+                <label><input type="radio" name="q1" value="a"> Es m&aacute;s r&aacute;pido para acceder a elementos</label>
+                <label><input type="radio" name="q1" value="b"> Su tama&ntilde;o crece y encoge autom&aacute;ticamente al agregar o quitar elementos</label>
+                <label><input type="radio" name="q1" value="c"> Puede guardar diferentes tipos de datos al mismo tiempo</label>
+                <label><input type="radio" name="q1" value="d"> No necesita importarse</label>
+            </div>
+
+            <div class="question" data-correct="c">
+                <h4><span class="q-number">2</span>&iquest;Qu&eacute; tipo usas dentro del diamante <code>&lt; &gt;</code> si quieres un ArrayList de n&uacute;meros enteros?</h4>
+                <label><input type="radio" name="q2" value="a"> <code>int</code></label>
+                <label><input type="radio" name="q2" value="b"> <code>number</code></label>
+                <label><input type="radio" name="q2" value="c"> <code>Integer</code></label>
+                <label><input type="radio" name="q2" value="d"> <code>Entero</code></label>
+            </div>
+
+            <div class="question" data-correct="a">
+                <h4><span class="q-number">3</span>&iquest;Qu&eacute; m&eacute;todo usas para obtener un elemento de un ArrayList por su posici&oacute;n?</h4>
+                <label><input type="radio" name="q3" value="a"> <code>.get(indice)</code></label>
+                <label><input type="radio" name="q3" value="b"> <code>.at(indice)</code></label>
+                <label><input type="radio" name="q3" value="c"> <code>[indice]</code></label>
+                <label><input type="radio" name="q3" value="d"> <code>.find(indice)</code></label>
+            </div>
+
+            <div class="question" data-correct="d">
+                <h4><span class="q-number">4</span>&iquest;Qu&eacute; pasa cuando eliminas el elemento de la posici&oacute;n 2 en un ArrayList de 5 elementos?</h4>
+                <label><input type="radio" name="q4" value="a"> Queda un espacio vac&iacute;o (null) en la posici&oacute;n 2</label>
+                <label><input type="radio" name="q4" value="b"> Se elimina el &uacute;ltimo elemento</label>
+                <label><input type="radio" name="q4" value="c"> La lista no cambia de tama&ntilde;o</label>
+                <label><input type="radio" name="q4" value="d"> Los elementos siguientes se mueven una posici&oacute;n hacia atr&aacute;s y la lista pasa a tener 4 elementos</label>
+            </div>
+
+            <!-- UNIDAD 9: HASHMAP -->
+            <div class="section-divider">&#9749; Unidad 9: HashMap</div>
+
+            <div class="question" data-correct="b">
+                <h4><span class="q-number">5</span>&iquest;C&oacute;mo se almacenan los datos en un HashMap?</h4>
+                <label><input type="radio" name="q5" value="a"> En posiciones num&eacute;ricas ordenadas</label>
+                <label><input type="radio" name="q5" value="b"> En pares de clave &rarr; valor</label>
+                <label><input type="radio" name="q5" value="c"> En orden alfab&eacute;tico por valor</label>
+                <label><input type="radio" name="q5" value="d"> En bloques de memoria consecutivos</label>
+            </div>
+
+            <div class="question" data-correct="a">
+                <h4><span class="q-number">6</span>&iquest;Qu&eacute; pasa si haces <code>.put("Latte", 60.0)</code> y la clave "Latte" ya exist&iacute;a con valor 55.0?</h4>
+                <label><input type="radio" name="q6" value="a"> El valor se reemplaza: ahora "Latte" tiene 60.0</label>
+                <label><input type="radio" name="q6" value="b"> Se crea una segunda entrada "Latte"</label>
+                <label><input type="radio" name="q6" value="c"> Java lanza una excepci&oacute;n</label>
+                <label><input type="radio" name="q6" value="d"> No pasa nada, el valor original se mantiene</label>
+            </div>
+
+            <div class="question" data-correct="c">
+                <h4><span class="q-number">7</span>&iquest;Qu&eacute; devuelve <code>.get("T&eacute;")</code> si "T&eacute;" NO existe como clave en el HashMap?</h4>
+                <label><input type="radio" name="q7" value="a"> Un String vac&iacute;o ""</label>
+                <label><input type="radio" name="q7" value="b"> El valor 0</label>
+                <label><input type="radio" name="q7" value="c"> <code>null</code></label>
+                <label><input type="radio" name="q7" value="d"> Lanza una excepci&oacute;n</label>
+            </div>
+
+            <div class="question" data-correct="d">
+                <h4><span class="q-number">8</span>&iquest;Qu&eacute; m&eacute;todo usas para recorrer todas las claves de un HashMap?</h4>
+                <label><input type="radio" name="q8" value="a"> <code>.getAll()</code></label>
+                <label><input type="radio" name="q8" value="b"> <code>.toList()</code></label>
+                <label><input type="radio" name="q8" value="c"> <code>.keys()</code></label>
+                <label><input type="radio" name="q8" value="d"> <code>.keySet()</code></label>
+            </div>
+
+            <!-- UNIDAD 10: EXCEPCIONES -->
+            <div class="section-divider">&#9749; Unidad 10: Excepciones</div>
+
+            <div class="question" data-correct="b">
+                <h4><span class="q-number">9</span>&iquest;Qu&eacute; pasa si ocurre una excepci&oacute;n y NO hay try/catch?</h4>
+                <label><input type="radio" name="q9" value="a"> Java la ignora y contin&uacute;a</label>
+                <label><input type="radio" name="q9" value="b"> El programa se detiene inmediatamente con un error</label>
+                <label><input type="radio" name="q9" value="c"> Java la corrige autom&aacute;ticamente</label>
+                <label><input type="radio" name="q9" value="d"> Se guarda en un log y el programa sigue</label>
+            </div>
+
+            <div class="question" data-correct="c">
+                <h4><span class="q-number">10</span>&iquest;Qu&eacute; bloque se ejecuta SIEMPRE, haya error o no?</h4>
+                <label><input type="radio" name="q10" value="a"> <code>try</code></label>
+                <label><input type="radio" name="q10" value="b"> <code>catch</code></label>
+                <label><input type="radio" name="q10" value="c"> <code>finally</code></label>
+                <label><input type="radio" name="q10" value="d"> <code>throw</code></label>
+            </div>
+
+            <div class="question" data-correct="a">
+                <h4><span class="q-number">11</span>&iquest;Qu&eacute; excepci&oacute;n ocurre cuando intentas usar un objeto que es <code>null</code>?</h4>
+                <label><input type="radio" name="q11" value="a"> <code>NullPointerException</code></label>
+                <label><input type="radio" name="q11" value="b"> <code>ArithmeticException</code></label>
+                <label><input type="radio" name="q11" value="c"> <code>IndexOutOfBoundsException</code></label>
+                <label><input type="radio" name="q11" value="d"> <code>InputMismatchException</code></label>
+            </div>
+
+            <div class="question" data-correct="d">
+                <h4><span class="q-number">12</span>&iquest;Para qu&eacute; sirve <code>throw new IllegalArgumentException("mensaje")</code>?</h4>
+                <label><input type="radio" name="q12" value="a"> Para atrapar un error que ya ocurri&oacute;</label>
+                <label><input type="radio" name="q12" value="b"> Para ignorar un error</label>
+                <label><input type="radio" name="q12" value="c"> Para imprimir un mensaje de error en consola</label>
+                <label><input type="radio" name="q12" value="d"> Para lanzar una excepci&oacute;n a prop&oacute;sito cuando detectas datos inv&aacute;lidos</label>
+            </div>
+
+            <!-- UNIDAD 11: PAQUETES -->
+            <div class="section-divider">&#9749; Unidad 11: Paquetes e Imports</div>
+
+            <div class="question" data-correct="a">
+                <h4><span class="q-number">13</span>&iquest;Qu&eacute; es un paquete (package) en Java?</h4>
+                <label><input type="radio" name="q13" value="a"> Una carpeta que agrupa clases relacionadas para organizar el proyecto</label>
+                <label><input type="radio" name="q13" value="b"> Un archivo que contiene m&uacute;ltiples clases</label>
+                <label><input type="radio" name="q13" value="c"> Un programa externo descargado de internet</label>
+                <label><input type="radio" name="q13" value="d"> Una librer&iacute;a de funciones matem&aacute;ticas</label>
+            </div>
+
+            <div class="question" data-correct="c">
+                <h4><span class="q-number">14</span>&iquest;Para qu&eacute; sirve un <code>import</code>?</h4>
+                <label><input type="radio" name="q14" value="a"> Para copiar todo el c&oacute;digo de otra clase dentro de la tuya</label>
+                <label><input type="radio" name="q14" value="b"> Para eliminar una clase del proyecto</label>
+                <label><input type="radio" name="q14" value="c"> Para indicarle a Java d&oacute;nde encontrar una clase de otro paquete que vas a usar</label>
+                <label><input type="radio" name="q14" value="d"> Para compilar el archivo m&aacute;s r&aacute;pido</label>
+            </div>
+
+            <div class="question" data-correct="b">
+                <h4><span class="q-number">15</span>&iquest;Cu&aacute;ndo NO necesitas escribir un import?</h4>
+                <label><input type="radio" name="q15" value="a"> Cuando la clase tiene menos de 50 l&iacute;neas</label>
+                <label><input type="radio" name="q15" value="b"> Cuando la clase que usas est&aacute; en el mismo paquete, o es de java.lang (como String, Integer)</label>
+                <label><input type="radio" name="q15" value="c"> Cuando la clase es abstracta</label>
+                <label><input type="radio" name="q15" value="d"> Siempre necesitas import</label>
+            </div>
+
+            <div class="question" data-correct="a">
+                <h4><span class="q-number">16</span>&iquest;Qu&eacute; visibilidad tiene un m&eacute;todo si no pones ning&uacute;n modificador (ni public, ni private)?</h4>
+                <label><input type="radio" name="q16" value="a"> Solo visible dentro de su propio paquete (package-private)</label>
+                <label><input type="radio" name="q16" value="b"> Visible desde cualquier lugar</label>
+                <label><input type="radio" name="q16" value="c"> Solo visible dentro de su propia clase</label>
+                <label><input type="radio" name="q16" value="d"> Visible solo para clases hijas</label>
+            </div>
+
+            <!-- UNIDAD 12: STRINGS -->
+            <div class="section-divider">&#9749; Unidad 12: Strings a Fondo</div>
+
+            <div class="question" data-correct="c">
+                <h4><span class="q-number">17</span>&iquest;Qu&eacute; significa que un String sea "inmutable"?</h4>
+                <label><input type="radio" name="q17" value="a"> Que no puedes crear nuevos Strings</label>
+                <label><input type="radio" name="q17" value="b"> Que solo puede contener letras</label>
+                <label><input type="radio" name="q17" value="c"> Que no se modifica despu&eacute;s de crearse; los m&eacute;todos devuelven un String nuevo</label>
+                <label><input type="radio" name="q17" value="d"> Que no puedes compararlo con otros Strings</label>
+            </div>
+
+            <div class="question" data-correct="b">
+                <h4><span class="q-number">18</span>&iquest;Cu&aacute;l es la forma correcta de comparar si dos Strings tienen el mismo texto?</h4>
+                <label><input type="radio" name="q18" value="a"> Con <code>==</code></label>
+                <label><input type="radio" name="q18" value="b"> Con <code>.equals()</code> o <code>.equalsIgnoreCase()</code></label>
+                <label><input type="radio" name="q18" value="c"> Con <code>.compare()</code></label>
+                <label><input type="radio" name="q18" value="d"> Con <code>&gt;</code> y <code>&lt;</code></label>
+            </div>
+
+            <div class="question" data-correct="d">
+                <h4><span class="q-number">19</span>&iquest;Qu&eacute; hace <code>"Latte,Espresso,Mocha".split(",")</code>?</h4>
+                <label><input type="radio" name="q19" value="a"> Quita todas las comas del texto</label>
+                <label><input type="radio" name="q19" value="b"> Cuenta cu&aacute;ntas comas tiene el texto</label>
+                <label><input type="radio" name="q19" value="c"> Reemplaza las comas por espacios</label>
+                <label><input type="radio" name="q19" value="d"> Divide el texto en un array: ["Latte", "Espresso", "Mocha"]</label>
+            </div>
+
+            <div class="question" data-correct="a">
+                <h4><span class="q-number">20</span>&iquest;Qu&eacute; marcador usas en <code>String.format()</code> para mostrar un decimal con 2 d&iacute;gitos despu&eacute;s del punto?</h4>
+                <label><input type="radio" name="q20" value="a"> <code>%.2f</code></label>
+                <label><input type="radio" name="q20" value="b"> <code>%d</code></label>
+                <label><input type="radio" name="q20" value="c"> <code>%s</code></label>
+                <label><input type="radio" name="q20" value="d"> <code>%2.0f</code></label>
+            </div>
+
+            <!-- UNIDAD 13: ENUMS -->
+            <div class="section-divider">&#9749; Unidad 13: Enums</div>
+
+            <div class="question" data-correct="b">
+                <h4><span class="q-number">21</span>&iquest;Qu&eacute; es un Enum?</h4>
+                <label><input type="radio" name="q21" value="a"> Una lista din&aacute;mica como ArrayList</label>
+                <label><input type="radio" name="q21" value="b"> Un tipo que representa un conjunto fijo y limitado de valores posibles, verificado por el compilador</label>
+                <label><input type="radio" name="q21" value="c"> Un tipo que solo puede guardar n&uacute;meros</label>
+                <label><input type="radio" name="q21" value="d"> Una clase abstracta para herencia</label>
+            </div>
+
+            <div class="question" data-correct="c">
+                <h4><span class="q-number">22</span>&iquest;Cu&aacute;l es la principal ventaja de usar Enum en vez de Strings para opciones fijas?</h4>
+                <label><input type="radio" name="q22" value="a"> Los Enums ocupan menos memoria</label>
+                <label><input type="radio" name="q22" value="b"> Los Enums son m&aacute;s f&aacute;ciles de escribir</label>
+                <label><input type="radio" name="q22" value="c"> El compilador detecta errores si escribes un valor que no existe (seguridad en compilaci&oacute;n)</label>
+                <label><input type="radio" name="q22" value="d"> Los Enums permiten herencia m&uacute;ltiple</label>
+            </div>
+
+            <div class="question" data-correct="a">
+                <h4><span class="q-number">23</span>&iquest;Qu&eacute; devuelve <code>Talla.values()</code>?</h4>
+                <label><input type="radio" name="q23" value="a"> Un array con todos los valores del Enum</label>
+                <label><input type="radio" name="q23" value="b"> Un String con todos los nombres</label>
+                <label><input type="radio" name="q23" value="c"> El n&uacute;mero total de valores</label>
+                <label><input type="radio" name="q23" value="d"> El primer valor del Enum</label>
+            </div>
+
+            <div class="question" data-correct="d">
+                <h4><span class="q-number">24</span>&iquest;Pueden los Enums tener atributos (datos) y m&eacute;todos?</h4>
+                <label><input type="radio" name="q24" value="a"> No, solo pueden ser nombres simples</label>
+                <label><input type="radio" name="q24" value="b"> Solo pueden tener m&eacute;todos est&aacute;ticos</label>
+                <label><input type="radio" name="q24" value="c"> Solo si extienden de otra clase</label>
+                <label><input type="radio" name="q24" value="d"> S&iacute;, cada valor puede tener datos asociados y la enumeraci&oacute;n puede tener m&eacute;todos</label>
+            </div>
+
+            <!-- Botones -->
+            <div style="text-align: center; margin: 2rem 0;">
+                <button class="quiz-btn" onclick="checkQuiz()">&#128203; Ver Resultados</button>
+                <button class="quiz-btn secondary" onclick="resetQuiz()">&#128260; Reintentar</button>
+            </div>
+
+            <!-- Resultados -->
+            <div class="quiz-results" id="quizResults">
+                <p class="score-label">Tu resultado:</p>
+                <p class="score" id="scoreText">0 de 24</p>
+                <p class="grade" id="gradeText"></p>
+                <p class="message" id="messageText"></p>
+                <div style="margin-top: 1.5rem;">
+                    <button class="quiz-btn secondary" onclick="resetQuiz()">&#128260; Reintentar Evaluaci&oacute;n</button>
+                    <button class="quiz-btn" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">&#11014;&#65039; Ir arriba</button>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Navegación -->
+        <div class="page-nav">
+            <a href="unidad14.html">&larr; Unidad 14: Proyecto Intermedio</a>
+            <a href="index.html">Volver al inicio &rarr;</a>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <p>Evaluaci&oacute;n Nivel 2 | <a href="index.html">Volver al &iacute;ndice</a></p>
+    </footer>
+
+    <script>
+        const answers = {
+            q1: 'b', q2: 'c', q3: 'a', q4: 'd',
+            q5: 'b', q6: 'a', q7: 'c', q8: 'd',
+            q9: 'b', q10: 'c', q11: 'a', q12: 'd',
+            q13: 'a', q14: 'c', q15: 'b', q16: 'a',
+            q17: 'c', q18: 'b', q19: 'd', q20: 'a',
+            q21: 'b', q22: 'c', q23: 'a', q24: 'd'
+        };
+
+        function checkQuiz() {
+            let correct = 0;
+            const total = Object.keys(answers).length;
+
+            for (let i = 1; i <= total; i++) {
+                const qName = 'q' + i;
+                const selected = document.querySelector(`input[name="${qName}"]:checked`);
+                if (selected && selected.value === answers[qName]) {
+                    correct++;
+                }
+            }
+
+            const percentage = Math.round((correct / total) * 100);
+            const grade = (correct / total) * 10;
+
+            document.getElementById('scoreText').textContent = `${correct} de ${total}`;
+
+            const gradeEl = document.getElementById('gradeText');
+            const messageEl = document.getElementById('messageText');
+
+            gradeEl.textContent = `Calificaci\u00f3n: ${grade.toFixed(1)} / 10`;
+            gradeEl.className = 'grade';
+
+            if (percentage >= 90) {
+                gradeEl.classList.add('excellent');
+                messageEl.textContent = '\u00a1Excelente! Dominas Java intermedio. Est\u00e1s listo para el Nivel 3: Java moderno (lambdas, streams, optional).';
+            } else if (percentage >= 70) {
+                gradeEl.classList.add('good');
+                messageEl.textContent = '\u00a1Buen trabajo! Tienes buena base intermedia. Repasa las unidades donde fallaste antes de avanzar.';
+            } else if (percentage >= 50) {
+                gradeEl.classList.add('regular');
+                messageEl.textContent = 'Vas por buen camino. Te recomiendo repasar las unidades con m\u00e1s errores y volver al proyecto integrador (U14).';
+            } else {
+                gradeEl.classList.add('needs-work');
+                messageEl.textContent = 'Necesitas repasar el Nivel 2. Vuelve a leer las unidades 8-13 y practica el proyecto de la Unidad 14. \u00a1T\u00fa puedes!';
+            }
+
+            const resultsEl = document.getElementById('quizResults');
+            resultsEl.classList.add('show');
+            resultsEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        function resetQuiz() {
+            document.querySelectorAll('input[type="radio"]').forEach(r => r.checked = false);
+            document.getElementById('quizResults').classList.remove('show');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+    <script src="nav.js"></script>
+</body>
+</html>

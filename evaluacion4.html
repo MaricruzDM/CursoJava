@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Evaluación Nivel 4 | Java desde Cero</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .quiz-container { max-width: 800px; margin: 0 auto; }
+        .question {
+            background: var(--white); border: 1px solid var(--border);
+            border-radius: var(--radius); padding: 1.5rem; margin-bottom: 1.5rem;
+            box-shadow: var(--shadow); transition: border-color 0.3s;
+        }
+        .question h4 { margin-top: 0; margin-bottom: 1rem; color: var(--text); font-size: 1rem; }
+        .question h4 .q-number {
+            display: inline-block; background: var(--primary-light); color: var(--primary-dark);
+            width: 28px; height: 28px; border-radius: 50%; text-align: center;
+            line-height: 28px; font-size: 0.85rem; margin-right: 0.5rem;
+        }
+        .question label {
+            display: block; padding: 0.6rem 1rem; margin: 0.4rem 0; border-radius: 6px;
+            cursor: pointer; transition: background 0.2s; font-size: 0.95rem;
+        }
+        .question label:hover { background: var(--primary-light); }
+        .question input[type="radio"] { margin-right: 0.5rem; }
+        .quiz-results {
+            display: none; text-align: center; background: var(--white);
+            border: 2px solid var(--primary); border-radius: var(--radius-lg);
+            padding: 2rem; margin: 2rem 0; box-shadow: var(--shadow-lg);
+        }
+        .quiz-results.show { display: block; }
+        .quiz-results .score { font-size: 3rem; font-weight: 800; color: var(--primary); margin: 0.5rem 0; }
+        .quiz-results .score-label { font-size: 1.1rem; color: var(--text-light); margin-bottom: 0.5rem; }
+        .quiz-results .grade {
+            font-size: 1.5rem; font-weight: 700; margin: 1rem 0;
+            padding: 0.5rem 1.5rem; border-radius: 30px; display: inline-block;
+        }
+        .quiz-results .grade.excellent { background: #d1fae5; color: #065f46; }
+        .quiz-results .grade.good { background: #dbeafe; color: #1e40af; }
+        .quiz-results .grade.regular { background: #fef3c7; color: #92400e; }
+        .quiz-results .grade.needs-work { background: #fee2e2; color: #991b1b; }
+        .quiz-results .message { font-size: 1rem; color: var(--text-light); margin-top: 1rem; }
+        .quiz-btn {
+            display: inline-block; padding: 0.85rem 2rem; background: var(--primary);
+            color: white; border: none; border-radius: var(--radius); font-size: 1.05rem;
+            font-weight: 600; cursor: pointer; transition: background 0.2s, transform 0.1s; margin: 0.5rem;
+        }
+        .quiz-btn:hover { background: var(--primary-dark); transform: translateY(-1px); }
+        .quiz-btn.secondary { background: var(--text-light); }
+        .quiz-btn.secondary:hover { background: var(--text); }
+        .section-divider {
+            text-align: center; margin: 2rem 0 1.5rem; padding: 0.75rem;
+            background: var(--primary-light); border-radius: var(--radius);
+            font-weight: 600; color: var(--primary-dark);
+        }
+    </style>
+</head>
+<body>
+    <div id="main-nav"></div>
+
+    <main class="main-content">
+        <span class="level-badge">Nivel 4: Integraci&oacute;n</span>
+        <h1>&#127942; Evaluaci&oacute;n Final &mdash; Nivel 4</h1>
+        <p>Esta evaluaci&oacute;n cubre las unidades 22 a 25 del Nivel 4 (6 preguntas por unidad = 24 preguntas totales). Selecciona la respuesta correcta y da clic en "Ver resultados". Ver&aacute;s tu puntaje y calificaci&oacute;n, pero <strong>no se revelan las respuestas correctas</strong>. Puedes reintentar las veces que quieras.</p>
+
+        <div class="quiz-container" id="quizContainer">
+
+            <!-- UNIDAD 22: MAVEN -->
+            <div class="section-divider">&#9749; Unidad 22: Maven</div>
+
+            <div class="question" data-correct="c">
+                <h4><span class="q-number">1</span>&iquest;Cu&aacute;l es el trabajo principal de Maven?</h4>
+                <label><input type="radio" name="q1" value="a"> Dise&ntilde;ar interfaces gr&aacute;ficas</label>
+                <label><input type="radio" name="q1" value="b"> Ejecutar consultas SQL</label>
+                <label><input type="radio" name="q1" value="c"> Gestionar dependencias, compilar y empaquetar el proyecto</label>
+                <label><input type="radio" name="q1" value="d"> Enviar correos autom&aacute;ticos</label>
+            </div>
+
+            <div class="question" data-correct="a">
+                <h4><span class="q-number">2</span>&iquest;C&oacute;mo se llama el archivo de configuraci&oacute;n de un proyecto Maven?</h4>
+                <label><input type="radio" name="q2" value="a"> <code>pom.xml</code></label>
+                <label><input type="radio" name="q2" value="b"> <code>maven.config</code></label>
+                <label><input type="radio" name="q2" value="c"> <code>build.gradle</code></label>
+                <label><input type="radio" name="q2" value="d"> <code>package.json</code></label>
+            </div>
+
+            <div class="question" data-correct="b">
+                <h4><span class="q-number">3</span>&iquest;Qu&eacute; es una "dependencia" en Maven?</h4>
+                <label><input type="radio" name="q3" value="a"> Un error del compilador</label>
+                <label><input type="radio" name="q3" value="b"> Una librer&iacute;a externa que tu proyecto necesita para funcionar</label>
+                <label><input type="radio" name="q3" value="c"> Una carpeta de configuraci&oacute;n</label>
+                <label><input type="radio" name="q3" value="d"> Un tipo de variable</label>
+            </div>
+
+            <div class="question" data-correct="d">
+                <h4><span class="q-number">4</span>&iquest;D&oacute;nde debe ir el c&oacute;digo de tu aplicaci&oacute;n?</h4>
+                <label><input type="radio" name="q4" value="a"> En <code>target/</code></label>
+                <label><input type="radio" name="q4" value="b"> En <code>src/test/java</code></label>
+                <label><input type="radio" name="q4" value="c"> Junto al pom.xml, en la ra&iacute;z</label>
+                <label><input type="radio" name="q4" value="d"> En <code>src/main/java</code></label>
+            </div>
+
+            <div class="question" data-correct="a">
+                <h4><span class="q-number">5</span>&iquest;Qu&eacute; identifican juntas las coordenadas groupId, artifactId y version?</h4>
+                <label><input type="radio" name="q5" value="a"> Un proyecto o librer&iacute;a de forma &uacute;nica</label>
+                <label><input type="radio" name="q5" value="b"> La velocidad de compilaci&oacute;n</label>
+                <label><input type="radio" name="q5" value="c"> El n&uacute;mero de errores</label>
+                <label><input type="radio" name="q5" value="d"> El sistema operativo</label>
+            </div>
+
+            <div class="question" data-correct="c">
+                <h4><span class="q-number">6</span>&iquest;Qu&eacute; hace <code>mvn package</code>?</h4>
+                <label><input type="radio" name="q6" value="a"> Solo borra la carpeta target</label>
+                <label><input type="radio" name="q6" value="b"> Solo descarga dependencias</label>
+                <label><input type="radio" name="q6" value="c"> Compila, ejecuta las pruebas y genera el archivo .jar</label>
+                <label><input type="radio" name="q6" value="d"> Sube el proyecto a internet</label>
+            </div>
+
+            <!-- UNIDAD 23: ANOTACIONES -->
+            <div class="section-divider">&#9749; Unidad 23: Anotaciones</div>
+
+            <div class="question" data-correct="b">
+                <h4><span class="q-number">7</span>&iquest;Qu&eacute; es una anotaci&oacute;n?</h4>
+                <label><input type="radio" name="q7" value="a"> Un tipo de bucle</label>
+                <label><input type="radio" name="q7" value="b"> Una etiqueta (empieza con @) con metadatos sobre el c&oacute;digo</label>
+                <label><input type="radio" name="q7" value="c"> Un comentario que se ejecuta</label>
+                <label><input type="radio" name="q7" value="d"> Una variable global</label>
+            </div>
+
+            <div class="question" data-correct="a">
+                <h4><span class="q-number">8</span>&iquest;Qu&eacute; hace <code>@Override</code>?</h4>
+                <label><input type="radio" name="q8" value="a"> Avisa que un m&eacute;todo reemplaza uno del padre y valida que exista</label>
+                <label><input type="radio" name="q8" value="b"> Borra el m&eacute;todo del padre</label>
+                <label><input type="radio" name="q8" value="c"> Crea una clase nueva</label>
+                <label><input type="radio" name="q8" value="d"> Hace el m&eacute;todo privado</label>
+            </div>
+
+            <div class="question" data-correct="c">
+                <h4><span class="q-number">9</span>&iquest;Qu&eacute; indica <code>@Deprecated</code>?</h4>
+                <label><input type="radio" name="q9" value="a"> Que el c&oacute;digo tiene un error de sintaxis</label>
+                <label><input type="radio" name="q9" value="b"> Que el m&eacute;todo es m&aacute;s r&aacute;pido</label>
+                <label><input type="radio" name="q9" value="c"> Que ese elemento ya no se recomienda usar</label>
+                <label><input type="radio" name="q9" value="d"> Que el m&eacute;todo es est&aacute;tico</label>
+            </div>
+
+            <div class="question" data-correct="d">
+                <h4><span class="q-number">10</span>Una anotaci&oacute;n por s&iacute; sola, &iquest;ejecuta l&oacute;gica?</h4>
+                <label><input type="radio" name="q10" value="a"> S&iacute;, siempre imprime en pantalla</label>
+                <label><input type="radio" name="q10" value="b"> S&iacute;, reemplaza al main</label>
+                <label><input type="radio" name="q10" value="c"> S&iacute;, compila el proyecto</label>
+                <label><input type="radio" name="q10" value="d"> No; es solo una etiqueta que alguien (compilador o framework) debe leer</label>
+            </div>
+
+            <div class="question" data-correct="b">
+                <h4><span class="q-number">11</span>&iquest;Qu&eacute; anotaci&oacute;n marca una interfaz de un solo m&eacute;todo abstracto?</h4>
+                <label><input type="radio" name="q11" value="a"> <code>@Single</code></label>
+                <label><input type="radio" name="q11" value="b"> <code>@FunctionalInterface</code></label>
+                <label><input type="radio" name="q11" value="c"> <code>@Override</code></label>
+                <label><input type="radio" name="q11" value="d"> <code>@Interface</code></label>
+            </div>
+
+            <div class="question" data-correct="a">
+                <h4><span class="q-number">12</span>&iquest;Por qu&eacute; son importantes las anotaciones para aprender Spring despu&eacute;s?</h4>
+                <label><input type="radio" name="q12" value="a"> Porque Spring usa muchas anotaciones que un framework lee para actuar</label>
+                <label><input type="radio" name="q12" value="b"> Porque Spring no usa Java</label>
+                <label><input type="radio" name="q12" value="c"> Porque reemplazan a los objetos</label>
+                <label><input type="radio" name="q12" value="d"> Porque eliminan la necesidad de Maven</label>
+            </div>
+
+            <!-- UNIDAD 24: PATRONES -->
+            <div class="section-divider">&#9749; Unidad 24: Patrones de Dise&ntilde;o</div>
+
+            <div class="question" data-correct="b">
+                <h4><span class="q-number">13</span>&iquest;Qu&eacute; es un patr&oacute;n de dise&ntilde;o?</h4>
+                <label><input type="radio" name="q13" value="a"> Una librer&iacute;a que se descarga</label>
+                <label><input type="radio" name="q13" value="b"> Una soluci&oacute;n reutilizable y con nombre a un problema com&uacute;n de programaci&oacute;n</label>
+                <label><input type="radio" name="q13" value="c"> Un tipo de dato</label>
+                <label><input type="radio" name="q13" value="d"> Una anotaci&oacute;n especial</label>
+            </div>
+
+            <div class="question" data-correct="c">
+                <h4><span class="q-number">14</span>&iquest;Qu&eacute; garantiza el patr&oacute;n Singleton?</h4>
+                <label><input type="radio" name="q14" value="a"> Que la clase tenga un solo m&eacute;todo</label>
+                <label><input type="radio" name="q14" value="b"> Que el objeto se cree m&aacute;s r&aacute;pido</label>
+                <label><input type="radio" name="q14" value="c"> Que exista una &uacute;nica instancia de la clase en todo el programa</label>
+                <label><input type="radio" name="q14" value="d"> Que la clase no tenga atributos</label>
+            </div>
+
+            <div class="question" data-correct="a">
+                <h4><span class="q-number">15</span>En un Singleton, &iquest;por qu&eacute; el constructor es privado?</h4>
+                <label><input type="radio" name="q15" value="a"> Para impedir que otros creen objetos con new desde fuera</label>
+                <label><input type="radio" name="q15" value="b"> Para que sea m&aacute;s r&aacute;pido</label>
+                <label><input type="radio" name="q15" value="c"> Para poder heredar de &eacute;l</label>
+                <label><input type="radio" name="q15" value="d"> Porque los constructores siempre son privados</label>
+            </div>
+
+            <div class="question" data-correct="d">
+                <h4><span class="q-number">16</span>&iquest;Para qu&eacute; sirve el patr&oacute;n Factory?</h4>
+                <label><input type="radio" name="q16" value="a"> Para eliminar objetos de memoria</label>
+                <label><input type="radio" name="q16" value="b"> Para leer archivos</label>
+                <label><input type="radio" name="q16" value="c"> Para conectarse a la red</label>
+                <label><input type="radio" name="q16" value="d"> Para centralizar en un solo lugar la creaci&oacute;n de objetos</label>
+            </div>
+
+            <div class="question" data-correct="b">
+                <h4><span class="q-number">17</span>&iquest;Cu&aacute;ndo conviene usar el patr&oacute;n Builder?</h4>
+                <label><input type="radio" name="q17" value="a"> Cuando quieres una sola instancia</label>
+                <label><input type="radio" name="q17" value="b"> Cuando el objeto tiene muchas partes, varias opcionales</label>
+                <label><input type="radio" name="q17" value="c"> Cuando el objeto no tiene atributos</label>
+                <label><input type="radio" name="q17" value="d"> Cuando no quieres usar clases</label>
+            </div>
+
+            <div class="question" data-correct="c">
+                <h4><span class="q-number">18</span>En un Builder, &iquest;por qu&eacute; cada m&eacute;todo hace <code>return this</code>?</h4>
+                <label><input type="radio" name="q18" value="a"> Para crear una nueva instancia cada vez</label>
+                <label><input type="radio" name="q18" value="b"> Para borrar el objeto anterior</label>
+                <label><input type="radio" name="q18" value="c"> Para poder encadenar las llamadas una tras otra (interfaz fluida)</label>
+                <label><input type="radio" name="q18" value="d"> Porque es obligatorio en todos los m&eacute;todos</label>
+            </div>
+
+            <!-- UNIDAD 25: JUNIT -->
+            <div class="section-divider">&#9749; Unidad 25: Testing con JUnit</div>
+
+            <div class="question" data-correct="a">
+                <h4><span class="q-number">19</span>&iquest;Qu&eacute; es una prueba automatizada (test)?</h4>
+                <label><input type="radio" name="q19" value="a"> Un programa que ejecuta tu c&oacute;digo y comprueba solo que el resultado sea el esperado</label>
+                <label><input type="radio" name="q19" value="b"> Un comentario en el c&oacute;digo</label>
+                <label><input type="radio" name="q19" value="c"> Una dependencia de Maven</label>
+                <label><input type="radio" name="q19" value="d"> Un tipo de excepci&oacute;n</label>
+            </div>
+
+            <div class="question" data-correct="b">
+                <h4><span class="q-number">20</span>&iquest;Qu&eacute; anotaci&oacute;n marca un m&eacute;todo como prueba de JUnit?</h4>
+                <label><input type="radio" name="q20" value="a"> <code>@Check</code></label>
+                <label><input type="radio" name="q20" value="b"> <code>@Test</code></label>
+                <label><input type="radio" name="q20" value="c"> <code>@Assert</code></label>
+                <label><input type="radio" name="q20" value="d"> <code>@Run</code></label>
+            </div>
+
+            <div class="question" data-correct="c">
+                <h4><span class="q-number">21</span>&iquest;Qu&eacute; hace <code>assertEquals(80, resultado)</code>?</h4>
+                <label><input type="radio" name="q21" value="a"> Le asigna 80 a resultado</label>
+                <label><input type="radio" name="q21" value="b"> Imprime 80 en pantalla</label>
+                <label><input type="radio" name="q21" value="c"> Comprueba que resultado sea 80; si no, la prueba falla</label>
+                <label><input type="radio" name="q21" value="d"> Multiplica resultado por 80</label>
+            </div>
+
+            <div class="question" data-correct="d">
+                <h4><span class="q-number">22</span>&iquest;Qu&eacute; significan las siglas AAA de un buen test?</h4>
+                <label><input type="radio" name="q22" value="a"> Add, Access, Assign</label>
+                <label><input type="radio" name="q22" value="b"> Array, Answer, Assert</label>
+                <label><input type="radio" name="q22" value="c"> Auto, Async, Await</label>
+                <label><input type="radio" name="q22" value="d"> Arrange, Act, Assert (preparar, actuar, comprobar)</label>
+            </div>
+
+            <div class="question" data-correct="a">
+                <h4><span class="q-number">23</span>&iquest;Qu&eacute; assert usas para verificar que un c&oacute;digo lanza una excepci&oacute;n?</h4>
+                <label><input type="radio" name="q23" value="a"> <code>assertThrows</code></label>
+                <label><input type="radio" name="q23" value="b"> <code>assertEquals</code></label>
+                <label><input type="radio" name="q23" value="c"> <code>assertNull</code></label>
+                <label><input type="radio" name="q23" value="d"> <code>assertFalse</code></label>
+            </div>
+
+            <div class="question" data-correct="b">
+                <h4><span class="q-number">24</span>&iquest;Qu&eacute; scope se usa para la dependencia de JUnit en el pom.xml?</h4>
+                <label><input type="radio" name="q24" value="a"> <code>compile</code></label>
+                <label><input type="radio" name="q24" value="b"> <code>test</code></label>
+                <label><input type="radio" name="q24" value="c"> <code>runtime</code></label>
+                <label><input type="radio" name="q24" value="d"> <code>system</code></label>
+            </div>
+
+            <!-- Botones -->
+            <div style="text-align: center; margin: 2rem 0;">
+                <button class="quiz-btn" onclick="checkQuiz()">&#128203; Ver Resultados</button>
+                <button class="quiz-btn secondary" onclick="resetQuiz()">&#128260; Reintentar</button>
+            </div>
+
+            <!-- Resultados -->
+            <div class="quiz-results" id="quizResults">
+                <p class="score-label">Tu resultado:</p>
+                <p class="score" id="scoreText">0 de 24</p>
+                <p class="grade" id="gradeText"></p>
+                <p class="message" id="messageText"></p>
+                <div style="margin-top: 1.5rem;">
+                    <button class="quiz-btn secondary" onclick="resetQuiz()">&#128260; Reintentar Evaluaci&oacute;n</button>
+                    <button class="quiz-btn" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">&#11014;&#65039; Ir arriba</button>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Navegación -->
+        <div class="page-nav">
+            <a href="unidad26.html">&larr; Unidad 26: Proyecto Final</a>
+            <a href="index.html">Volver al inicio &rarr;</a>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <p>Evaluaci&oacute;n Nivel 4 | <a href="index.html">Volver al &iacute;ndice</a></p>
+    </footer>
+
+    <script>
+        const answers = {
+            q1: 'c', q2: 'a', q3: 'b', q4: 'd', q5: 'a', q6: 'c',
+            q7: 'b', q8: 'a', q9: 'c', q10: 'd', q11: 'b', q12: 'a',
+            q13: 'b', q14: 'c', q15: 'a', q16: 'd', q17: 'b', q18: 'c',
+            q19: 'a', q20: 'b', q21: 'c', q22: 'd', q23: 'a', q24: 'b'
+        };
+
+        function checkQuiz() {
+            let correct = 0;
+            const total = Object.keys(answers).length;
+            for (let i = 1; i <= total; i++) {
+                const qName = 'q' + i;
+                const selected = document.querySelector(`input[name="${qName}"]:checked`);
+                if (selected && selected.value === answers[qName]) {
+                    correct++;
+                }
+            }
+            const percentage = Math.round((correct / total) * 100);
+            const grade = (correct / total) * 10;
+            document.getElementById('scoreText').textContent = `${correct} de ${total}`;
+            const gradeEl = document.getElementById('gradeText');
+            const messageEl = document.getElementById('messageText');
+            gradeEl.textContent = `Calificaci\u00f3n: ${grade.toFixed(1)} / 10`;
+            gradeEl.className = 'grade';
+            if (percentage >= 90) {
+                gradeEl.classList.add('excellent');
+                messageEl.textContent = '\u00a1Excelente! Completaste el curso de Java de cero a dominio. Est\u00e1s listo para el Curso 2: Spring Boot y APIs REST.';
+            } else if (percentage >= 70) {
+                gradeEl.classList.add('good');
+                messageEl.textContent = '\u00a1Buen trabajo! Dominas la integraci\u00f3n. Repasa las unidades donde fallaste y avanza a Spring Boot.';
+            } else if (percentage >= 50) {
+                gradeEl.classList.add('regular');
+                messageEl.textContent = 'Vas por buen camino. Te recomiendo repasar las unidades con m\u00e1s errores y rehacer el proyecto de la Unidad 26.';
+            } else {
+                gradeEl.classList.add('needs-work');
+                messageEl.textContent = 'Necesitas repasar el Nivel 4. Vuelve a leer las unidades 22-25 y completa el proyecto de la Unidad 26. \u00a1T\u00fa puedes!';
+            }
+            const resultsEl = document.getElementById('quizResults');
+            resultsEl.classList.add('show');
+            resultsEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        function resetQuiz() {
+            document.querySelectorAll('input[type="radio"]').forEach(r => r.checked = false);
+            document.getElementById('quizResults').classList.remove('show');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+    <script src="nav.js"></script>
+</body>
+</html>

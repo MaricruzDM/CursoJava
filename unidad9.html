@@ -1,0 +1,740 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unidad 9 - HashMap: Diccionarios de Datos | Java desde Cero</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="main-nav"></div>
+
+    <main class="main-content">
+        <span class="level-badge">Nivel 2: Intermedio</span>
+        <h1>Unidad 9: HashMap &mdash; Diccionarios de Datos</h1>
+
+        <div class="toc">
+            <h4>&#128203; Contenido de esta unidad</h4>
+            <ol>
+                <li><a href="#problema">El problema: buscar por nombre, no por posici&oacute;n</a></li>
+                <li><a href="#que-es">&iquest;Qu&eacute; es un HashMap?</a></li>
+                <li><a href="#crear">Crear un HashMap y agregar datos</a></li>
+                <li><a href="#acceder">Acceder, modificar y eliminar</a></li>
+                <li><a href="#verificar">Verificar si existe una clave o valor</a></li>
+                <li><a href="#recorrer">Recorrer un HashMap</a></li>
+                <li><a href="#objetos">HashMap con objetos propios</a></li>
+                <li><a href="#comparacion">ArrayList vs HashMap: &iquest;cu&aacute;ndo usar cu&aacute;l?</a></li>
+                <li><a href="#ejercicio">Ejercicio integrador</a></li>
+            </ol>
+        </div>
+
+        <p>En la unidad anterior aprendiste ArrayList: una lista ordenada donde accedes a los elementos por su <strong>posici&oacute;n</strong> (0, 1, 2...). Pero a veces necesitas buscar informaci&oacute;n por un <strong>nombre</strong> o <strong>identificador</strong>, no por un n&uacute;mero. Para eso existe <strong>HashMap</strong>.</p>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 1: EL PROBLEMA -->
+        <!-- ============================================ -->
+        <h2 id="problema">9.1 El Problema: Buscar por Nombre, No por Posici&oacute;n</h2>
+
+        <p>Imagina que quieres consultar el precio de una bebida. Con ArrayList tendr&iacute;as que buscar en qu&eacute; posici&oacute;n est&aacute;:</p>
+
+        <div class="example-box">
+            <h4>&#9989; Con ArrayList: inc&oacute;modo para buscar</h4>
+<pre><code><span class="type">ArrayList</span>&lt;<span class="type">String</span>&gt; nombres = <span class="keyword">new</span> <span class="type">ArrayList</span>&lt;&gt;();
+<span class="type">ArrayList</span>&lt;<span class="type">Double</span>&gt; precios = <span class="keyword">new</span> <span class="type">ArrayList</span>&lt;&gt;();
+
+nombres.add(<span class="string">"Espresso"</span>);  precios.add(<span class="number">40.0</span>);
+nombres.add(<span class="string">"Latte"</span>);     precios.add(<span class="number">55.0</span>);
+nombres.add(<span class="string">"Mocha"</span>);     precios.add(<span class="number">60.0</span>);
+
+<span class="comment">// Para saber el precio del Latte necesito:</span>
+<span class="comment">// 1. Buscar en qu&eacute; posici&oacute;n est&aacute; "Latte"</span>
+<span class="type">int</span> pos = nombres.indexOf(<span class="string">"Latte"</span>);  <span class="comment">// 1</span>
+<span class="comment">// 2. Usar esa posici&oacute;n en la otra lista</span>
+<span class="type">double</span> precio = precios.get(pos);     <span class="comment">// 55.0</span>
+<span class="comment">// Funciona, pero es engorroso y propenso a errores.</span></code></pre>
+        </div>
+
+        <p>&iquest;No ser&iacute;a mejor poder decir directamente <code>precios.get("Latte")</code> y que te devuelva 55.0? Eso es exactamente lo que hace un <strong>HashMap</strong>.</p>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 2: ¿QUÉ ES UN HASHMAP? -->
+        <!-- ============================================ -->
+        <h2 id="que-es">9.2 &iquest;Qu&eacute; es un HashMap?</h2>
+
+        <div class="concept-box">
+            <h4>&#128196; Definici&oacute;n</h4>
+            <p>Un <strong>HashMap</strong> es una estructura que almacena datos en pares de <strong>clave &rarr; valor</strong>. Cada elemento tiene un <strong>nombre &uacute;nico</strong> (la clave) que usas para acceder a su <strong>dato asociado</strong> (el valor). Es como un diccionario: buscas por la palabra (clave) y obtienes su definici&oacute;n (valor).</p>
+        </div>
+
+        <div class="analogy-box">
+            <h4>&#128049; Analog&iacute;a: La carta de precios del Michi Caf&eacute;</h4>
+            <p>La carta de precios del caf&eacute; funciona exactamente como un HashMap:</p>
+            <table>
+                <thead>
+                    <tr><th>Clave (nombre de bebida)</th><th>Valor (precio)</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>"Espresso"</td><td>40.0</td></tr>
+                    <tr><td>"Latte"</td><td>55.0</td></tr>
+                    <tr><td>"Capuccino"</td><td>50.0</td></tr>
+                    <tr><td>"Mocha"</td><td>60.0</td></tr>
+                </tbody>
+            </table>
+            <p>No necesitas saber "en qu&eacute; posici&oacute;n" est&aacute; el Latte. Solo dices el nombre y obtienes el precio. Eso es un HashMap: <strong>buscar por nombre, no por n&uacute;mero</strong>.</p>
+        </div>
+
+        <div class="info-box">
+            <h4>&#128161; La sintaxis <code>&lt;String, Double&gt;</code></h4>
+            <p>Al igual que ArrayList (Unidad 8), HashMap usa el diamante <code>&lt; &gt;</code> para indicar los tipos. Pero ahora necesita <strong>dos tipos</strong>: el tipo de la clave y el tipo del valor:</p>
+<pre><code><span class="type">HashMap</span>&lt;<span class="type">String</span>, <span class="type">Double</span>&gt;
+<span class="comment">//       ^^^^^    ^^^^^^</span>
+<span class="comment">//       CLAVE    VALOR</span>
+<span class="comment">//     (nombre)  (precio)</span></code></pre>
+            <ul>
+                <li><code>HashMap&lt;String, Double&gt;</code> &mdash; claves de texto, valores decimales (precios)</li>
+                <li><code>HashMap&lt;String, String&gt;</code> &mdash; claves de texto, valores de texto (nombre &rarr; email)</li>
+                <li><code>HashMap&lt;Integer, String&gt;</code> &mdash; claves num&eacute;ricas, valores de texto (id &rarr; nombre)</li>
+                <li><code>HashMap&lt;String, Cliente&gt;</code> &mdash; claves de texto, valores de objetos propios</li>
+            </ul>
+        </div>
+
+        <div class="warning-box">
+            <h4>&#9888;&#65039; Reglas fundamentales del HashMap</h4>
+            <ul>
+                <li><strong>Las claves son &uacute;nicas:</strong> No puedes tener dos entradas con la misma clave. Si agregas una clave que ya existe, el valor anterior se reemplaza.</li>
+                <li><strong>Los valores pueden repetirse:</strong> Varias claves pueden tener el mismo valor (ej: dos bebidas con precio $50).</li>
+                <li><strong>No tiene orden garantizado:</strong> A diferencia de ArrayList, los elementos de un HashMap no est&aacute;n en el orden en que los agregaste. Si necesitas orden, existe LinkedHashMap (pero por ahora no es necesario).</li>
+            </ul>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 3: CREAR Y AGREGAR -->
+        <!-- ============================================ -->
+        <h2 id="crear">9.3 Crear un HashMap y Agregar Datos</h2>
+
+        <div class="concept-box">
+            <h4>&#128196; Sintaxis para crear un HashMap</h4>
+<pre><code><span class="comment">// Paso 1: Importar (siempre al inicio del archivo)</span>
+<span class="keyword">import</span> java.util.HashMap;
+
+<span class="comment">// Paso 2: Crear el HashMap vac&iacute;o</span>
+<span class="type">HashMap</span>&lt;<span class="type">String</span>, <span class="type">Double</span>&gt; precios = <span class="keyword">new</span> <span class="type">HashMap</span>&lt;&gt;();
+
+<span class="comment">// Paso 3: Agregar pares clave-valor con .put()</span>
+precios.put(<span class="string">"Espresso"</span>, <span class="number">40.0</span>);
+precios.put(<span class="string">"Latte"</span>, <span class="number">55.0</span>);
+precios.put(<span class="string">"Mocha"</span>, <span class="number">60.0</span>);</code></pre>
+            <p>Desglose:</p>
+            <ul>
+                <li><code>import java.util.HashMap;</code> &mdash; Le dice a Java que vas a usar HashMap.</li>
+                <li><code>HashMap&lt;String, Double&gt;</code> &mdash; El tipo: "diccionario con claves String y valores Double".</li>
+                <li><code>.put(clave, valor)</code> &mdash; Agrega un par. Si la clave ya existe, <strong>reemplaza</strong> el valor anterior.</li>
+            </ul>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; Programa completo: Carta de precios</h4>
+<pre><code><span class="keyword">import</span> java.util.HashMap;
+
+<span class="keyword">public class</span> <span class="type">CartaPrecios</span> {
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) {
+        <span class="comment">// Crear el HashMap</span>
+        <span class="type">HashMap</span>&lt;<span class="type">String</span>, <span class="type">Double</span>&gt; precios = <span class="keyword">new</span> <span class="type">HashMap</span>&lt;&gt;();
+
+        <span class="comment">// Agregar bebidas y sus precios</span>
+        precios.put(<span class="string">"Espresso"</span>, <span class="number">40.0</span>);
+        precios.put(<span class="string">"Latte"</span>, <span class="number">55.0</span>);
+        precios.put(<span class="string">"Capuccino"</span>, <span class="number">50.0</span>);
+        precios.put(<span class="string">"Mocha"</span>, <span class="number">60.0</span>);
+        precios.put(<span class="string">"Americano"</span>, <span class="number">35.0</span>);
+
+        <span class="comment">// Ver cu&aacute;ntos elementos tiene</span>
+        System.out.println(<span class="string">"Bebidas en carta: "</span> + precios.size());
+
+        <span class="comment">// Consultar un precio directamente por nombre</span>
+        System.out.println(<span class="string">"Precio del Latte: $"</span> + precios.get(<span class="string">"Latte"</span>));
+        System.out.println(<span class="string">"Precio del Mocha: $"</span> + precios.get(<span class="string">"Mocha"</span>));
+
+        <span class="comment">// Imprimir todo el HashMap</span>
+        System.out.println(<span class="string">"Carta completa: "</span> + precios);
+    }
+}</code></pre>
+            <p><strong>Salida:</strong></p>
+<pre><code>Bebidas en carta: 5
+Precio del Latte: $55.0
+Precio del Mocha: $60.0
+Carta completa: {Espresso=40.0, Americano=35.0, Latte=55.0, Capuccino=50.0, Mocha=60.0}</code></pre>
+        </div>
+
+        <div class="info-box">
+            <h4>&#128161; Nota sobre el orden</h4>
+            <p>F&iacute;jate que al imprimir el HashMap completo, las bebidas <strong>no aparecen en el orden</strong> en que las agregaste. Esto es normal: HashMap prioriza la velocidad de b&uacute;squeda, no el orden. Si necesitas que se mantenga el orden de inserci&oacute;n, puedes usar <code>LinkedHashMap</code> (misma sintaxis, solo cambia el nombre).</p>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 4: ACCEDER, MODIFICAR, ELIMINAR -->
+        <!-- ============================================ -->
+        <h2 id="acceder">9.4 Acceder, Modificar y Eliminar</h2>
+
+        <div class="concept-box">
+            <h4>&#128196; Operaciones b&aacute;sicas</h4>
+            <table>
+                <thead>
+                    <tr><th>Operaci&oacute;n</th><th>M&eacute;todo</th><th>Ejemplo</th></tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Obtener un valor por su clave</td>
+                        <td><code>.get(clave)</code></td>
+                        <td><code>precios.get("Latte")</code> &rarr; 55.0</td>
+                    </tr>
+                    <tr>
+                        <td>Agregar o reemplazar</td>
+                        <td><code>.put(clave, valor)</code></td>
+                        <td><code>precios.put("Latte", 58.0)</code></td>
+                    </tr>
+                    <tr>
+                        <td>Eliminar por clave</td>
+                        <td><code>.remove(clave)</code></td>
+                        <td><code>precios.remove("Mocha")</code></td>
+                    </tr>
+                    <tr>
+                        <td>Obtener con valor por defecto</td>
+                        <td><code>.getOrDefault(clave, default)</code></td>
+                        <td><code>precios.getOrDefault("T&eacute;", 0.0)</code> &rarr; 0.0</td>
+                    </tr>
+                    <tr>
+                        <td>N&uacute;mero de elementos</td>
+                        <td><code>.size()</code></td>
+                        <td><code>precios.size()</code> &rarr; 5</td>
+                    </tr>
+                    <tr>
+                        <td>Vaciar todo</td>
+                        <td><code>.clear()</code></td>
+                        <td><code>precios.clear()</code></td>
+                    </tr>
+                    <tr>
+                        <td>Est&aacute; vac&iacute;o?</td>
+                        <td><code>.isEmpty()</code></td>
+                        <td><code>precios.isEmpty()</code> &rarr; true/false</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; Programa: Modificar la carta de precios</h4>
+<pre><code><span class="keyword">import</span> java.util.HashMap;
+
+<span class="keyword">public class</span> <span class="type">ModificarCarta</span> {
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) {
+        <span class="type">HashMap</span>&lt;<span class="type">String</span>, <span class="type">Double</span>&gt; precios = <span class="keyword">new</span> <span class="type">HashMap</span>&lt;&gt;();
+        precios.put(<span class="string">"Espresso"</span>, <span class="number">40.0</span>);
+        precios.put(<span class="string">"Latte"</span>, <span class="number">55.0</span>);
+        precios.put(<span class="string">"Mocha"</span>, <span class="number">60.0</span>);
+
+        System.out.println(<span class="string">"Carta inicial: "</span> + precios);
+
+        <span class="comment">// Modificar precio: .put() con clave existente REEMPLAZA el valor</span>
+        precios.put(<span class="string">"Latte"</span>, <span class="number">58.0</span>);
+        System.out.println(<span class="string">"Latte ahora cuesta: $"</span> + precios.get(<span class="string">"Latte"</span>));
+
+        <span class="comment">// Eliminar una bebida</span>
+        precios.remove(<span class="string">"Mocha"</span>);
+        System.out.println(<span class="string">"Despu&eacute;s de quitar Mocha: "</span> + precios);
+
+        <span class="comment">// Intentar obtener algo que no existe</span>
+        <span class="type">Double</span> precioTe = precios.get(<span class="string">"T&eacute; verde"</span>);
+        System.out.println(<span class="string">"Precio del T&eacute;: "</span> + precioTe);  <span class="comment">// null (no existe)</span>
+
+        <span class="comment">// Forma segura: getOrDefault (evita el null)</span>
+        <span class="type">double</span> precioSeguro = precios.getOrDefault(<span class="string">"T&eacute; verde"</span>, <span class="number">0.0</span>);
+        System.out.println(<span class="string">"Precio seguro del T&eacute;: $"</span> + precioSeguro);  <span class="comment">// 0.0</span>
+    }
+}</code></pre>
+            <p><strong>Salida:</strong></p>
+<pre><code>Carta inicial: {Espresso=40.0, Latte=55.0, Mocha=60.0}
+Latte ahora cuesta: $58.0
+Despu&eacute;s de quitar Mocha: {Espresso=40.0, Latte=58.0}
+Precio del T&eacute;: null
+Precio seguro del T&eacute;: $0.0</code></pre>
+        </div>
+
+        <div class="warning-box">
+            <h4>&#9888;&#65039; &iquest;Qu&eacute; es <code>null</code>?</h4>
+            <p><code>null</code> en Java significa <strong>"nada" o "no existe"</strong>. Cuando intentas obtener un valor con una clave que no est&aacute; en el HashMap, te devuelve <code>null</code>. Es como preguntar por una bebida que no est&aacute; en la carta: la respuesta es "no tenemos eso".</p>
+            <p>El problema es que si intentas usar un <code>null</code> como si fuera un n&uacute;mero (sumar, restar), Java se detiene con un error (<code>NullPointerException</code>). Por eso es buena pr&aacute;ctica usar <code>.getOrDefault()</code> o verificar antes con <code>.containsKey()</code>.</p>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 5: VERIFICAR EXISTENCIA -->
+        <!-- ============================================ -->
+        <h2 id="verificar">9.5 Verificar si Existe una Clave o Valor</h2>
+
+        <div class="concept-box">
+            <h4>&#128196; M&eacute;todos para verificar</h4>
+            <ul>
+                <li><code>.containsKey(clave)</code> &mdash; &iquest;Existe esta clave? Devuelve <code>true</code> o <code>false</code>.</li>
+                <li><code>.containsValue(valor)</code> &mdash; &iquest;Existe este valor en alguna entrada? Devuelve <code>true</code> o <code>false</code>.</li>
+            </ul>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; Verificar antes de acceder (buena pr&aacute;ctica)</h4>
+<pre><code><span class="type">HashMap</span>&lt;<span class="type">String</span>, <span class="type">Double</span>&gt; precios = <span class="keyword">new</span> <span class="type">HashMap</span>&lt;&gt;();
+precios.put(<span class="string">"Espresso"</span>, <span class="number">40.0</span>);
+precios.put(<span class="string">"Latte"</span>, <span class="number">55.0</span>);
+
+<span class="comment">// Verificar si existe la clave</span>
+<span class="type">String</span> buscar = <span class="string">"Latte"</span>;
+
+<span class="keyword">if</span> (precios.containsKey(buscar)) {
+    System.out.println(buscar + <span class="string">" cuesta $"</span> + precios.get(buscar));
+} <span class="keyword">else</span> {
+    System.out.println(buscar + <span class="string">" no est&aacute; en la carta"</span>);
+}
+
+<span class="comment">// Verificar si existe un valor</span>
+<span class="keyword">if</span> (precios.containsValue(<span class="number">55.0</span>)) {
+    System.out.println(<span class="string">"Hay alguna bebida que cuesta $55"</span>);
+}</code></pre>
+        </div>
+
+        <div class="analogy-box">
+            <h4>&#128049; Analog&iacute;a</h4>
+            <ul>
+                <li><code>containsKey("Latte")</code> = Preguntarle al mesero: <em>"&iquest;Tienen Latte en la carta?"</em></li>
+                <li><code>containsValue(55.0)</code> = Preguntarle: <em>"&iquest;Hay algo que cueste $55?"</em></li>
+            </ul>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 6: RECORRER -->
+        <!-- ============================================ -->
+        <h2 id="recorrer">9.6 Recorrer un HashMap</h2>
+
+        <p>Recorrer un HashMap es diferente a un ArrayList porque no tiene posiciones num&eacute;ricas (0, 1, 2...). En su lugar recorres las <strong>claves</strong>, los <strong>valores</strong>, o los <strong>pares completos</strong>.</p>
+
+        <h3>Opci&oacute;n 1: Recorrer las claves con <code>.keySet()</code></h3>
+
+        <div class="concept-box">
+            <h4>&#128196; &iquest;Qu&eacute; es <code>.keySet()</code>?</h4>
+            <p><code>.keySet()</code> te da un conjunto con <strong>todas las claves</strong> del HashMap. Puedes recorrerlo con for-each y para cada clave obtener su valor con <code>.get()</code>.</p>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; Imprimir toda la carta</h4>
+<pre><code><span class="type">HashMap</span>&lt;<span class="type">String</span>, <span class="type">Double</span>&gt; precios = <span class="keyword">new</span> <span class="type">HashMap</span>&lt;&gt;();
+precios.put(<span class="string">"Espresso"</span>, <span class="number">40.0</span>);
+precios.put(<span class="string">"Latte"</span>, <span class="number">55.0</span>);
+precios.put(<span class="string">"Capuccino"</span>, <span class="number">50.0</span>);
+precios.put(<span class="string">"Mocha"</span>, <span class="number">60.0</span>);
+
+System.out.println(<span class="string">"=== CARTA DE PRECIOS ==="</span>);
+<span class="keyword">for</span> (<span class="type">String</span> bebida : precios.keySet()) {
+    System.out.println(bebida + <span class="string">": $"</span> + precios.get(bebida));
+}</code></pre>
+            <p><strong>Salida:</strong></p>
+<pre><code>=== CARTA DE PRECIOS ===
+Espresso: $40.0
+Latte: $55.0
+Capuccino: $50.0
+Mocha: $60.0</code></pre>
+            <p>El for-each se lee: <em>"para cada String bebida <strong>en</strong> las claves del HashMap precios"</em>.</p>
+        </div>
+
+        <h3>Opci&oacute;n 2: Recorrer los valores con <code>.values()</code></h3>
+
+        <div class="example-box">
+            <h4>&#9989; Sumar todos los precios</h4>
+<pre><code><span class="type">double</span> total = <span class="number">0</span>;
+<span class="keyword">for</span> (<span class="type">double</span> precio : precios.values()) {
+    total += precio;
+}
+System.out.println(<span class="string">"Suma de todos los precios: $"</span> + total);  <span class="comment">// $205.0</span></code></pre>
+            <p><code>.values()</code> te da solo los valores, sin las claves. &Uacute;til cuando solo necesitas los datos.</p>
+        </div>
+
+        <h3>Opci&oacute;n 3: Recorrer pares completos con <code>.entrySet()</code></h3>
+
+        <div class="concept-box">
+            <h4>&#128196; &iquest;Qu&eacute; es un Entry?</h4>
+            <p>Un <strong>Entry</strong> (entrada) es un par clave-valor completo. Con <code>.entrySet()</code> obtienes todos los pares y puedes acceder a la clave con <code>.getKey()</code> y al valor con <code>.getValue()</code> sin necesidad de llamar a <code>.get()</code> otra vez.</p>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; Usar entrySet() (forma m&aacute;s eficiente)</h4>
+<pre><code><span class="keyword">import</span> java.util.HashMap;
+<span class="keyword">import</span> java.util.Map;  <span class="comment">// Necesario para Map.Entry</span>
+
+<span class="comment">// ...</span>
+
+System.out.println(<span class="string">"=== MEN&Uacute; CON PRECIOS ==="</span>);
+<span class="keyword">for</span> (<span class="type">Map.Entry</span>&lt;<span class="type">String</span>, <span class="type">Double</span>&gt; entrada : precios.entrySet()) {
+    <span class="type">String</span> nombre = entrada.getKey();
+    <span class="type">double</span> precio = entrada.getValue();
+    System.out.println(nombre + <span class="string">" - $"</span> + precio);
+}</code></pre>
+        </div>
+
+        <div class="info-box">
+            <h4>&#128161; &iquest;Cu&aacute;l forma usar?</h4>
+            <ul>
+                <li><strong>Solo necesitas las claves:</strong> <code>.keySet()</code></li>
+                <li><strong>Solo necesitas los valores:</strong> <code>.values()</code></li>
+                <li><strong>Necesitas ambos (clave y valor):</strong> <code>.entrySet()</code> (m&aacute;s eficiente que keySet + get)</li>
+            </ul>
+            <p>Para empezar, usa <code>.keySet()</code> que es la m&aacute;s intuitiva. Cuando te sientas c&oacute;modo, pasa a <code>.entrySet()</code>.</p>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 7: HASHMAP CON OBJETOS PROPIOS -->
+        <!-- ============================================ -->
+        <h2 id="objetos">9.7 HashMap con Objetos Propios</h2>
+
+        <p>Al igual que con ArrayList (Unidad 8), puedes usar objetos de tus propias clases como <strong>valores</strong> en un HashMap. Esto es muy com&uacute;n en proyectos reales: guardar clientes por su ID, pedidos por su n&uacute;mero, etc.</p>
+
+        <div class="example-box">
+            <h4>&#9989; Programa: Registro de clientes del Michi Caf&eacute;</h4>
+<pre><code><span class="keyword">import</span> java.util.HashMap;
+
+<span class="keyword">public class</span> <span class="type">RegistroClientes</span> {
+
+    <span class="keyword">static class</span> <span class="type">Cliente</span> {
+        <span class="keyword">private</span> <span class="type">String</span> nombre;
+        <span class="keyword">private</span> <span class="type">int</span> puntos;
+        <span class="keyword">private</span> <span class="type">String</span> bebidaFavorita;
+
+        <span class="keyword">public</span> <span class="method">Cliente</span>(<span class="type">String</span> nombre, <span class="type">String</span> bebidaFavorita) {
+            <span class="keyword">this</span>.nombre = nombre;
+            <span class="keyword">this</span>.puntos = <span class="number">0</span>;
+            <span class="keyword">this</span>.bebidaFavorita = bebidaFavorita;
+        }
+
+        <span class="keyword">public void</span> <span class="method">agregarPuntos</span>(<span class="type">int</span> nuevos) { puntos += nuevos; }
+        <span class="keyword">public</span> <span class="type">String</span> <span class="method">getNombre</span>() { <span class="keyword">return</span> nombre; }
+        <span class="keyword">public</span> <span class="type">int</span> <span class="method">getPuntos</span>() { <span class="keyword">return</span> puntos; }
+        <span class="keyword">public</span> <span class="type">String</span> <span class="method">getBebidaFavorita</span>() { <span class="keyword">return</span> bebidaFavorita; }
+
+        <span class="keyword">public</span> <span class="type">String</span> <span class="method">toString</span>() {
+            <span class="keyword">return</span> nombre + <span class="string">" | "</span> + puntos + <span class="string">" pts | Favorita: "</span> + bebidaFavorita;
+        }
+    }
+
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) {
+        <span class="comment">// HashMap: tel&eacute;fono (clave) &rarr; cliente (valor)</span>
+        <span class="type">HashMap</span>&lt;<span class="type">String</span>, <span class="type">Cliente</span>&gt; clientes = <span class="keyword">new</span> <span class="type">HashMap</span>&lt;&gt;();
+
+        <span class="comment">// Registrar clientes con su tel&eacute;fono como identificador</span>
+        clientes.put(<span class="string">"5551234"</span>, <span class="keyword">new</span> <span class="type">Cliente</span>(<span class="string">"Daniel"</span>, <span class="string">"Latte"</span>));
+        clientes.put(<span class="string">"5559876"</span>, <span class="keyword">new</span> <span class="type">Cliente</span>(<span class="string">"Sof&iacute;a"</span>, <span class="string">"Mocha"</span>));
+        clientes.put(<span class="string">"5554567"</span>, <span class="keyword">new</span> <span class="type">Cliente</span>(<span class="string">"Carlos"</span>, <span class="string">"Americano"</span>));
+
+        <span class="comment">// Buscar un cliente por su tel&eacute;fono</span>
+        <span class="type">String</span> telBuscar = <span class="string">"5559876"</span>;
+        <span class="keyword">if</span> (clientes.containsKey(telBuscar)) {
+            <span class="type">Cliente</span> encontrado = clientes.get(telBuscar);
+            System.out.println(<span class="string">"Cliente encontrado: "</span> + encontrado);
+        }
+
+        <span class="comment">// Darle puntos a un cliente</span>
+        clientes.get(<span class="string">"5551234"</span>).agregarPuntos(<span class="number">50</span>);
+        clientes.get(<span class="string">"5551234"</span>).agregarPuntos(<span class="number">30</span>);
+
+        <span class="comment">// Mostrar todos los clientes</span>
+        System.out.println(<span class="string">"\n=== CLIENTES REGISTRADOS ==="</span>);
+        <span class="keyword">for</span> (<span class="type">String</span> tel : clientes.keySet()) {
+            System.out.println(<span class="string">"Tel: "</span> + tel + <span class="string">" &rarr; "</span> + clientes.get(tel));
+        }
+    }
+}</code></pre>
+            <p><strong>Salida:</strong></p>
+<pre><code>Cliente encontrado: Sof&iacute;a | 0 pts | Favorita: Mocha
+
+=== CLIENTES REGISTRADOS ===
+Tel: 5551234 &rarr; Daniel | 80 pts | Favorita: Latte
+Tel: 5559876 &rarr; Sof&iacute;a | 0 pts | Favorita: Mocha
+Tel: 5554567 &rarr; Carlos | 0 pts | Favorita: Americano</code></pre>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 8: COMPARACIÓN -->
+        <!-- ============================================ -->
+        <h2 id="comparacion">9.8 ArrayList vs HashMap: &iquest;Cu&aacute;ndo Usar Cu&aacute;l?</h2>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Pregunta</th>
+                    <th>Usa ArrayList</th>
+                    <th>Usa HashMap</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>&iquest;C&oacute;mo accedo a los datos?</td>
+                    <td>Por posici&oacute;n (primero, segundo, tercero...)</td>
+                    <td>Por nombre/identificador (clave)</td>
+                </tr>
+                <tr>
+                    <td>&iquest;Necesito orden?</td>
+                    <td>S&iacute; (los elementos mantienen orden de inserci&oacute;n)</td>
+                    <td>No necesariamente</td>
+                </tr>
+                <tr>
+                    <td>&iquest;Qu&eacute; tipo de datos modelo?</td>
+                    <td>Una lista de cosas similares (bebidas, pedidos)</td>
+                    <td>Relaciones clave&rarr;valor (nombre&rarr;precio, id&rarr;cliente)</td>
+                </tr>
+                <tr>
+                    <td>&iquest;Puede haber duplicados?</td>
+                    <td>S&iacute; (puedes tener "Latte" dos veces)</td>
+                    <td>Claves &uacute;nicas (no puedes tener dos "Latte")</td>
+                </tr>
+                <tr>
+                    <td>Ejemplo real</td>
+                    <td>Lista de pedidos del d&iacute;a</td>
+                    <td>Directorio de clientes por tel&eacute;fono</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="analogy-box">
+            <h4>&#128049; Resumen r&aacute;pido</h4>
+            <ul>
+                <li><strong>ArrayList</strong> = Lista de compras (elementos en orden, accedes por posici&oacute;n)</li>
+                <li><strong>HashMap</strong> = Agenda de contactos (buscas por nombre, obtienes el tel&eacute;fono)</li>
+            </ul>
+            <p>Si tu pregunta es <em>"&iquest;qu&eacute; hay en la posici&oacute;n 3?"</em> &rarr; ArrayList. Si es <em>"&iquest;cu&aacute;l es el precio del Latte?"</em> &rarr; HashMap.</p>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 9: EJERCICIO INTEGRADOR -->
+        <!-- ============================================ -->
+        <h2 id="ejercicio">9.9 Ejercicio Integrador</h2>
+
+        <div class="example-box">
+            <h4>&#127919; Programa completo: Sistema de lealtad del Michi Caf&eacute;</h4>
+            <p>Combina HashMap y ArrayList: un HashMap para los clientes y un ArrayList para el historial de compras de cada uno.</p>
+<pre><code><span class="keyword">import</span> java.util.ArrayList;
+<span class="keyword">import</span> java.util.HashMap;
+<span class="keyword">import</span> java.util.Scanner;
+
+<span class="keyword">public class</span> <span class="type">SistemaLealtad</span> {
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) {
+        <span class="type">Scanner</span> teclado = <span class="keyword">new</span> <span class="type">Scanner</span>(System.in);
+
+        <span class="comment">// Carta de precios (nombre &rarr; precio)</span>
+        <span class="type">HashMap</span>&lt;<span class="type">String</span>, <span class="type">Double</span>&gt; carta = <span class="keyword">new</span> <span class="type">HashMap</span>&lt;&gt;();
+        carta.put(<span class="string">"Espresso"</span>, <span class="number">40.0</span>);
+        carta.put(<span class="string">"Latte"</span>, <span class="number">55.0</span>);
+        carta.put(<span class="string">"Capuccino"</span>, <span class="number">50.0</span>);
+        carta.put(<span class="string">"Mocha"</span>, <span class="number">60.0</span>);
+
+        <span class="comment">// Puntos de clientes (nombre &rarr; puntos acumulados)</span>
+        <span class="type">HashMap</span>&lt;<span class="type">String</span>, <span class="type">Integer</span>&gt; puntos = <span class="keyword">new</span> <span class="type">HashMap</span>&lt;&gt;();
+
+        <span class="comment">// Historial de compras (nombre &rarr; lista de bebidas compradas)</span>
+        <span class="type">HashMap</span>&lt;<span class="type">String</span>, <span class="type">ArrayList</span>&lt;<span class="type">String</span>&gt;&gt; historial = <span class="keyword">new</span> <span class="type">HashMap</span>&lt;&gt;();
+
+        <span class="type">int</span> opcion;
+
+        <span class="keyword">do</span> {
+            System.out.println(<span class="string">"\n=== MICHI CAF&Eacute; - LEALTAD ==="</span>);
+            System.out.println(<span class="string">"1. Registrar compra"</span>);
+            System.out.println(<span class="string">"2. Consultar puntos de un cliente"</span>);
+            System.out.println(<span class="string">"3. Ver historial de un cliente"</span>);
+            System.out.println(<span class="string">"4. Ver todos los clientes"</span>);
+            System.out.println(<span class="string">"0. Salir"</span>);
+            System.out.print(<span class="string">"Opci&oacute;n: "</span>);
+            opcion = teclado.nextInt();
+            teclado.nextLine();  <span class="comment">// Limpiar el salto de l&iacute;nea</span>
+
+            <span class="keyword">if</span> (opcion == <span class="number">1</span>) {
+                <span class="comment">// Registrar compra</span>
+                System.out.print(<span class="string">"Nombre del cliente: "</span>);
+                <span class="type">String</span> nombre = teclado.nextLine();
+
+                System.out.print(<span class="string">"Bebida comprada: "</span>);
+                <span class="type">String</span> bebida = teclado.nextLine();
+
+                <span class="comment">// Verificar que la bebida existe en la carta</span>
+                <span class="keyword">if</span> (!carta.containsKey(bebida)) {
+                    System.out.println(<span class="string">"  Esa bebida no est&aacute; en la carta."</span>);
+                } <span class="keyword">else</span> {
+                    <span class="comment">// Calcular puntos ganados (1 punto por cada $10)</span>
+                    <span class="type">int</span> puntosGanados = (<span class="type">int</span>) (carta.get(bebida) / <span class="number">10</span>);
+
+                    <span class="comment">// Actualizar puntos del cliente</span>
+                    <span class="type">int</span> puntosActuales = puntos.getOrDefault(nombre, <span class="number">0</span>);
+                    puntos.put(nombre, puntosActuales + puntosGanados);
+
+                    <span class="comment">// Agregar al historial</span>
+                    <span class="keyword">if</span> (!historial.containsKey(nombre)) {
+                        historial.put(nombre, <span class="keyword">new</span> <span class="type">ArrayList</span>&lt;&gt;());
+                    }
+                    historial.get(nombre).add(bebida);
+
+                    System.out.println(<span class="string">"  &iexcl;Registrado! "</span> + nombre + <span class="string">" gan&oacute; +"</span> + puntosGanados + <span class="string">" pts"</span>);
+                }
+
+            } <span class="keyword">else if</span> (opcion == <span class="number">2</span>) {
+                <span class="comment">// Consultar puntos</span>
+                System.out.print(<span class="string">"Nombre del cliente: "</span>);
+                <span class="type">String</span> nombre = teclado.nextLine();
+                <span class="type">int</span> pts = puntos.getOrDefault(nombre, <span class="number">0</span>);
+                System.out.println(<span class="string">"  "</span> + nombre + <span class="string">" tiene "</span> + pts + <span class="string">" puntos"</span>);
+
+            } <span class="keyword">else if</span> (opcion == <span class="number">3</span>) {
+                <span class="comment">// Ver historial</span>
+                System.out.print(<span class="string">"Nombre del cliente: "</span>);
+                <span class="type">String</span> nombre = teclado.nextLine();
+                <span class="keyword">if</span> (historial.containsKey(nombre)) {
+                    System.out.println(<span class="string">"  Compras de "</span> + nombre + <span class="string">": "</span> + historial.get(nombre));
+                } <span class="keyword">else</span> {
+                    System.out.println(<span class="string">"  No hay compras registradas para "</span> + nombre);
+                }
+
+            } <span class="keyword">else if</span> (opcion == <span class="number">4</span>) {
+                <span class="comment">// Ver todos</span>
+                <span class="keyword">if</span> (puntos.isEmpty()) {
+                    System.out.println(<span class="string">"  No hay clientes registrados."</span>);
+                } <span class="keyword">else</span> {
+                    System.out.println(<span class="string">"  === CLIENTES ==="</span>);
+                    <span class="keyword">for</span> (<span class="type">String</span> nombre : puntos.keySet()) {
+                        System.out.println(<span class="string">"  "</span> + nombre + <span class="string">": "</span> + puntos.get(nombre) + <span class="string">" pts"</span>);
+                    }
+                }
+            }
+
+        } <span class="keyword">while</span> (opcion != <span class="number">0</span>);
+
+        System.out.println(<span class="string">"\n&iexcl;Hasta pronto! &#128049;"</span>);
+        teclado.close();
+    }
+}</code></pre>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- MINI QUIZ -->
+        <!-- ============================================ -->
+        <h2>&#128221; Mini Quiz - Unidad 9</h2>
+        <p>Comprueba tu comprensi&oacute;n antes de avanzar.</p>
+
+        <div id="quiz9" class="quiz-mini">
+            <div class="question" data-correct="c">
+                <h4><span class="q-number">1</span>&iquest;C&oacute;mo se almacenan los datos en un HashMap?</h4>
+                <label><input type="radio" name="u9q1" value="a"> En posiciones num&eacute;ricas (0, 1, 2...)</label>
+                <label><input type="radio" name="u9q1" value="b"> En orden alfab&eacute;tico</label>
+                <label><input type="radio" name="u9q1" value="c"> En pares de clave &rarr; valor</label>
+                <div class="feedback"></div>
+            </div>
+
+            <div class="question" data-correct="a">
+                <h4><span class="q-number">2</span>&iquest;Qu&eacute; pasa si haces <code>.put("Latte", 60.0)</code> y la clave "Latte" ya exist&iacute;a con valor 55.0?</h4>
+                <label><input type="radio" name="u9q2" value="a"> El valor se reemplaza: ahora "Latte" vale 60.0</label>
+                <label><input type="radio" name="u9q2" value="b"> Se crea una segunda entrada "Latte" con valor 60.0</label>
+                <label><input type="radio" name="u9q2" value="c"> Java lanza un error porque la clave ya existe</label>
+                <div class="feedback"></div>
+            </div>
+
+            <div class="question" data-correct="b">
+                <h4><span class="q-number">3</span>&iquest;Qu&eacute; devuelve <code>.get("T&eacute;")</code> si la clave "T&eacute;" NO existe en el HashMap?</h4>
+                <label><input type="radio" name="u9q3" value="a"> Un String vac&iacute;o ""</label>
+                <label><input type="radio" name="u9q3" value="b"> <code>null</code> (nada, no existe)</label>
+                <label><input type="radio" name="u9q3" value="c"> El valor 0</label>
+                <div class="feedback"></div>
+            </div>
+
+            <div class="question" data-correct="c">
+                <h4><span class="q-number">4</span>&iquest;Qu&eacute; m&eacute;todo usas para recorrer todas las claves de un HashMap?</h4>
+                <label><input type="radio" name="u9q4" value="a"> <code>.toArray()</code></label>
+                <label><input type="radio" name="u9q4" value="b"> <code>.getAll()</code></label>
+                <label><input type="radio" name="u9q4" value="c"> <code>.keySet()</code></label>
+                <div class="feedback"></div>
+            </div>
+
+            <div style="text-align: center; margin: 1.5rem 0;">
+                <button onclick="checkMiniQuiz('quiz9')" style="padding: 0.7rem 1.5rem; background: #e65100; color: white; border: none; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer;">&#128203; Ver Resultados</button>
+                <button onclick="resetMiniQuiz('quiz9')" style="padding: 0.7rem 1.5rem; background: #616161; color: white; border: none; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; margin-left: 0.5rem;">&#128260; Reintentar</button>
+            </div>
+            <div class="mini-quiz-result" id="quiz9-result" style="display:none; text-align:center; padding:1rem; background:#fff3e0; border-radius:8px; font-weight:600; margin-bottom:1rem;"></div>
+        </div>
+
+        <!-- Navegación -->
+        <div class="page-nav">
+            <a href="unidad8.html">&larr; Unidad 8: ArrayList</a>
+            <a href="unidad10.html">Unidad 10: Excepciones &rarr;</a>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <p>Unidad 9 &mdash; HashMap: Diccionarios de Datos | <a href="index.html">Volver al &iacute;ndice</a></p>
+    </footer>
+
+    <script>
+    function checkMiniQuiz(quizId) {
+        const container = document.getElementById(quizId);
+        const questions = container.querySelectorAll('.question');
+        let correct = 0;
+        const total = questions.length;
+
+        questions.forEach((q, i) => {
+            const correctAnswer = q.dataset.correct;
+            const name = q.querySelector('input[type="radio"]').name;
+            const selected = document.querySelector(`input[name="${name}"]:checked`);
+            const feedback = q.querySelector('.feedback');
+
+            q.style.borderLeft = '';
+            feedback.style.display = 'none';
+
+            if (selected && selected.value === correctAnswer) {
+                correct++;
+                q.style.borderLeft = '4px solid #2e7d32';
+                feedback.textContent = '\u2713 \u00a1Correcto!';
+                feedback.style.display = 'block';
+                feedback.style.color = '#1b5e20';
+                feedback.style.background = '#e8f5e9';
+                feedback.style.padding = '0.5rem 1rem';
+                feedback.style.borderRadius = '6px';
+                feedback.style.marginTop = '0.5rem';
+            } else {
+                q.style.borderLeft = '4px solid #c62828';
+                feedback.textContent = '\u2717 Incorrecto. Revisa el tema arriba.';
+                feedback.style.display = 'block';
+                feedback.style.color = '#b71c1c';
+                feedback.style.background = '#ffebee';
+                feedback.style.padding = '0.5rem 1rem';
+                feedback.style.borderRadius = '6px';
+                feedback.style.marginTop = '0.5rem';
+            }
+        });
+
+        const resultEl = document.getElementById(quizId + '-result');
+        resultEl.style.display = 'block';
+        resultEl.textContent = `Resultado: ${correct} de ${total} correctas`;
+        if (correct === total) {
+            resultEl.style.background = '#e8f5e9';
+            resultEl.textContent += ' \uD83C\uDF89 \u00a1Perfecto!';
+        } else if (correct >= total / 2) {
+            resultEl.style.background = '#fff3e0';
+            resultEl.textContent += ' \uD83D\uDC4D \u00a1Buen intento!';
+        } else {
+            resultEl.style.background = '#fffde7';
+            resultEl.textContent += ' \uD83D\uDCD6 Repasa el material e intenta de nuevo.';
+        }
+    }
+
+    function resetMiniQuiz(quizId) {
+        const container = document.getElementById(quizId);
+        container.querySelectorAll('input[type="radio"]').forEach(r => r.checked = false);
+        container.querySelectorAll('.question').forEach(q => {
+            q.style.borderLeft = '';
+            q.querySelector('.feedback').style.display = 'none';
+        });
+        document.getElementById(quizId + '-result').style.display = 'none';
+    }
+    </script>
+    <script src="nav.js"></script>
+</body>
+</html>

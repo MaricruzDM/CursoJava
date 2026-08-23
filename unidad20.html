@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unidad 20 - Fechas y Tiempo | Java desde Cero</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="main-nav"></div>
+
+    <main class="main-content">
+        <span class="level-badge">Nivel 3: Avanzado</span>
+        <h1>Unidad 20: Fechas y Tiempo (LocalDate, LocalDateTime)</h1>
+
+        <div class="toc">
+            <h4>&#128203; Contenido de esta unidad</h4>
+            <ol>
+                <li><a href="#por-que">&iquest;Por qu&eacute; manejar fechas es importante?</a></li>
+                <li><a href="#localdate">LocalDate: fechas sin hora</a></li>
+                <li><a href="#localtime">LocalTime: horas sin fecha</a></li>
+                <li><a href="#localdatetime">LocalDateTime: fecha + hora</a></li>
+                <li><a href="#operaciones">Sumar, restar y comparar fechas</a></li>
+                <li><a href="#formato">Formatear fechas (DateTimeFormatter)</a></li>
+                <li><a href="#period">Calcular diferencias (Period y Duration)</a></li>
+                <li><a href="#ejercicio">Ejercicio integrador</a></li>
+            </ol>
+        </div>
+
+        <p>Casi todo programa real necesita manejar fechas: cu&aacute;ndo se hizo un pedido, la fecha de nacimiento de un cliente, cu&aacute;ntos d&iacute;as faltan para una promoci&oacute;n. Java tiene un conjunto de clases modernas (desde Java 8) para trabajar con fechas de forma clara y segura: <code>LocalDate</code>, <code>LocalTime</code> y <code>LocalDateTime</code>.</p>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 1: POR QUÉ -->
+        <!-- ============================================ -->
+        <h2 id="por-que">20.1 &iquest;Por Qu&eacute; Manejar Fechas es Importante?</h2>
+
+        <div class="concept-box">
+            <h4>&#128196; Las clases modernas de fecha</h4>
+            <p>Java tiene tres clases principales para fechas, todas en el paquete <code>java.time</code>:</p>
+            <table>
+                <thead>
+                    <tr><th>Clase</th><th>Qu&eacute; representa</th><th>Ejemplo</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td><code>LocalDate</code></td><td>Solo fecha (a&ntilde;o-mes-d&iacute;a)</td><td>2026-08-19</td></tr>
+                    <tr><td><code>LocalTime</code></td><td>Solo hora (hora:minuto:segundo)</td><td>14:30:00</td></tr>
+                    <tr><td><code>LocalDateTime</code></td><td>Fecha + hora juntas</td><td>2026-08-19T14:30:00</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="warning-box">
+            <h4>&#9888;&#65039; Nota hist&oacute;rica: evita Date y Calendar</h4>
+            <p>Si buscas en internet, encontrar&aacute;s c&oacute;digo viejo con las clases <code>Date</code> y <code>Calendar</code>. Eran confusas y propensas a errores (por ejemplo, los meses empezaban en 0). <strong>Desde Java 8 se usan las clases <code>java.time</code></strong> que aprender&aacute;s aqu&iacute;. Son m&aacute;s claras y las que ver&aacute;s en proyectos modernos.</p>
+        </div>
+
+        <div class="analogy-box">
+            <h4>&#128049; Analog&iacute;a</h4>
+            <p>Piensa en el Michi Caf&eacute;:</p>
+            <ul>
+                <li><strong>LocalDate:</strong> "El pedido es para el 19 de agosto" (solo importa el d&iacute;a)</li>
+                <li><strong>LocalTime:</strong> "Abrimos a las 8:00 y cerramos a las 21:00" (solo la hora)</li>
+                <li><strong>LocalDateTime:</strong> "El pedido se recibi&oacute; el 19 de agosto a las 14:30" (fecha Y hora exactas)</li>
+            </ul>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 2: LOCALDATE -->
+        <!-- ============================================ -->
+        <h2 id="localdate">20.2 LocalDate: Fechas sin Hora</h2>
+
+        <div class="concept-box">
+            <h4>&#128196; Crear y obtener fechas</h4>
+<pre><code><span class="keyword">import</span> java.time.LocalDate;
+
+<span class="comment">// La fecha de hoy (autom&aacute;ticamente)</span>
+<span class="type">LocalDate</span> hoy = LocalDate.now();
+System.out.println(hoy);  <span class="comment">// 2026-08-19 (la fecha actual)</span>
+
+<span class="comment">// Una fecha espec&iacute;fica (a&ntilde;o, mes, d&iacute;a)</span>
+<span class="type">LocalDate</span> navidad = LocalDate.of(<span class="number">2026</span>, <span class="number">12</span>, <span class="number">25</span>);
+System.out.println(navidad);  <span class="comment">// 2026-12-25</span></code></pre>
+            <p><strong>Nota importante:</strong> A diferencia de las clases antiguas, aqu&iacute; el mes se escribe normal (12 = diciembre, no 11). Mucho m&aacute;s intuitivo.</p>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; Obtener partes de una fecha</h4>
+<pre><code><span class="type">LocalDate</span> fecha = LocalDate.of(<span class="number">2026</span>, <span class="number">8</span>, <span class="number">19</span>);
+
+System.out.println(<span class="string">"A&ntilde;o: "</span> + fecha.getYear());          <span class="comment">// 2026</span>
+System.out.println(<span class="string">"Mes: "</span> + fecha.getMonthValue());       <span class="comment">// 8</span>
+System.out.println(<span class="string">"D&iacute;a: "</span> + fecha.getDayOfMonth());       <span class="comment">// 19</span>
+System.out.println(<span class="string">"D&iacute;a de la semana: "</span> + fecha.getDayOfWeek());  <span class="comment">// WEDNESDAY</span>
+System.out.println(<span class="string">"D&iacute;a del a&ntilde;o: "</span> + fecha.getDayOfYear());  <span class="comment">// 231</span></code></pre>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 3: LOCALTIME -->
+        <!-- ============================================ -->
+        <h2 id="localtime">20.3 LocalTime: Horas sin Fecha</h2>
+
+        <div class="example-box">
+            <h4>&#9989; Trabajar con horas</h4>
+<pre><code><span class="keyword">import</span> java.time.LocalTime;
+
+<span class="comment">// La hora actual</span>
+<span class="type">LocalTime</span> ahora = LocalTime.now();
+System.out.println(ahora);  <span class="comment">// 14:30:15.123 (hora actual)</span>
+
+<span class="comment">// Una hora espec&iacute;fica (hora, minuto)</span>
+<span class="type">LocalTime</span> apertura = LocalTime.of(<span class="number">8</span>, <span class="number">0</span>);    <span class="comment">// 08:00</span>
+<span class="type">LocalTime</span> cierre = LocalTime.of(<span class="number">21</span>, <span class="number">30</span>);    <span class="comment">// 21:30</span>
+
+System.out.println(<span class="string">"Abre: "</span> + apertura);
+System.out.println(<span class="string">"Cierra: "</span> + cierre);
+
+<span class="comment">// Obtener partes</span>
+System.out.println(<span class="string">"Hora: "</span> + cierre.getHour());     <span class="comment">// 21</span>
+System.out.println(<span class="string">"Minuto: "</span> + cierre.getMinute()); <span class="comment">// 30</span></code></pre>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 4: LOCALDATETIME -->
+        <!-- ============================================ -->
+        <h2 id="localdatetime">20.4 LocalDateTime: Fecha + Hora</h2>
+
+        <div class="concept-box">
+            <h4>&#128196; Combinar fecha y hora</h4>
+            <p><code>LocalDateTime</code> junta ambos: la fecha completa y la hora exacta. Es lo que m&aacute;s usar&aacute;s para registrar "cu&aacute;ndo ocurri&oacute; algo".</p>
+<pre><code><span class="keyword">import</span> java.time.LocalDateTime;
+
+<span class="comment">// Momento actual (fecha + hora)</span>
+<span class="type">LocalDateTime</span> ahora = LocalDateTime.now();
+System.out.println(ahora);  <span class="comment">// 2026-08-19T14:30:15</span>
+
+<span class="comment">// Momento espec&iacute;fico (a&ntilde;o, mes, d&iacute;a, hora, minuto)</span>
+<span class="type">LocalDateTime</span> pedido = LocalDateTime.of(<span class="number">2026</span>, <span class="number">8</span>, <span class="number">19</span>, <span class="number">14</span>, <span class="number">30</span>);
+System.out.println(pedido);  <span class="comment">// 2026-08-19T14:30</span></code></pre>
+            <p>La <code>T</code> en medio separa la fecha de la hora (es el formato est&aacute;ndar ISO). En la siguiente secci&oacute;n aprender&aacute;s a mostrarlo m&aacute;s bonito.</p>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; Registrar la hora de un pedido</h4>
+<pre><code><span class="keyword">import</span> java.time.LocalDateTime;
+
+<span class="keyword">public class</span> <span class="type">RegistroPedido</span> {
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) {
+        <span class="comment">// Al crear el pedido, guardamos el momento exacto</span>
+        <span class="type">LocalDateTime</span> momentoPedido = LocalDateTime.now();
+
+        System.out.println(<span class="string">"=== PEDIDO REGISTRADO ==="</span>);
+        System.out.println(<span class="string">"Bebida: Latte"</span>);
+        System.out.println(<span class="string">"Fecha: "</span> + momentoPedido.getDayOfMonth()
+            + <span class="string">"/"</span> + momentoPedido.getMonthValue()
+            + <span class="string">"/"</span> + momentoPedido.getYear());
+        System.out.println(<span class="string">"Hora: "</span> + momentoPedido.getHour()
+            + <span class="string">":"</span> + momentoPedido.getMinute());
+    }
+}</code></pre>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 5: OPERACIONES -->
+        <!-- ============================================ -->
+        <h2 id="operaciones">20.5 Sumar, Restar y Comparar Fechas</h2>
+
+        <div class="concept-box">
+            <h4>&#128196; M&eacute;todos para modificar fechas</h4>
+            <p>Las fechas son <strong>inmutables</strong> (como los Strings, Unidad 12): los m&eacute;todos NO modifican la fecha original, devuelven una <strong>nueva</strong>. Siempre guarda el resultado.</p>
+            <table>
+                <thead>
+                    <tr><th>M&eacute;todo</th><th>Qu&eacute; hace</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td><code>.plusDays(n)</code></td><td>Suma n d&iacute;as</td></tr>
+                    <tr><td><code>.plusWeeks(n)</code> / <code>.plusMonths(n)</code> / <code>.plusYears(n)</code></td><td>Suma semanas/meses/a&ntilde;os</td></tr>
+                    <tr><td><code>.minusDays(n)</code></td><td>Resta n d&iacute;as</td></tr>
+                    <tr><td><code>.isBefore(otra)</code></td><td>&iquest;Es antes que otra fecha?</td></tr>
+                    <tr><td><code>.isAfter(otra)</code></td><td>&iquest;Es despu&eacute;s que otra fecha?</td></tr>
+                    <tr><td><code>.isEqual(otra)</code></td><td>&iquest;Es la misma fecha?</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; Calcular fecha de vencimiento de una promoci&oacute;n</h4>
+<pre><code><span class="keyword">import</span> java.time.LocalDate;
+
+<span class="type">LocalDate</span> hoy = LocalDate.of(<span class="number">2026</span>, <span class="number">8</span>, <span class="number">19</span>);
+
+<span class="comment">// La promoci&oacute;n dura 7 d&iacute;as</span>
+<span class="type">LocalDate</span> vencimiento = hoy.plusDays(<span class="number">7</span>);
+System.out.println(<span class="string">"Promoci&oacute;n v&aacute;lida hasta: "</span> + vencimiento);  <span class="comment">// 2026-08-26</span>
+
+<span class="comment">// La membres&iacute;a vence en 1 a&ntilde;o</span>
+<span class="type">LocalDate</span> membresiaVence = hoy.plusYears(<span class="number">1</span>);
+System.out.println(<span class="string">"Membres&iacute;a vence: "</span> + membresiaVence);  <span class="comment">// 2027-08-19</span>
+
+<span class="comment">// &iquest;Ya venci&oacute; la promoci&oacute;n?</span>
+<span class="type">LocalDate</span> fechaConsulta = LocalDate.of(<span class="number">2026</span>, <span class="number">8</span>, <span class="number">28</span>);
+<span class="keyword">if</span> (fechaConsulta.isAfter(vencimiento)) {
+    System.out.println(<span class="string">"La promoci&oacute;n ya venci&oacute;"</span>);
+} <span class="keyword">else</span> {
+    System.out.println(<span class="string">"La promoci&oacute;n sigue activa"</span>);
+}</code></pre>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 6: FORMATO -->
+        <!-- ============================================ -->
+        <h2 id="formato">20.6 Formatear Fechas (DateTimeFormatter)</h2>
+
+        <div class="concept-box">
+            <h4>&#128196; &iquest;Qu&eacute; es DateTimeFormatter?</h4>
+            <p>El formato por defecto (<code>2026-08-19T14:30</code>) no es amigable para mostrar a un usuario. <code>DateTimeFormatter</code> permite mostrar la fecha en el formato que quieras: "19/08/2026", "19 de agosto", "14:30 hrs", etc.</p>
+<pre><code><span class="keyword">import</span> java.time.LocalDateTime;
+<span class="keyword">import</span> java.time.format.DateTimeFormatter;
+
+<span class="type">LocalDateTime</span> ahora = LocalDateTime.of(<span class="number">2026</span>, <span class="number">8</span>, <span class="number">19</span>, <span class="number">14</span>, <span class="number">30</span>);
+
+<span class="comment">// Definir el formato deseado con un patr&oacute;n</span>
+<span class="type">DateTimeFormatter</span> formato = DateTimeFormatter.ofPattern(<span class="string">"dd/MM/yyyy HH:mm"</span>);
+
+<span class="comment">// Aplicar el formato</span>
+<span class="type">String</span> fechaFormateada = ahora.format(formato);
+System.out.println(fechaFormateada);  <span class="comment">// 19/08/2026 14:30</span></code></pre>
+        </div>
+
+        <div class="info-box">
+            <h4>&#128161; Patrones de formato comunes</h4>
+            <table>
+                <thead>
+                    <tr><th>Patr&oacute;n</th><th>Significado</th><th>Ejemplo</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td><code>dd</code></td><td>D&iacute;a (2 d&iacute;gitos)</td><td>19</td></tr>
+                    <tr><td><code>MM</code></td><td>Mes (2 d&iacute;gitos)</td><td>08</td></tr>
+                    <tr><td><code>yyyy</code></td><td>A&ntilde;o (4 d&iacute;gitos)</td><td>2026</td></tr>
+                    <tr><td><code>HH</code></td><td>Hora (24h)</td><td>14</td></tr>
+                    <tr><td><code>mm</code></td><td>Minutos</td><td>30</td></tr>
+                    <tr><td><code>ss</code></td><td>Segundos</td><td>15</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; Diferentes formatos de la misma fecha</h4>
+<pre><code><span class="type">LocalDateTime</span> pedido = LocalDateTime.of(<span class="number">2026</span>, <span class="number">8</span>, <span class="number">19</span>, <span class="number">14</span>, <span class="number">30</span>);
+
+<span class="type">DateTimeFormatter</span> f1 = DateTimeFormatter.ofPattern(<span class="string">"dd/MM/yyyy"</span>);
+<span class="type">DateTimeFormatter</span> f2 = DateTimeFormatter.ofPattern(<span class="string">"HH:mm"</span>);
+<span class="type">DateTimeFormatter</span> f3 = DateTimeFormatter.ofPattern(<span class="string">"dd 'de' MMMM 'de' yyyy"</span>);
+
+System.out.println(pedido.format(f1));  <span class="comment">// 19/08/2026</span>
+System.out.println(pedido.format(f2));  <span class="comment">// 14:30</span>
+System.out.println(pedido.format(f3));  <span class="comment">// 19 de August de 2026</span></code></pre>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; Convertir texto a fecha (parsear)</h4>
+<pre><code><span class="comment">// El proceso inverso: de String a LocalDate</span>
+<span class="type">DateTimeFormatter</span> formato = DateTimeFormatter.ofPattern(<span class="string">"dd/MM/yyyy"</span>);
+
+<span class="type">String</span> textoFecha = <span class="string">"25/12/2026"</span>;
+<span class="type">LocalDate</span> fecha = LocalDate.parse(textoFecha, formato);
+
+System.out.println(<span class="string">"A&ntilde;o extra&iacute;do: "</span> + fecha.getYear());  <span class="comment">// 2026</span></code></pre>
+            <p>Esto es &uacute;til cuando lees fechas desde un archivo (Unidad 19) o de la entrada del usuario.</p>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 7: PERIOD Y DURATION -->
+        <!-- ============================================ -->
+        <h2 id="period">20.7 Calcular Diferencias (Period y Duration)</h2>
+
+        <div class="concept-box">
+            <h4>&#128196; Period (para fechas) y Duration (para horas)</h4>
+            <ul>
+                <li><code>Period</code> &mdash; Diferencia entre <strong>fechas</strong> (a&ntilde;os, meses, d&iacute;as)</li>
+                <li><code>Duration</code> &mdash; Diferencia entre <strong>tiempos</strong> (horas, minutos, segundos)</li>
+            </ul>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; Period: cu&aacute;ntos d&iacute;as entre dos fechas</h4>
+<pre><code><span class="keyword">import</span> java.time.LocalDate;
+<span class="keyword">import</span> java.time.Period;
+<span class="keyword">import</span> java.time.temporal.ChronoUnit;
+
+<span class="type">LocalDate</span> inicio = LocalDate.of(<span class="number">2026</span>, <span class="number">8</span>, <span class="number">1</span>);
+<span class="type">LocalDate</span> fin = LocalDate.of(<span class="number">2026</span>, <span class="number">8</span>, <span class="number">19</span>);
+
+<span class="comment">// Diferencia detallada (a&ntilde;os, meses, d&iacute;as)</span>
+<span class="type">Period</span> periodo = Period.between(inicio, fin);
+System.out.println(<span class="string">"Diferencia: "</span> + periodo.getDays() + <span class="string">" d&iacute;as"</span>);  <span class="comment">// 18 d&iacute;as</span>
+
+<span class="comment">// Total de d&iacute;as (m&aacute;s directo con ChronoUnit)</span>
+<span class="type">long</span> totalDias = ChronoUnit.DAYS.between(inicio, fin);
+System.out.println(<span class="string">"Total d&iacute;as: "</span> + totalDias);  <span class="comment">// 18</span>
+
+<span class="comment">// Ejemplo pr&aacute;ctico: edad de un cliente</span>
+<span class="type">LocalDate</span> nacimiento = LocalDate.of(<span class="number">1998</span>, <span class="number">5</span>, <span class="number">15</span>);
+<span class="type">LocalDate</span> hoy = LocalDate.of(<span class="number">2026</span>, <span class="number">8</span>, <span class="number">19</span>);
+<span class="type">Period</span> edad = Period.between(nacimiento, hoy);
+System.out.println(<span class="string">"Edad: "</span> + edad.getYears() + <span class="string">" a&ntilde;os"</span>);  <span class="comment">// 28 a&ntilde;os</span></code></pre>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; Duration: cu&aacute;nto tiempo entre dos horas</h4>
+<pre><code><span class="keyword">import</span> java.time.LocalTime;
+<span class="keyword">import</span> java.time.Duration;
+
+<span class="type">LocalTime</span> apertura = LocalTime.of(<span class="number">8</span>, <span class="number">0</span>);
+<span class="type">LocalTime</span> cierre = LocalTime.of(<span class="number">21</span>, <span class="number">30</span>);
+
+<span class="type">Duration</span> jornada = Duration.between(apertura, cierre);
+System.out.println(<span class="string">"Horas abiertas: "</span> + jornada.toHours());       <span class="comment">// 13</span>
+System.out.println(<span class="string">"Minutos totales: "</span> + jornada.toMinutes());   <span class="comment">// 810</span></code></pre>
+        </div>
+
+        <div class="info-box">
+            <h4>&#128161; ChronoUnit: la forma m&aacute;s directa</h4>
+            <p>Para obtener un total simple (solo d&iacute;as, solo horas), <code>ChronoUnit</code> es lo m&aacute;s claro:</p>
+<pre><code><span class="keyword">import</span> java.time.temporal.ChronoUnit;
+
+ChronoUnit.DAYS.between(fecha1, fecha2)    <span class="comment">// Total de d&iacute;as</span>
+ChronoUnit.MONTHS.between(fecha1, fecha2)  <span class="comment">// Total de meses</span>
+ChronoUnit.HOURS.between(hora1, hora2)     <span class="comment">// Total de horas</span></code></pre>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 8: EJERCICIO INTEGRADOR -->
+        <!-- ============================================ -->
+        <h2 id="ejercicio">20.8 Ejercicio Integrador</h2>
+
+        <div class="example-box">
+            <h4>&#127919; Programa: Sistema de reservas del Michi Caf&eacute;</h4>
+<pre><code><span class="keyword">import</span> java.time.LocalDate;
+<span class="keyword">import</span> java.time.LocalDateTime;
+<span class="keyword">import</span> java.time.format.DateTimeFormatter;
+<span class="keyword">import</span> java.time.temporal.ChronoUnit;
+<span class="keyword">import</span> java.util.ArrayList;
+
+<span class="keyword">public class</span> <span class="type">SistemaReservas</span> {
+
+    <span class="keyword">static class</span> <span class="type">Reserva</span> {
+        <span class="type">String</span> cliente;
+        <span class="type">LocalDateTime</span> fechaHora;
+        <span class="type">int</span> personas;
+
+        <span class="type">Reserva</span>(<span class="type">String</span> cliente, <span class="type">LocalDateTime</span> fechaHora, <span class="type">int</span> personas) {
+            <span class="keyword">this</span>.cliente = cliente;
+            <span class="keyword">this</span>.fechaHora = fechaHora;
+            <span class="keyword">this</span>.personas = personas;
+        }
+    }
+
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) {
+        <span class="type">DateTimeFormatter</span> formato = DateTimeFormatter.ofPattern(<span class="string">"dd/MM/yyyy HH:mm"</span>);
+        <span class="type">LocalDate</span> hoy = LocalDate.of(<span class="number">2026</span>, <span class="number">8</span>, <span class="number">19</span>);
+
+        <span class="type">ArrayList</span>&lt;<span class="type">Reserva</span>&gt; reservas = <span class="keyword">new</span> <span class="type">ArrayList</span>&lt;&gt;();
+        reservas.add(<span class="keyword">new</span> <span class="type">Reserva</span>(<span class="string">"Daniel"</span>, LocalDateTime.of(<span class="number">2026</span>, <span class="number">8</span>, <span class="number">20</span>, <span class="number">15</span>, <span class="number">0</span>), <span class="number">2</span>));
+        reservas.add(<span class="keyword">new</span> <span class="type">Reserva</span>(<span class="string">"Sof&iacute;a"</span>, LocalDateTime.of(<span class="number">2026</span>, <span class="number">8</span>, <span class="number">19</span>, <span class="number">18</span>, <span class="number">30</span>), <span class="number">4</span>));
+        reservas.add(<span class="keyword">new</span> <span class="type">Reserva</span>(<span class="string">"Carlos"</span>, LocalDateTime.of(<span class="number">2026</span>, <span class="number">8</span>, <span class="number">25</span>, <span class="number">12</span>, <span class="number">0</span>), <span class="number">6</span>));
+
+        System.out.println(<span class="string">"=== RESERVAS MICHI CAF&Eacute; ===\n"</span>);
+
+        <span class="keyword">for</span> (<span class="type">Reserva</span> r : reservas) {
+            <span class="comment">// Calcular cu&aacute;ntos d&iacute;as faltan</span>
+            <span class="type">long</span> diasFaltan = ChronoUnit.DAYS.between(hoy, r.fechaHora.toLocalDate());
+
+            <span class="type">String</span> cuando;
+            <span class="keyword">if</span> (diasFaltan == <span class="number">0</span>) {
+                cuando = <span class="string">"&#128293; HOY"</span>;
+            } <span class="keyword">else if</span> (diasFaltan == <span class="number">1</span>) {
+                cuando = <span class="string">"Ma&ntilde;ana"</span>;
+            } <span class="keyword">else if</span> (diasFaltan &gt; <span class="number">0</span>) {
+                cuando = <span class="string">"En "</span> + diasFaltan + <span class="string">" d&iacute;as"</span>;
+            } <span class="keyword">else</span> {
+                cuando = <span class="string">"(pasada)"</span>;
+            }
+
+            System.out.println(<span class="string">"Cliente: "</span> + r.cliente);
+            System.out.println(<span class="string">"  Fecha: "</span> + r.fechaHora.format(formato));
+            System.out.println(<span class="string">"  Personas: "</span> + r.personas);
+            System.out.println(<span class="string">"  Cu&aacute;ndo: "</span> + cuando);
+            System.out.println();
+        }
+
+        <span class="comment">// Contar reservas de hoy usando la fecha</span>
+        <span class="type">long</span> reservasHoy = reservas.stream()
+            .filter(r -&gt; r.fechaHora.toLocalDate().isEqual(hoy))
+            .count();
+        System.out.println(<span class="string">"Reservas para hoy: "</span> + reservasHoy);
+    }
+}</code></pre>
+            <p><strong>Salida:</strong></p>
+<pre><code>=== RESERVAS MICHI CAF&Eacute; ===
+
+Cliente: Daniel
+  Fecha: 20/08/2026 15:00
+  Personas: 2
+  Cu&aacute;ndo: Ma&ntilde;ana
+
+Cliente: Sof&iacute;a
+  Fecha: 19/08/2026 18:30
+  Personas: 4
+  Cu&aacute;ndo: &#128293; HOY
+
+Cliente: Carlos
+  Fecha: 25/08/2026 12:00
+  Personas: 6
+  Cu&aacute;ndo: En 6 d&iacute;as
+
+Reservas para hoy: 1</code></pre>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- MINI QUIZ -->
+        <!-- ============================================ -->
+        <h2>&#128221; Mini Quiz - Unidad 20</h2>
+        <p>Comprueba tu comprensi&oacute;n antes de avanzar.</p>
+
+        <div id="quiz20" class="quiz-mini">
+            <div class="question" data-correct="b">
+                <h4><span class="q-number">1</span>&iquest;Qu&eacute; clase usas para representar solo una fecha (sin hora)?</h4>
+                <label><input type="radio" name="u20q1" value="a"> <code>LocalTime</code></label>
+                <label><input type="radio" name="u20q1" value="b"> <code>LocalDate</code></label>
+                <label><input type="radio" name="u20q1" value="c"> <code>LocalDateTime</code></label>
+                <div class="feedback"></div>
+            </div>
+
+            <div class="question" data-correct="c">
+                <h4><span class="q-number">2</span>&iquest;C&oacute;mo obtienes la fecha de hoy?</h4>
+                <label><input type="radio" name="u20q2" value="a"> <code>LocalDate.today()</code></label>
+                <label><input type="radio" name="u20q2" value="b"> <code>new LocalDate()</code></label>
+                <label><input type="radio" name="u20q2" value="c"> <code>LocalDate.now()</code></label>
+                <div class="feedback"></div>
+            </div>
+
+            <div class="question" data-correct="a">
+                <h4><span class="q-number">3</span>&iquest;Para qu&eacute; sirve <code>DateTimeFormatter</code>?</h4>
+                <label><input type="radio" name="u20q3" value="a"> Para mostrar una fecha en el formato que quieras (ej: dd/MM/yyyy) y para convertir texto a fecha</label>
+                <label><input type="radio" name="u20q3" value="b"> Para sumar d&iacute;as a una fecha</label>
+                <label><input type="radio" name="u20q3" value="c"> Para comparar dos fechas</label>
+                <div class="feedback"></div>
+            </div>
+
+            <div class="question" data-correct="b">
+                <h4><span class="q-number">4</span>&iquest;Qu&eacute; usas para calcular cu&aacute;ntos d&iacute;as hay entre dos fechas?</h4>
+                <label><input type="radio" name="u20q4" value="a"> <code>fecha1 - fecha2</code></label>
+                <label><input type="radio" name="u20q4" value="b"> <code>ChronoUnit.DAYS.between(fecha1, fecha2)</code></label>
+                <label><input type="radio" name="u20q4" value="c"> <code>fecha1.count(fecha2)</code></label>
+                <div class="feedback"></div>
+            </div>
+
+            <div style="text-align: center; margin: 1.5rem 0;">
+                <button onclick="checkMiniQuiz('quiz20')" style="padding: 0.7rem 1.5rem; background: #e65100; color: white; border: none; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer;">&#128203; Ver Resultados</button>
+                <button onclick="resetMiniQuiz('quiz20')" style="padding: 0.7rem 1.5rem; background: #616161; color: white; border: none; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; margin-left: 0.5rem;">&#128260; Reintentar</button>
+            </div>
+            <div class="mini-quiz-result" id="quiz20-result" style="display:none; text-align:center; padding:1rem; background:#fff3e0; border-radius:8px; font-weight:600; margin-bottom:1rem;"></div>
+        </div>
+
+        <!-- Navegación -->
+        <div class="page-nav">
+            <a href="unidad19.html">&larr; Unidad 19: Archivos (I/O)</a>
+            <a href="unidad21.html">Unidad 21: Proyecto Avanzado &rarr;</a>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <p>Unidad 20 &mdash; Fechas y Tiempo | <a href="index.html">Volver al &iacute;ndice</a></p>
+    </footer>
+
+    <script>
+    function checkMiniQuiz(quizId) {
+        const container = document.getElementById(quizId);
+        const questions = container.querySelectorAll('.question');
+        let correct = 0;
+        const total = questions.length;
+        questions.forEach((q) => {
+            const correctAnswer = q.dataset.correct;
+            const name = q.querySelector('input[type="radio"]').name;
+            const selected = document.querySelector(`input[name="${name}"]:checked`);
+            const feedback = q.querySelector('.feedback');
+            q.style.borderLeft = '';
+            feedback.style.display = 'none';
+            if (selected && selected.value === correctAnswer) {
+                correct++;
+                q.style.borderLeft = '4px solid #2e7d32';
+                feedback.textContent = '\u2713 \u00a1Correcto!';
+                feedback.style.display = 'block';
+                feedback.style.color = '#1b5e20';
+                feedback.style.background = '#e8f5e9';
+                feedback.style.padding = '0.5rem 1rem';
+                feedback.style.borderRadius = '6px';
+                feedback.style.marginTop = '0.5rem';
+            } else {
+                q.style.borderLeft = '4px solid #c62828';
+                feedback.textContent = '\u2717 Incorrecto. Revisa el tema arriba.';
+                feedback.style.display = 'block';
+                feedback.style.color = '#b71c1c';
+                feedback.style.background = '#ffebee';
+                feedback.style.padding = '0.5rem 1rem';
+                feedback.style.borderRadius = '6px';
+                feedback.style.marginTop = '0.5rem';
+            }
+        });
+        const resultEl = document.getElementById(quizId + '-result');
+        resultEl.style.display = 'block';
+        resultEl.textContent = `Resultado: ${correct} de ${total} correctas`;
+        if (correct === total) { resultEl.style.background = '#e8f5e9'; resultEl.textContent += ' \uD83C\uDF89 \u00a1Perfecto!'; }
+        else if (correct >= total / 2) { resultEl.style.background = '#fff3e0'; resultEl.textContent += ' \uD83D\uDC4D \u00a1Buen intento!'; }
+        else { resultEl.style.background = '#fffde7'; resultEl.textContent += ' \uD83D\uDCD6 Repasa el material e intenta de nuevo.'; }
+    }
+    function resetMiniQuiz(quizId) {
+        const container = document.getElementById(quizId);
+        container.querySelectorAll('input[type="radio"]').forEach(r => r.checked = false);
+        container.querySelectorAll('.question').forEach(q => { q.style.borderLeft = ''; q.querySelector('.feedback').style.display = 'none'; });
+        document.getElementById(quizId + '-result').style.display = 'none';
+    }
+    </script>
+    <script src="nav.js"></script>
+</body>
+</html>

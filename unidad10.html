@@ -1,0 +1,749 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unidad 10 - Excepciones | Java desde Cero</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="main-nav"></div>
+
+    <main class="main-content">
+        <span class="level-badge">Nivel 2: Intermedio</span>
+        <h1>Unidad 10: Excepciones &mdash; Manejar Errores sin que el Programa Explote</h1>
+
+        <div class="toc">
+            <h4>&#128203; Contenido de esta unidad</h4>
+            <ol>
+                <li><a href="#problema">El problema: errores que detienen tu programa</a></li>
+                <li><a href="#que-es">&iquest;Qu&eacute; es una excepci&oacute;n?</a></li>
+                <li><a href="#try-catch">try y catch: atrapar errores</a></li>
+                <li><a href="#tipos">Tipos comunes de excepciones</a></li>
+                <li><a href="#multiples">Atrapar m&uacute;ltiples excepciones</a></li>
+                <li><a href="#finally">finally: c&oacute;digo que siempre se ejecuta</a></li>
+                <li><a href="#throw">throw: lanzar tus propias excepciones</a></li>
+                <li><a href="#buenas-practicas">Buenas pr&aacute;cticas</a></li>
+                <li><a href="#ejercicio">Ejercicio integrador</a></li>
+            </ol>
+        </div>
+
+        <p>Hasta ahora, cuando algo sale mal en tu programa (dividir entre cero, acceder a una posici&oacute;n que no existe, el usuario escribe texto donde esperas un n&uacute;mero), Java se detiene con un mensaje de error rojo y el programa muere. En esta unidad aprender&aacute;s a <strong>anticipar esos errores</strong> y manejarlos sin que el programa se detenga.</p>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 1: EL PROBLEMA -->
+        <!-- ============================================ -->
+        <h2 id="problema">10.1 El Problema: Errores que Detienen tu Programa</h2>
+
+        <div class="example-box">
+            <h4>&#9989; Un programa que explota</h4>
+<pre><code><span class="keyword">import</span> java.util.Scanner;
+
+<span class="keyword">public class</span> <span class="type">ProgramaFragil</span> {
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) {
+        <span class="type">Scanner</span> teclado = <span class="keyword">new</span> <span class="type">Scanner</span>(System.in);
+
+        System.out.print(<span class="string">"&iquest;Cu&aacute;ntas bebidas pediste? "</span>);
+        <span class="type">int</span> cantidad = teclado.nextInt();  <span class="comment">// Si el usuario escribe "tres" en vez de 3...</span>
+
+        System.out.println(<span class="string">"Pediste "</span> + cantidad + <span class="string">" bebidas"</span>);
+        teclado.close();
+    }
+}</code></pre>
+            <p><strong>Si el usuario escribe "tres" en vez de 3:</strong></p>
+<pre><code>&iquest;Cu&aacute;ntas bebidas pediste? tres
+Exception in thread "main" java.util.InputMismatchException
+    at java.base/java.util.Scanner.throwFor(Scanner.java:943)
+    at java.base/java.util.Scanner.next(Scanner.java:1598)
+    ...
+<span class="comment">// El programa MUERE aqu&iacute;. Nada m&aacute;s se ejecuta.</span></code></pre>
+        </div>
+
+        <p>En un programa real (como el sistema del Michi Caf&eacute;), no puedes permitir que se detenga porque un cliente escribi&oacute; mal algo. Necesitas <strong>atrapar el error</strong>, mostrar un mensaje amigable, y continuar funcionando.</p>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 2: ¿QUÉ ES UNA EXCEPCIÓN? -->
+        <!-- ============================================ -->
+        <h2 id="que-es">10.2 &iquest;Qu&eacute; es una Excepci&oacute;n?</h2>
+
+        <div class="concept-box">
+            <h4>&#128196; Definici&oacute;n</h4>
+            <p>Una <strong>excepci&oacute;n</strong> es un evento inesperado que ocurre <strong>durante la ejecuci&oacute;n</strong> del programa y que interrumpe el flujo normal. No es un error de escritura (esos los detecta el compilador antes de ejecutar), sino algo que pasa <em>mientras el programa corre</em>: el usuario ingresa datos inv&aacute;lidos, un archivo no existe, intentas dividir entre cero, etc.</p>
+            <p>Cuando Java encuentra una excepci&oacute;n, crea un objeto que describe el error y lo <strong>"lanza"</strong> (throw). Si nadie lo <strong>"atrapa"</strong> (catch), el programa se detiene.</p>
+        </div>
+
+        <div class="analogy-box">
+            <h4>&#128049; Analog&iacute;a: El mesero y los problemas</h4>
+            <p>Imagina que el mesero del Michi Caf&eacute; est&aacute; tomando un pedido y ocurre un problema:</p>
+            <ul>
+                <li><strong>Sin manejo de excepciones:</strong> El mesero se queda paralizado, tira la libreta y se va del caf&eacute;. Los dem&aacute;s clientes se quedan sin atender. (El programa muere).</li>
+                <li><strong>Con manejo de excepciones:</strong> El mesero dice "Disculpa, esa bebida no existe, &iquest;puedes elegir otra?" y sigue trabajando. (El programa contin&uacute;a).</li>
+            </ul>
+            <p><code>try/catch</code> es como darle al mesero un <strong>manual de qu&eacute; hacer cuando algo sale mal</strong>, para que no se paralice.</p>
+        </div>
+
+        <div class="diagram">
+            <h4>Flujo de una excepci&oacute;n</h4>
+            <div class="diagram-row">
+                <div class="diagram-box secondary">Ocurre un error &rarr; Java "lanza" una excepci&oacute;n</div>
+            </div>
+            <div class="diagram-row">
+                <div class="diagram-box accent">&iquest;Hay try/catch? S&Iacute; &rarr; Se ejecuta el catch (el programa sigue)</div>
+                <div class="diagram-box">&iquest;Hay try/catch? NO &rarr; El programa muere</div>
+            </div>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 3: TRY Y CATCH -->
+        <!-- ============================================ -->
+        <h2 id="try-catch">10.3 try y catch: Atrapar Errores</h2>
+
+        <div class="concept-box">
+            <h4>&#128196; Sintaxis</h4>
+<pre><code><span class="keyword">try</span> {
+    <span class="comment">// C&oacute;digo que PODR&Iacute;A fallar</span>
+    <span class="comment">// (la parte "arriesgada")</span>
+} <span class="keyword">catch</span> (<span class="type">TipoDeExcepcion</span> nombreVariable) {
+    <span class="comment">// C&oacute;digo que se ejecuta SI ocurre el error</span>
+    <span class="comment">// (el plan B)</span>
+}</code></pre>
+            <p>C&oacute;mo funciona paso a paso:</p>
+            <ol>
+                <li>Java intenta ejecutar el c&oacute;digo dentro de <code>try</code>.</li>
+                <li><strong>Si todo sale bien:</strong> el bloque <code>catch</code> se ignora completamente y el programa sigue despu&eacute;s.</li>
+                <li><strong>Si ocurre un error:</strong> Java salta inmediatamente al bloque <code>catch</code>, ejecuta ese c&oacute;digo, y luego contin&uacute;a con lo que venga despu&eacute;s.</li>
+            </ol>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; Programa robusto: manejar entrada inv&aacute;lida</h4>
+<pre><code><span class="keyword">import</span> java.util.Scanner;
+<span class="keyword">import</span> java.util.InputMismatchException;
+
+<span class="keyword">public class</span> <span class="type">ProgramaRobusto</span> {
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) {
+        <span class="type">Scanner</span> teclado = <span class="keyword">new</span> <span class="type">Scanner</span>(System.in);
+
+        System.out.print(<span class="string">"&iquest;Cu&aacute;ntas bebidas pediste? "</span>);
+
+        <span class="keyword">try</span> {
+            <span class="type">int</span> cantidad = teclado.nextInt();
+            System.out.println(<span class="string">"Pediste "</span> + cantidad + <span class="string">" bebidas"</span>);
+        } <span class="keyword">catch</span> (<span class="type">InputMismatchException</span> e) {
+            System.out.println(<span class="string">"Error: debes escribir un n&uacute;mero, no texto."</span>);
+        }
+
+        <span class="comment">// Este c&oacute;digo se ejecuta SIN IMPORTAR si hubo error o no</span>
+        System.out.println(<span class="string">"El programa sigue funcionando &#128049;"</span>);
+        teclado.close();
+    }
+}</code></pre>
+            <p><strong>Ejecuci&oacute;n con error:</strong></p>
+<pre><code>&iquest;Cu&aacute;ntas bebidas pediste? tres
+Error: debes escribir un n&uacute;mero, no texto.
+El programa sigue funcionando &#128049;</code></pre>
+            <p><strong>Ejecuci&oacute;n sin error:</strong></p>
+<pre><code>&iquest;Cu&aacute;ntas bebidas pediste? 3
+Pediste 3 bebidas
+El programa sigue funcionando &#128049;</code></pre>
+        </div>
+
+        <div class="info-box">
+            <h4>&#128161; &iquest;Qu&eacute; es la <code>e</code> en <code>catch (InputMismatchException e)</code>?</h4>
+            <p>La <code>e</code> es una variable que contiene informaci&oacute;n sobre el error que ocurri&oacute;. Puedes llamarla como quieras (la convenci&oacute;n es <code>e</code> o <code>ex</code>). Tiene m&eacute;todos &uacute;tiles:</p>
+            <ul>
+                <li><code>e.getMessage()</code> &mdash; Descripci&oacute;n breve del error</li>
+                <li><code>e.toString()</code> &mdash; Tipo + descripci&oacute;n</li>
+                <li><code>e.printStackTrace()</code> &mdash; Muestra todo el rastro del error (para depuraci&oacute;n)</li>
+            </ul>
+        </div>
+
+        <h3>Ejemplo: Divisi&oacute;n entre cero</h3>
+
+        <div class="example-box">
+            <h4>&#9989; Atrapar ArithmeticException</h4>
+<pre><code><span class="keyword">import</span> java.util.Scanner;
+
+<span class="keyword">public class</span> <span class="type">DivisionSegura</span> {
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) {
+        <span class="type">Scanner</span> teclado = <span class="keyword">new</span> <span class="type">Scanner</span>(System.in);
+
+        System.out.print(<span class="string">"Total de la cuenta: $"</span>);
+        <span class="type">int</span> total = teclado.nextInt();
+
+        System.out.print(<span class="string">"N&uacute;mero de personas para dividir: "</span>);
+        <span class="type">int</span> personas = teclado.nextInt();
+
+        <span class="keyword">try</span> {
+            <span class="type">int</span> porPersona = total / personas;
+            System.out.println(<span class="string">"Cada uno paga: $"</span> + porPersona);
+        } <span class="keyword">catch</span> (<span class="type">ArithmeticException</span> e) {
+            System.out.println(<span class="string">"Error: no puedes dividir entre 0 personas."</span>);
+            System.out.println(<span class="string">"Detalle: "</span> + e.getMessage());
+        }
+
+        teclado.close();
+    }
+}</code></pre>
+            <p><strong>Ejecuci&oacute;n con 0 personas:</strong></p>
+<pre><code>Total de la cuenta: $200
+N&uacute;mero de personas para dividir: 0
+Error: no puedes dividir entre 0 personas.
+Detalle: / by zero</code></pre>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 4: TIPOS COMUNES -->
+        <!-- ============================================ -->
+        <h2 id="tipos">10.4 Tipos Comunes de Excepciones</h2>
+
+        <p>Java tiene muchos tipos de excepciones. Cada tipo describe un <strong>problema espec&iacute;fico</strong>. Aqu&iacute; los que ver&aacute;s con m&aacute;s frecuencia:</p>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Excepci&oacute;n</th>
+                    <th>&iquest;Cu&aacute;ndo ocurre?</th>
+                    <th>Ejemplo</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><code>ArithmeticException</code></td>
+                    <td>Divisi&oacute;n entre cero</td>
+                    <td><code>10 / 0</code></td>
+                </tr>
+                <tr>
+                    <td><code>NullPointerException</code></td>
+                    <td>Intentas usar un objeto que es <code>null</code> (no existe)</td>
+                    <td><code>String s = null; s.length();</code></td>
+                </tr>
+                <tr>
+                    <td><code>ArrayIndexOutOfBoundsException</code></td>
+                    <td>Accedes a una posici&oacute;n que no existe en un array</td>
+                    <td><code>arr[10]</code> en un array de 5</td>
+                </tr>
+                <tr>
+                    <td><code>IndexOutOfBoundsException</code></td>
+                    <td>Posici&oacute;n inv&aacute;lida en un ArrayList</td>
+                    <td><code>lista.get(99)</code> en una lista de 3</td>
+                </tr>
+                <tr>
+                    <td><code>InputMismatchException</code></td>
+                    <td>El usuario escribe un tipo de dato incorrecto en Scanner</td>
+                    <td>Escribir "hola" cuando se espera un n&uacute;mero</td>
+                </tr>
+                <tr>
+                    <td><code>NumberFormatException</code></td>
+                    <td>Intentas convertir texto a n&uacute;mero y el texto no es un n&uacute;mero</td>
+                    <td><code>Integer.parseInt("abc")</code></td>
+                </tr>
+                <tr>
+                    <td><code>StringIndexOutOfBoundsException</code></td>
+                    <td>Accedes a un car&aacute;cter fuera del rango de un String</td>
+                    <td><code>"Hola".charAt(10)</code></td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="info-box">
+            <h4>&#128161; &iquest;C&oacute;mo s&eacute; qu&eacute; excepci&oacute;n atrapar?</h4>
+            <p>Cuando tu programa explota sin try/catch, Java te muestra el <strong>nombre de la excepci&oacute;n</strong> en el mensaje de error. Ese es el tipo que debes poner en el catch. Por ejemplo, si ves <code>java.util.InputMismatchException</code>, usas <code>catch (InputMismatchException e)</code>.</p>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; NullPointerException: el error m&aacute;s com&uacute;n en Java</h4>
+<pre><code><span class="keyword">import</span> java.util.HashMap;
+
+<span class="keyword">public class</span> <span class="type">EjemploNull</span> {
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) {
+        <span class="type">HashMap</span>&lt;<span class="type">String</span>, <span class="type">Double</span>&gt; precios = <span class="keyword">new</span> <span class="type">HashMap</span>&lt;&gt;();
+        precios.put(<span class="string">"Latte"</span>, <span class="number">55.0</span>);
+
+        <span class="comment">// "Mocha" no existe, .get() devuelve null</span>
+        <span class="type">Double</span> precioMocha = precios.get(<span class="string">"Mocha"</span>);  <span class="comment">// null</span>
+
+        <span class="keyword">try</span> {
+            <span class="comment">// Intentar sumar con un null &rarr; NullPointerException</span>
+            <span class="type">double</span> total = precioMocha + <span class="number">10</span>;
+            System.out.println(<span class="string">"Total: "</span> + total);
+        } <span class="keyword">catch</span> (<span class="type">NullPointerException</span> e) {
+            System.out.println(<span class="string">"Error: la bebida no existe en la carta."</span>);
+            System.out.println(<span class="string">"Usa containsKey() para verificar antes."</span>);
+        }
+    }
+}</code></pre>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 5: MÚLTIPLES CATCH -->
+        <!-- ============================================ -->
+        <h2 id="multiples">10.5 Atrapar M&uacute;ltiples Excepciones</h2>
+
+        <div class="concept-box">
+            <h4>&#128196; Sintaxis: varios catch para un solo try</h4>
+            <p>Un mismo bloque de c&oacute;digo puede fallar por <strong>diferentes razones</strong>. Puedes poner varios <code>catch</code> para manejar cada tipo de error de forma diferente:</p>
+<pre><code><span class="keyword">try</span> {
+    <span class="comment">// C&oacute;digo que puede fallar de varias formas</span>
+} <span class="keyword">catch</span> (<span class="type">InputMismatchException</span> e) {
+    <span class="comment">// Si el usuario escribi&oacute; mal</span>
+} <span class="keyword">catch</span> (<span class="type">ArithmeticException</span> e) {
+    <span class="comment">// Si intent&oacute; dividir entre cero</span>
+} <span class="keyword">catch</span> (<span class="type">Exception</span> e) {
+    <span class="comment">// Cualquier otro error no previsto</span>
+}</code></pre>
+        </div>
+
+        <div class="analogy-box">
+            <h4>&#128049; Analog&iacute;a</h4>
+            <p>Es como el manual del mesero con secciones para cada tipo de problema:</p>
+            <ul>
+                <li><em>"Si el cliente pide algo que no est&aacute; en la carta..."</em> &rarr; sugerir alternativas</li>
+                <li><em>"Si la caja no tiene cambio..."</em> &rarr; pedir al cliente monto exacto</li>
+                <li><em>"Si ocurre cualquier otro problema..."</em> &rarr; llamar al gerente</li>
+            </ul>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; Programa con m&uacute;ltiples catch</h4>
+<pre><code><span class="keyword">import</span> java.util.Scanner;
+<span class="keyword">import</span> java.util.InputMismatchException;
+<span class="keyword">import</span> java.util.ArrayList;
+
+<span class="keyword">public class</span> <span class="type">MultiCatch</span> {
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) {
+        <span class="type">Scanner</span> teclado = <span class="keyword">new</span> <span class="type">Scanner</span>(System.in);
+        <span class="type">ArrayList</span>&lt;<span class="type">String</span>&gt; menu = <span class="keyword">new</span> <span class="type">ArrayList</span>&lt;&gt;();
+        menu.add(<span class="string">"Espresso"</span>);
+        menu.add(<span class="string">"Latte"</span>);
+        menu.add(<span class="string">"Mocha"</span>);
+
+        <span class="keyword">try</span> {
+            System.out.print(<span class="string">"Elige posici&oacute;n de bebida (0-2): "</span>);
+            <span class="type">int</span> pos = teclado.nextInt();  <span class="comment">// Puede fallar: InputMismatchException</span>
+
+            <span class="type">String</span> bebida = menu.get(pos);  <span class="comment">// Puede fallar: IndexOutOfBoundsException</span>
+            System.out.println(<span class="string">"Elegiste: "</span> + bebida);
+
+        } <span class="keyword">catch</span> (<span class="type">InputMismatchException</span> e) {
+            System.out.println(<span class="string">"Error: escribe un n&uacute;mero, no texto."</span>);
+        } <span class="keyword">catch</span> (<span class="type">IndexOutOfBoundsException</span> e) {
+            System.out.println(<span class="string">"Error: esa posici&oacute;n no existe. Elige entre 0 y "</span> + (menu.size() - <span class="number">1</span>));
+        }
+
+        System.out.println(<span class="string">"Programa finalizado correctamente."</span>);
+        teclado.close();
+    }
+}</code></pre>
+        </div>
+
+        <div class="warning-box">
+            <h4>&#9888;&#65039; <code>Exception</code>: la red de seguridad general</h4>
+            <p><code>Exception</code> es la clase padre de todas las excepciones. Si pones <code>catch (Exception e)</code>, atrapa <strong>cualquier error</strong>. Es &uacute;til como &uacute;ltimo catch (red de seguridad), pero no lo uses como &uacute;nico catch porque pierdes informaci&oacute;n sobre qu&eacute; fall&oacute; espec&iacute;ficamente.</p>
+<pre><code><span class="keyword">try</span> {
+    <span class="comment">// ...</span>
+} <span class="keyword">catch</span> (<span class="type">InputMismatchException</span> e) {
+    <span class="comment">// Espec&iacute;fico primero</span>
+} <span class="keyword">catch</span> (<span class="type">Exception</span> e) {
+    <span class="comment">// General al final (atrapa cualquier otro error)</span>
+    System.out.println(<span class="string">"Error inesperado: "</span> + e.getMessage());
+}</code></pre>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 6: FINALLY -->
+        <!-- ============================================ -->
+        <h2 id="finally">10.6 finally: C&oacute;digo que SIEMPRE se Ejecuta</h2>
+
+        <div class="concept-box">
+            <h4>&#128196; Definici&oacute;n</h4>
+            <p>El bloque <code>finally</code> se ejecuta <strong>siempre</strong>, sin importar si hubo error o no. Se usa para tareas de "limpieza" que deben hacerse pase lo que pase: cerrar archivos, cerrar conexiones, liberar recursos.</p>
+<pre><code><span class="keyword">try</span> {
+    <span class="comment">// Intenta algo</span>
+} <span class="keyword">catch</span> (<span class="type">Exception</span> e) {
+    <span class="comment">// Si falla</span>
+} <span class="keyword">finally</span> {
+    <span class="comment">// SIEMPRE se ejecuta (haya error o no)</span>
+}</code></pre>
+        </div>
+
+        <div class="analogy-box">
+            <h4>&#128049; Analog&iacute;a</h4>
+            <p><code>finally</code> es como la regla del Michi Caf&eacute;: <em>"Sin importar lo que pase con el pedido (se prepar&oacute; bien, se derram&oacute;, se cancel&oacute;), SIEMPRE se limpia la mesa al final."</em> La limpieza ocurre siempre.</p>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; Ejemplo con finally</h4>
+<pre><code><span class="keyword">import</span> java.util.Scanner;
+<span class="keyword">import</span> java.util.InputMismatchException;
+
+<span class="keyword">public class</span> <span class="type">EjemploFinally</span> {
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) {
+        <span class="type">Scanner</span> teclado = <span class="keyword">new</span> <span class="type">Scanner</span>(System.in);
+
+        <span class="keyword">try</span> {
+            System.out.print(<span class="string">"Ingresa tu edad: "</span>);
+            <span class="type">int</span> edad = teclado.nextInt();
+            System.out.println(<span class="string">"Tienes "</span> + edad + <span class="string">" a&ntilde;os"</span>);
+        } <span class="keyword">catch</span> (<span class="type">InputMismatchException</span> e) {
+            System.out.println(<span class="string">"Error: eso no es un n&uacute;mero."</span>);
+        } <span class="keyword">finally</span> {
+            System.out.println(<span class="string">"[finally] Cerrando el Scanner..."</span>);
+            teclado.close();
+            System.out.println(<span class="string">"[finally] Limpieza completada."</span>);
+        }
+
+        System.out.println(<span class="string">"Programa terminado."</span>);
+    }
+}</code></pre>
+            <p><strong>Con error:</strong></p>
+<pre><code>Ingresa tu edad: hola
+Error: eso no es un n&uacute;mero.
+[finally] Cerrando el Scanner...
+[finally] Limpieza completada.
+Programa terminado.</code></pre>
+            <p><strong>Sin error:</strong></p>
+<pre><code>Ingresa tu edad: 25
+Tienes 25 a&ntilde;os
+[finally] Cerrando el Scanner...
+[finally] Limpieza completada.
+Programa terminado.</code></pre>
+        </div>
+
+        <div class="info-box">
+            <h4>&#128161; &iquest;Cu&aacute;ndo usar finally?</h4>
+            <p>En la pr&aacute;ctica, <code>finally</code> se usa para:</p>
+            <ul>
+                <li>Cerrar archivos abiertos</li>
+                <li>Cerrar conexiones a bases de datos</li>
+                <li>Liberar recursos del sistema</li>
+            </ul>
+            <p>Para programas de consola simples (como los que hacemos ahora), no es estrictamente necesario. Pero es importante conocerlo porque lo ver&aacute;s mucho en proyectos profesionales.</p>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 7: THROW -->
+        <!-- ============================================ -->
+        <h2 id="throw">10.7 throw: Lanzar Tus Propias Excepciones</h2>
+
+        <div class="concept-box">
+            <h4>&#128196; Definici&oacute;n</h4>
+            <p>Hasta ahora Java lanza excepciones autom&aacute;ticamente (cuando divides entre cero, etc.). Pero t&uacute; tambi&eacute;n puedes <strong>lanzar excepciones a prop&oacute;sito</strong> cuando detectas una situaci&oacute;n inv&aacute;lida en tu propio c&oacute;digo. Para eso usas <code>throw</code>.</p>
+<pre><code><span class="keyword">throw new</span> <span class="type">TipoDeExcepcion</span>(<span class="string">"Mensaje que describe el problema"</span>);</code></pre>
+        </div>
+
+        <div class="analogy-box">
+            <h4>&#128049; Analog&iacute;a</h4>
+            <p>Es como cuando el barista del Michi Caf&eacute; recibe un pedido con cantidad negativa: <em>"&iexcl;No puedo preparar -3 bebidas! Esto est&aacute; mal."</em> &Eacute;l mismo <strong>levanta la mano</strong> (lanza la excepci&oacute;n) para avisar que algo no est&aacute; bien, en vez de intentar seguir con datos absurdos.</p>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; Validar datos en un m&eacute;todo con throw</h4>
+<pre><code><span class="keyword">public class</span> <span class="type">Validaciones</span> {
+
+    <span class="comment">// M&eacute;todo que valida antes de procesar</span>
+    <span class="keyword">public static double</span> <span class="method">calcularTotal</span>(<span class="type">double</span> precio, <span class="type">int</span> cantidad) {
+        <span class="keyword">if</span> (precio &lt; <span class="number">0</span>) {
+            <span class="keyword">throw new</span> <span class="type">IllegalArgumentException</span>(<span class="string">"El precio no puede ser negativo: $"</span> + precio);
+        }
+        <span class="keyword">if</span> (cantidad &lt;= <span class="number">0</span>) {
+            <span class="keyword">throw new</span> <span class="type">IllegalArgumentException</span>(<span class="string">"La cantidad debe ser mayor a 0, recib&iacute;: "</span> + cantidad);
+        }
+        <span class="keyword">return</span> precio * cantidad;
+    }
+
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) {
+        <span class="comment">// Caso normal</span>
+        <span class="keyword">try</span> {
+            <span class="type">double</span> total = calcularTotal(<span class="number">55.0</span>, <span class="number">3</span>);
+            System.out.println(<span class="string">"Total: $"</span> + total);  <span class="comment">// $165.0</span>
+        } <span class="keyword">catch</span> (<span class="type">IllegalArgumentException</span> e) {
+            System.out.println(<span class="string">"Error: "</span> + e.getMessage());
+        }
+
+        <span class="comment">// Caso con datos inv&aacute;lidos</span>
+        <span class="keyword">try</span> {
+            <span class="type">double</span> total = calcularTotal(<span class="number">55.0</span>, -<span class="number">2</span>);
+            System.out.println(<span class="string">"Total: $"</span> + total);
+        } <span class="keyword">catch</span> (<span class="type">IllegalArgumentException</span> e) {
+            System.out.println(<span class="string">"Error: "</span> + e.getMessage());
+        }
+    }
+}</code></pre>
+            <p><strong>Salida:</strong></p>
+<pre><code>Total: $165.0
+Error: La cantidad debe ser mayor a 0, recib&iacute;: -2</code></pre>
+        </div>
+
+        <div class="info-box">
+            <h4>&#128161; &iquest;Cu&aacute;ndo lanzar excepciones?</h4>
+            <p>Lanza excepciones cuando:</p>
+            <ul>
+                <li>Un m&eacute;todo recibe datos que no tienen sentido (precio negativo, cantidad cero)</li>
+                <li>Se viola una regla de negocio (m&aacute;s de 10 bebidas por pedido, cliente no registrado)</li>
+                <li>Una operaci&oacute;n no puede completarse y necesitas avisar a quien llam&oacute; al m&eacute;todo</li>
+            </ul>
+            <p>La excepci&oacute;n m&aacute;s com&uacute;n para datos inv&aacute;lidos es <code>IllegalArgumentException</code>: "el argumento que me pasaste no es v&aacute;lido".</p>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 8: BUENAS PRÁCTICAS -->
+        <!-- ============================================ -->
+        <h2 id="buenas-practicas">10.8 Buenas Pr&aacute;cticas</h2>
+
+        <div class="warning-box">
+            <h4>&#9888;&#65039; Lo que NO debes hacer</h4>
+            <table>
+                <thead>
+                    <tr><th>Mala pr&aacute;ctica</th><th>Por qu&eacute; es mala</th><th>Mejor alternativa</th></tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Catch vac&iacute;o (ignorar el error)</td>
+                        <td>El error ocurre pero nadie se entera. Bugs invisibles.</td>
+                        <td>Siempre muestra un mensaje o registra el error</td>
+                    </tr>
+                    <tr>
+                        <td>Atrapar <code>Exception</code> siempre</td>
+                        <td>No sabes qu&eacute; tipo de error ocurri&oacute; realmente</td>
+                        <td>Atrapa excepciones espec&iacute;ficas primero</td>
+                    </tr>
+                    <tr>
+                        <td>Usar excepciones para l&oacute;gica normal</td>
+                        <td>Son lentas y confusas para controlar flujo</td>
+                        <td>Usa <code>if</code> para validar antes (prevenir en vez de atrapar)</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="example-box">
+            <h4>&#10060; MAL: Catch vac&iacute;o</h4>
+<pre><code><span class="keyword">try</span> {
+    <span class="type">int</span> resultado = <span class="number">10</span> / <span class="number">0</span>;
+} <span class="keyword">catch</span> (<span class="type">ArithmeticException</span> e) {
+    <span class="comment">// No hacemos nada... el error se "traga" silenciosamente</span>
+    <span class="comment">// NUNCA hagas esto. Es un bug esperando a pasar.</span>
+}</code></pre>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; BIEN: Prevenir es mejor que atrapar</h4>
+<pre><code><span class="comment">// En vez de atrapar la excepci&oacute;n, PREVIENE el problema con un if</span>
+System.out.print(<span class="string">"Personas para dividir la cuenta: "</span>);
+<span class="type">int</span> personas = teclado.nextInt();
+
+<span class="keyword">if</span> (personas == <span class="number">0</span>) {
+    System.out.println(<span class="string">"No puedes dividir entre 0"</span>);
+} <span class="keyword">else</span> {
+    System.out.println(<span class="string">"Cada uno paga: $"</span> + (total / personas));
+}</code></pre>
+            <p>Si puedes evitar el error con una simple validaci&oacute;n (<code>if</code>), hazlo. Usa <code>try/catch</code> para cosas que <strong>no puedes predecir</strong> (entrada del usuario, archivos que no existen, conexiones de red).</p>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 9: EJERCICIO INTEGRADOR -->
+        <!-- ============================================ -->
+        <h2 id="ejercicio">10.9 Ejercicio Integrador</h2>
+
+        <div class="example-box">
+            <h4>&#127919; Programa completo: Caja registradora a prueba de errores</h4>
+            <p>Un sistema que no se rompe sin importar qu&eacute; escriba el usuario.</p>
+<pre><code><span class="keyword">import</span> java.util.Scanner;
+<span class="keyword">import</span> java.util.InputMismatchException;
+<span class="keyword">import</span> java.util.HashMap;
+
+<span class="keyword">public class</span> <span class="type">CajaSegura</span> {
+
+    <span class="comment">// M&eacute;todo que lee un entero de forma segura (repite hasta que sea v&aacute;lido)</span>
+    <span class="keyword">public static int</span> <span class="method">leerEntero</span>(<span class="type">Scanner</span> teclado, <span class="type">String</span> mensaje) {
+        <span class="keyword">while</span> (<span class="keyword">true</span>) {
+            <span class="keyword">try</span> {
+                System.out.print(mensaje);
+                <span class="type">int</span> valor = teclado.nextInt();
+                <span class="keyword">return</span> valor;  <span class="comment">// Si llega aqu&iacute;, no hubo error</span>
+            } <span class="keyword">catch</span> (<span class="type">InputMismatchException</span> e) {
+                System.out.println(<span class="string">"  &iexcl;Error! Escribe un n&uacute;mero entero."</span>);
+                teclado.nextLine();  <span class="comment">// Limpiar la entrada inv&aacute;lida</span>
+            }
+        }
+    }
+
+    <span class="comment">// M&eacute;todo que valida la cantidad</span>
+    <span class="keyword">public static int</span> <span class="method">leerCantidad</span>(<span class="type">Scanner</span> teclado, <span class="type">int</span> max) {
+        <span class="keyword">while</span> (<span class="keyword">true</span>) {
+            <span class="type">int</span> cantidad = leerEntero(teclado, <span class="string">"  Cantidad (1-"</span> + max + <span class="string">"): "</span>);
+            <span class="keyword">if</span> (cantidad &gt;= <span class="number">1</span> &amp;&amp; cantidad &lt;= max) {
+                <span class="keyword">return</span> cantidad;
+            }
+            System.out.println(<span class="string">"  Debe ser entre 1 y "</span> + max);
+        }
+    }
+
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) {
+        <span class="type">Scanner</span> teclado = <span class="keyword">new</span> <span class="type">Scanner</span>(System.in);
+
+        <span class="comment">// Carta de precios</span>
+        <span class="type">HashMap</span>&lt;<span class="type">Integer</span>, <span class="type">String</span>&gt; menuNombres = <span class="keyword">new</span> <span class="type">HashMap</span>&lt;&gt;();
+        <span class="type">HashMap</span>&lt;<span class="type">Integer</span>, <span class="type">Double</span>&gt; menuPrecios = <span class="keyword">new</span> <span class="type">HashMap</span>&lt;&gt;();
+
+        menuNombres.put(<span class="number">1</span>, <span class="string">"Espresso"</span>);   menuPrecios.put(<span class="number">1</span>, <span class="number">40.0</span>);
+        menuNombres.put(<span class="number">2</span>, <span class="string">"Latte"</span>);      menuPrecios.put(<span class="number">2</span>, <span class="number">55.0</span>);
+        menuNombres.put(<span class="number">3</span>, <span class="string">"Capuccino"</span>);  menuPrecios.put(<span class="number">3</span>, <span class="number">50.0</span>);
+        menuNombres.put(<span class="number">4</span>, <span class="string">"Mocha"</span>);      menuPrecios.put(<span class="number">4</span>, <span class="number">60.0</span>);
+
+        <span class="type">double</span> totalPedido = <span class="number">0</span>;
+        <span class="type">int</span> opcion;
+
+        <span class="keyword">do</span> {
+            System.out.println(<span class="string">"\n=== MICHI CAF&Eacute; ==="</span>);
+            <span class="keyword">for</span> (<span class="type">int</span> key : menuNombres.keySet()) {
+                System.out.println(key + <span class="string">". "</span> + menuNombres.get(key) + <span class="string">" - $"</span> + menuPrecios.get(key));
+            }
+            System.out.println(<span class="string">"0. Pagar y salir"</span>);
+
+            opcion = leerEntero(teclado, <span class="string">"Opci&oacute;n: "</span>);
+
+            <span class="keyword">if</span> (opcion &gt;= <span class="number">1</span> &amp;&amp; opcion &lt;= <span class="number">4</span>) {
+                <span class="type">int</span> cantidad = leerCantidad(teclado, <span class="number">10</span>);
+                <span class="type">double</span> subtotal = menuPrecios.get(opcion) * cantidad;
+                totalPedido += subtotal;
+                System.out.println(<span class="string">"  +"</span> + menuNombres.get(opcion) + <span class="string">" x"</span> + cantidad + <span class="string">" = $"</span> + subtotal);
+            } <span class="keyword">else if</span> (opcion != <span class="number">0</span>) {
+                System.out.println(<span class="string">"  Opci&oacute;n no v&aacute;lida. Elige 1-4 o 0 para salir."</span>);
+            }
+
+        } <span class="keyword">while</span> (opcion != <span class="number">0</span>);
+
+        System.out.println(<span class="string">"\n=== TOTAL: $"</span> + totalPedido + <span class="string">" ==="</span>);
+        System.out.println(<span class="string">"&iexcl;Gracias por tu compra! &#128049;"</span>);
+
+        teclado.close();
+    }
+}</code></pre>
+            <p><strong>Lo que hace especial a este programa:</strong> No importa si el usuario escribe "hola", "abc", n&uacute;meros negativos o cualquier cosa extra&ntilde;a. <strong>Nunca se rompe.</strong> Siempre pide de nuevo con un mensaje amigable.</p>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- MINI QUIZ -->
+        <!-- ============================================ -->
+        <h2>&#128221; Mini Quiz - Unidad 10</h2>
+        <p>Comprueba tu comprensi&oacute;n antes de avanzar.</p>
+
+        <div id="quiz10" class="quiz-mini">
+            <div class="question" data-correct="b">
+                <h4><span class="q-number">1</span>&iquest;Qu&eacute; pasa si ocurre una excepci&oacute;n y NO hay try/catch?</h4>
+                <label><input type="radio" name="u10q1" value="a"> Java la ignora y contin&uacute;a</label>
+                <label><input type="radio" name="u10q1" value="b"> El programa se detiene inmediatamente con un error</label>
+                <label><input type="radio" name="u10q1" value="c"> Java corrige el error autom&aacute;ticamente</label>
+                <div class="feedback"></div>
+            </div>
+
+            <div class="question" data-correct="c">
+                <h4><span class="q-number">2</span>&iquest;Qu&eacute; bloque se ejecuta SIEMPRE, haya error o no?</h4>
+                <label><input type="radio" name="u10q2" value="a"> <code>try</code></label>
+                <label><input type="radio" name="u10q2" value="b"> <code>catch</code></label>
+                <label><input type="radio" name="u10q2" value="c"> <code>finally</code></label>
+                <div class="feedback"></div>
+            </div>
+
+            <div class="question" data-correct="a">
+                <h4><span class="q-number">3</span>&iquest;Qu&eacute; hace <code>throw new IllegalArgumentException("...")</code>?</h4>
+                <label><input type="radio" name="u10q3" value="a"> T&uacute; lanzas una excepci&oacute;n a prop&oacute;sito para indicar que los datos son inv&aacute;lidos</label>
+                <label><input type="radio" name="u10q3" value="b"> Atrapa una excepci&oacute;n que ya fue lanzada</label>
+                <label><input type="radio" name="u10q3" value="c"> Ignora una excepci&oacute;n y contin&uacute;a</label>
+                <div class="feedback"></div>
+            </div>
+
+            <div class="question" data-correct="b">
+                <h4><span class="q-number">4</span>&iquest;Qu&eacute; excepci&oacute;n ocurre cuando intentas usar un objeto que es <code>null</code>?</h4>
+                <label><input type="radio" name="u10q4" value="a"> <code>ArithmeticException</code></label>
+                <label><input type="radio" name="u10q4" value="b"> <code>NullPointerException</code></label>
+                <label><input type="radio" name="u10q4" value="c"> <code>InputMismatchException</code></label>
+                <div class="feedback"></div>
+            </div>
+
+            <div style="text-align: center; margin: 1.5rem 0;">
+                <button onclick="checkMiniQuiz('quiz10')" style="padding: 0.7rem 1.5rem; background: #e65100; color: white; border: none; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer;">&#128203; Ver Resultados</button>
+                <button onclick="resetMiniQuiz('quiz10')" style="padding: 0.7rem 1.5rem; background: #616161; color: white; border: none; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; margin-left: 0.5rem;">&#128260; Reintentar</button>
+            </div>
+            <div class="mini-quiz-result" id="quiz10-result" style="display:none; text-align:center; padding:1rem; background:#fff3e0; border-radius:8px; font-weight:600; margin-bottom:1rem;"></div>
+        </div>
+
+        <!-- Navegación -->
+        <div class="page-nav">
+            <a href="unidad9.html">&larr; Unidad 9: HashMap</a>
+            <a href="unidad11.html">Unidad 11: Paquetes e Imports &rarr;</a>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <p>Unidad 10 &mdash; Excepciones | <a href="index.html">Volver al &iacute;ndice</a></p>
+    </footer>
+
+    <script>
+    function checkMiniQuiz(quizId) {
+        const container = document.getElementById(quizId);
+        const questions = container.querySelectorAll('.question');
+        let correct = 0;
+        const total = questions.length;
+
+        questions.forEach((q, i) => {
+            const correctAnswer = q.dataset.correct;
+            const name = q.querySelector('input[type="radio"]').name;
+            const selected = document.querySelector(`input[name="${name}"]:checked`);
+            const feedback = q.querySelector('.feedback');
+
+            q.style.borderLeft = '';
+            feedback.style.display = 'none';
+
+            if (selected && selected.value === correctAnswer) {
+                correct++;
+                q.style.borderLeft = '4px solid #2e7d32';
+                feedback.textContent = '\u2713 \u00a1Correcto!';
+                feedback.style.display = 'block';
+                feedback.style.color = '#1b5e20';
+                feedback.style.background = '#e8f5e9';
+                feedback.style.padding = '0.5rem 1rem';
+                feedback.style.borderRadius = '6px';
+                feedback.style.marginTop = '0.5rem';
+            } else {
+                q.style.borderLeft = '4px solid #c62828';
+                feedback.textContent = '\u2717 Incorrecto. Revisa el tema arriba.';
+                feedback.style.display = 'block';
+                feedback.style.color = '#b71c1c';
+                feedback.style.background = '#ffebee';
+                feedback.style.padding = '0.5rem 1rem';
+                feedback.style.borderRadius = '6px';
+                feedback.style.marginTop = '0.5rem';
+            }
+        });
+
+        const resultEl = document.getElementById(quizId + '-result');
+        resultEl.style.display = 'block';
+        resultEl.textContent = `Resultado: ${correct} de ${total} correctas`;
+        if (correct === total) {
+            resultEl.style.background = '#e8f5e9';
+            resultEl.textContent += ' \uD83C\uDF89 \u00a1Perfecto!';
+        } else if (correct >= total / 2) {
+            resultEl.style.background = '#fff3e0';
+            resultEl.textContent += ' \uD83D\uDC4D \u00a1Buen intento!';
+        } else {
+            resultEl.style.background = '#fffde7';
+            resultEl.textContent += ' \uD83D\uDCD6 Repasa el material e intenta de nuevo.';
+        }
+    }
+
+    function resetMiniQuiz(quizId) {
+        const container = document.getElementById(quizId);
+        container.querySelectorAll('input[type="radio"]').forEach(r => r.checked = false);
+        container.querySelectorAll('.question').forEach(q => {
+            q.style.borderLeft = '';
+            q.querySelector('.feedback').style.display = 'none';
+        });
+        document.getElementById(quizId + '-result').style.display = 'none';
+    }
+    </script>
+    <script src="nav.js"></script>
+</body>
+</html>

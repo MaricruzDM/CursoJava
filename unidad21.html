@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unidad 21 - Proyecto Avanzado | Java desde Cero</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="main-nav"></div>
+
+    <main class="main-content">
+        <span class="level-badge">Nivel 3: Avanzado</span>
+        <h1>Unidad 21: Proyecto Avanzado &mdash; Sistema de Reportes del Michi Caf&eacute;</h1>
+
+        <div class="toc">
+            <h4>&#128203; Contenido de esta unidad</h4>
+            <ol>
+                <li><a href="#objetivo">Objetivo del proyecto</a></li>
+                <li><a href="#estructura">Estructura y datos de entrada</a></li>
+                <li><a href="#modelo">Paso 1: El modelo (Venta)</a></li>
+                <li><a href="#lector">Paso 2: Leer ventas desde CSV</a></li>
+                <li><a href="#analizador">Paso 3: Analizar con Streams</a></li>
+                <li><a href="#reporte">Paso 4: Generar y exportar el reporte</a></li>
+                <li><a href="#main">Paso 5: Programa principal</a></li>
+                <li><a href="#resumen">Resumen: qu&eacute; practicaste</a></li>
+            </ol>
+        </div>
+
+        <p>Esta unidad es un <strong>proyecto guiado</strong> que integra <strong>todo el Nivel 3</strong>: lambdas, streams, Optional, generics, archivos (I/O) y fechas. Construir&aacute;s un sistema real de reportes que lee ventas desde un archivo, las procesa y genera un reporte. Si puedes seguir este proyecto, dominas Java moderno.</p>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 1: OBJETIVO -->
+        <!-- ============================================ -->
+        <h2 id="objetivo">21.1 Objetivo del Proyecto</h2>
+
+        <div class="concept-box">
+            <h4>&#128196; &iquest;Qu&eacute; vas a construir?</h4>
+            <p>Un <strong>sistema de reportes de ventas</strong> que:</p>
+            <ul>
+                <li>Lee las ventas del d&iacute;a desde un archivo CSV (Unidad 19)</li>
+                <li>Convierte cada l&iacute;nea en un objeto Venta con fecha (Unidad 20)</li>
+                <li>Procesa los datos con Streams: totales, promedios, filtros (Unidad 16)</li>
+                <li>Usa Optional para b&uacute;squedas seguras (Unidad 17)</li>
+                <li>Usa lambdas en todo el procesamiento (Unidad 15)</li>
+                <li>Genera un reporte formateado y lo exporta a un archivo (Unidad 19)</li>
+            </ul>
+        </div>
+
+        <div class="info-box">
+            <h4>&#128161; Conceptos del Nivel 3 que aplica</h4>
+            <table>
+                <thead><tr><th>Concepto (Unidad)</th><th>D&oacute;nde se usa</th></tr></thead>
+                <tbody>
+                    <tr><td>Lambdas (U15)</td><td>En todos los filter, map, sorted</td></tr>
+                    <tr><td>Streams (U16)</td><td>Procesar la lista de ventas</td></tr>
+                    <tr><td>Optional (U17)</td><td>Buscar la venta m&aacute;s alta</td></tr>
+                    <tr><td>Generics (U18)</td><td>List&lt;Venta&gt;, Map&lt;String, Double&gt;</td></tr>
+                    <tr><td>Archivos I/O (U19)</td><td>Leer CSV y exportar reporte</td></tr>
+                    <tr><td>Fechas (U20)</td><td>Fecha de cada venta y del reporte</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 2: ESTRUCTURA -->
+        <!-- ============================================ -->
+        <h2 id="estructura">21.2 Estructura y Datos de Entrada</h2>
+
+        <div class="example-box">
+            <h4>&#9989; Archivo de entrada: ventas.csv</h4>
+            <p>Crea este archivo en la ra&iacute;z del proyecto:</p>
+<pre><code>fecha,bebida,categoria,monto
+2026-08-19,Latte,caliente,55.0
+2026-08-19,Espresso,caliente,40.0
+2026-08-19,Frappe,fria,65.0
+2026-08-19,Mocha,caliente,60.0
+2026-08-19,Latte,caliente,55.0
+2026-08-19,Te Helado,fria,35.0
+2026-08-19,Americano,caliente,38.0
+2026-08-19,Frappe,fria,65.0
+2026-08-19,Mocha,caliente,60.0
+2026-08-19,Latte,caliente,55.0</code></pre>
+        </div>
+
+        <div class="example-box">
+            <h4>&#9989; Organizaci&oacute;n en paquetes (Unidad 11)</h4>
+<pre><code><span class="comment">src/</span>
+<span class="comment">&boxvr;&boxh;&boxh; modelo/</span>
+<span class="comment">&boxv;   &boxur;&boxh;&boxh; Venta.java</span>
+<span class="comment">&boxvr;&boxh;&boxh; servicio/</span>
+<span class="comment">&boxv;   &boxvr;&boxh;&boxh; LectorVentas.java   (lee el CSV)</span>
+<span class="comment">&boxv;   &boxvr;&boxh;&boxh; Analizador.java     (procesa con streams)</span>
+<span class="comment">&boxv;   &boxur;&boxh;&boxh; GeneradorReporte.java (exporta)</span>
+<span class="comment">&boxur;&boxh;&boxh; Main.java</span></code></pre>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 3: MODELO -->
+        <!-- ============================================ -->
+        <h2 id="modelo">21.3 Paso 1: El Modelo (Venta)</h2>
+
+        <div class="example-box">
+            <h4>&#9989; modelo/Venta.java</h4>
+<pre><code><span class="keyword">package</span> modelo;
+
+<span class="keyword">import</span> java.time.LocalDate;
+
+<span class="keyword">public class</span> <span class="type">Venta</span> {
+    <span class="keyword">private</span> <span class="type">LocalDate</span> fecha;
+    <span class="keyword">private</span> <span class="type">String</span> bebida;
+    <span class="keyword">private</span> <span class="type">String</span> categoria;
+    <span class="keyword">private</span> <span class="type">double</span> monto;
+
+    <span class="keyword">public</span> <span class="method">Venta</span>(<span class="type">LocalDate</span> fecha, <span class="type">String</span> bebida, <span class="type">String</span> categoria, <span class="type">double</span> monto) {
+        <span class="keyword">this</span>.fecha = fecha;
+        <span class="keyword">this</span>.bebida = bebida;
+        <span class="keyword">this</span>.categoria = categoria;
+        <span class="keyword">this</span>.monto = monto;
+    }
+
+    <span class="keyword">public</span> <span class="type">LocalDate</span> <span class="method">getFecha</span>() { <span class="keyword">return</span> fecha; }
+    <span class="keyword">public</span> <span class="type">String</span> <span class="method">getBebida</span>() { <span class="keyword">return</span> bebida; }
+    <span class="keyword">public</span> <span class="type">String</span> <span class="method">getCategoria</span>() { <span class="keyword">return</span> categoria; }
+    <span class="keyword">public double</span> <span class="method">getMonto</span>() { <span class="keyword">return</span> monto; }
+
+    <span class="keyword">public</span> <span class="type">String</span> <span class="method">toString</span>() {
+        <span class="keyword">return</span> String.format(<span class="string">"%s - %s ($%.2f)"</span>, fecha, bebida, monto);
+    }
+}</code></pre>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 4: LECTOR -->
+        <!-- ============================================ -->
+        <h2 id="lector">21.4 Paso 2: Leer Ventas desde CSV</h2>
+
+        <div class="example-box">
+            <h4>&#9989; servicio/LectorVentas.java</h4>
+<pre><code><span class="keyword">package</span> servicio;
+
+<span class="keyword">import</span> modelo.Venta;
+<span class="keyword">import</span> java.nio.file.Files;
+<span class="keyword">import</span> java.nio.file.Paths;
+<span class="keyword">import</span> java.time.LocalDate;
+<span class="keyword">import</span> java.util.ArrayList;
+<span class="keyword">import</span> java.util.List;
+<span class="keyword">import</span> java.io.IOException;
+
+<span class="keyword">public class</span> <span class="type">LectorVentas</span> {
+
+    <span class="keyword">public</span> <span class="type">List</span>&lt;<span class="type">Venta</span>&gt; <span class="method">leer</span>(<span class="type">String</span> archivo) {
+        <span class="type">List</span>&lt;<span class="type">Venta</span>&gt; ventas = <span class="keyword">new</span> <span class="type">ArrayList</span>&lt;&gt;();
+
+        <span class="keyword">try</span> {
+            <span class="type">List</span>&lt;<span class="type">String</span>&gt; lineas = Files.readAllLines(Paths.get(archivo));
+
+            <span class="comment">// Empezar en 1 para saltar el encabezado</span>
+            <span class="keyword">for</span> (<span class="type">int</span> i = <span class="number">1</span>; i &lt; lineas.size(); i++) {
+                <span class="type">String</span>[] c = lineas.get(i).split(<span class="string">","</span>);
+                <span class="keyword">if</span> (c.length == <span class="number">4</span>) {
+                    <span class="type">LocalDate</span> fecha = LocalDate.parse(c[<span class="number">0</span>].trim());  <span class="comment">// "2026-08-19" &rarr; LocalDate</span>
+                    <span class="type">String</span> bebida = c[<span class="number">1</span>].trim();
+                    <span class="type">String</span> categoria = c[<span class="number">2</span>].trim();
+                    <span class="type">double</span> monto = Double.parseDouble(c[<span class="number">3</span>].trim());
+                    ventas.add(<span class="keyword">new</span> <span class="type">Venta</span>(fecha, bebida, categoria, monto));
+                }
+            }
+            System.out.println(<span class="string">"Le&iacute;das "</span> + ventas.size() + <span class="string">" ventas desde "</span> + archivo);
+        } <span class="keyword">catch</span> (<span class="type">IOException</span> e) {
+            System.out.println(<span class="string">"Error al leer ventas: "</span> + e.getMessage());
+        }
+
+        <span class="keyword">return</span> ventas;
+    }
+}</code></pre>
+            <p><strong>Nota:</strong> <code>LocalDate.parse("2026-08-19")</code> funciona directo porque el formato del CSV coincide con el formato ISO por defecto de LocalDate (a&ntilde;o-mes-d&iacute;a).</p>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 5: ANALIZADOR -->
+        <!-- ============================================ -->
+        <h2 id="analizador">21.5 Paso 3: Analizar con Streams</h2>
+
+        <div class="example-box">
+            <h4>&#9989; servicio/Analizador.java</h4>
+<pre><code><span class="keyword">package</span> servicio;
+
+<span class="keyword">import</span> modelo.Venta;
+<span class="keyword">import</span> java.util.List;
+<span class="keyword">import</span> java.util.Map;
+<span class="keyword">import</span> java.util.Optional;
+<span class="keyword">import</span> java.util.stream.Collectors;
+
+<span class="keyword">public class</span> <span class="type">Analizador</span> {
+    <span class="keyword">private</span> <span class="type">List</span>&lt;<span class="type">Venta</span>&gt; ventas;
+
+    <span class="keyword">public</span> <span class="method">Analizador</span>(<span class="type">List</span>&lt;<span class="type">Venta</span>&gt; ventas) {
+        <span class="keyword">this</span>.ventas = ventas;
+    }
+
+    <span class="comment">// Total de ventas (suma de todos los montos) &mdash; Stream + reduce</span>
+    <span class="keyword">public double</span> <span class="method">totalVentas</span>() {
+        <span class="keyword">return</span> ventas.stream()
+            .map(Venta::getMonto)
+            .reduce(<span class="number">0.0</span>, Double::sum);
+    }
+
+    <span class="comment">// Promedio de venta</span>
+    <span class="keyword">public double</span> <span class="method">promedioVenta</span>() {
+        <span class="keyword">return</span> ventas.isEmpty() ? <span class="number">0</span> : totalVentas() / ventas.size();
+    }
+
+    <span class="comment">// Cantidad de ventas por categor&iacute;a &mdash; Stream + groupingBy</span>
+    <span class="keyword">public</span> <span class="type">Map</span>&lt;<span class="type">String</span>, <span class="type">Long</span>&gt; <span class="method">ventasPorCategoria</span>() {
+        <span class="keyword">return</span> ventas.stream()
+            .collect(Collectors.groupingBy(Venta::getCategoria, Collectors.counting()));
+    }
+
+    <span class="comment">// Ingreso total por cada bebida &mdash; Stream + groupingBy + summingDouble</span>
+    <span class="keyword">public</span> <span class="type">Map</span>&lt;<span class="type">String</span>, <span class="type">Double</span>&gt; <span class="method">ingresosPorBebida</span>() {
+        <span class="keyword">return</span> ventas.stream()
+            .collect(Collectors.groupingBy(Venta::getBebida,
+                Collectors.summingDouble(Venta::getMonto)));
+    }
+
+    <span class="comment">// La venta m&aacute;s alta &mdash; Stream + Optional</span>
+    <span class="keyword">public</span> <span class="type">Optional</span>&lt;<span class="type">Venta</span>&gt; <span class="method">ventaMasAlta</span>() {
+        <span class="keyword">return</span> ventas.stream()
+            .max((a, b) -&gt; Double.compare(a.getMonto(), b.getMonto()));
+    }
+
+    <span class="comment">// Contar ventas de una categor&iacute;a</span>
+    <span class="keyword">public long</span> <span class="method">contarCategoria</span>(<span class="type">String</span> categoria) {
+        <span class="keyword">return</span> ventas.stream()
+            .filter(v -&gt; v.getCategoria().equals(categoria))
+            .count();
+    }
+}</code></pre>
+        </div>
+
+        <div class="info-box">
+            <h4>&#128161; Conceptos nuevos en este paso</h4>
+            <ul>
+                <li><code>Venta::getMonto</code> &mdash; Es una <strong>referencia a m&eacute;todo</strong>, una forma corta de escribir la lambda <code>v -&gt; v.getMonto()</code>. Los dos puntos <code>::</code> significan "usa este m&eacute;todo".</li>
+                <li><code>Double::sum</code> &mdash; Referencia al m&eacute;todo sum de Double. Equivale a <code>(a, b) -&gt; a + b</code>.</li>
+                <li><code>Collectors.groupingBy()</code> &mdash; Agrupa los elementos por una caracter&iacute;stica (como categor&iacute;a). Devuelve un Map.</li>
+                <li><code>Collectors.counting()</code> / <code>summingDouble()</code> &mdash; Qu&eacute; hacer con cada grupo: contar o sumar.</li>
+                <li><code>.max()</code> &mdash; Encuentra el elemento mayor seg&uacute;n una comparaci&oacute;n. Devuelve Optional (por si la lista est&aacute; vac&iacute;a).</li>
+            </ul>
+        </div>
+
+        <div class="concept-box">
+            <h4>&#128196; &iquest;Qu&eacute; es una referencia a m&eacute;todo (<code>::</code>)?</h4>
+            <p>Cuando una lambda solo llama a un m&eacute;todo existente, puedes acortarla con <code>::</code>:</p>
+<pre><code><span class="comment">// Lambda normal</span>
+.map(v -&gt; v.getMonto())
+
+<span class="comment">// Referencia a m&eacute;todo (equivalente, m&aacute;s corto)</span>
+.map(Venta::getMonto)
+
+<span class="comment">// Otro ejemplo</span>
+.forEach(x -&gt; System.out.println(x))  <span class="comment">// Lambda</span>
+.forEach(System.out::println)         <span class="comment">// Referencia (equivalente)</span></code></pre>
+            <p>Es simplemente az&uacute;car sint&aacute;ctico: hace el mismo trabajo pero se lee m&aacute;s limpio.</p>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 6: REPORTE -->
+        <!-- ============================================ -->
+        <h2 id="reporte">21.6 Paso 4: Generar y Exportar el Reporte</h2>
+
+        <div class="example-box">
+            <h4>&#9989; servicio/GeneradorReporte.java</h4>
+<pre><code><span class="keyword">package</span> servicio;
+
+<span class="keyword">import</span> modelo.Venta;
+<span class="keyword">import</span> java.nio.file.Files;
+<span class="keyword">import</span> java.nio.file.Paths;
+<span class="keyword">import</span> java.time.LocalDateTime;
+<span class="keyword">import</span> java.time.format.DateTimeFormatter;
+<span class="keyword">import</span> java.util.ArrayList;
+<span class="keyword">import</span> java.util.List;
+<span class="keyword">import</span> java.util.Map;
+<span class="keyword">import</span> java.util.Optional;
+<span class="keyword">import</span> java.io.IOException;
+
+<span class="keyword">public class</span> <span class="type">GeneradorReporte</span> {
+    <span class="keyword">private</span> <span class="type">Analizador</span> analizador;
+
+    <span class="keyword">public</span> <span class="method">GeneradorReporte</span>(<span class="type">Analizador</span> analizador) {
+        <span class="keyword">this</span>.analizador = analizador;
+    }
+
+    <span class="comment">// Genera el reporte como lista de l&iacute;neas de texto</span>
+    <span class="keyword">public</span> <span class="type">List</span>&lt;<span class="type">String</span>&gt; <span class="method">generar</span>() {
+        <span class="type">List</span>&lt;<span class="type">String</span>&gt; reporte = <span class="keyword">new</span> <span class="type">ArrayList</span>&lt;&gt;();
+        <span class="type">DateTimeFormatter</span> fmt = DateTimeFormatter.ofPattern(<span class="string">"dd/MM/yyyy HH:mm"</span>);
+
+        reporte.add(<span class="string">"============================================"</span>);
+        reporte.add(<span class="string">"     REPORTE DE VENTAS - MICHI CAF&Eacute;"</span>);
+        reporte.add(<span class="string">"     Generado: "</span> + LocalDateTime.now().format(fmt));
+        reporte.add(<span class="string">"============================================"</span>);
+        reporte.add(<span class="string">""</span>);
+
+        <span class="comment">// Totales</span>
+        reporte.add(String.format(<span class="string">"Total de ventas: $%.2f"</span>, analizador.totalVentas()));
+        reporte.add(String.format(<span class="string">"Venta promedio:  $%.2f"</span>, analizador.promedioVenta()));
+        reporte.add(<span class="string">""</span>);
+
+        <span class="comment">// Ventas por categor&iacute;a</span>
+        reporte.add(<span class="string">"--- Ventas por categor&iacute;a ---"</span>);
+        <span class="type">Map</span>&lt;<span class="type">String</span>, <span class="type">Long</span>&gt; porCat = analizador.ventasPorCategoria();
+        <span class="keyword">for</span> (<span class="type">String</span> cat : porCat.keySet()) {
+            reporte.add(String.format(<span class="string">"  %s: %d ventas"</span>, cat, porCat.get(cat)));
+        }
+        reporte.add(<span class="string">""</span>);
+
+        <span class="comment">// Ingresos por bebida</span>
+        reporte.add(<span class="string">"--- Ingresos por bebida ---"</span>);
+        <span class="type">Map</span>&lt;<span class="type">String</span>, <span class="type">Double</span>&gt; porBebida = analizador.ingresosPorBebida();
+        <span class="keyword">for</span> (<span class="type">String</span> bebida : porBebida.keySet()) {
+            reporte.add(String.format(<span class="string">"  %s: $%.2f"</span>, bebida, porBebida.get(bebida)));
+        }
+        reporte.add(<span class="string">""</span>);
+
+        <span class="comment">// Venta m&aacute;s alta (usando Optional)</span>
+        <span class="type">Optional</span>&lt;<span class="type">Venta</span>&gt; masAlta = analizador.ventaMasAlta();
+        <span class="type">String</span> lineaMax = masAlta
+            .map(v -&gt; String.format(<span class="string">"Venta m&aacute;s alta: %s ($%.2f)"</span>, v.getBebida(), v.getMonto()))
+            .orElse(<span class="string">"Sin ventas registradas"</span>);
+        reporte.add(lineaMax);
+
+        reporte.add(<span class="string">"============================================"</span>);
+        <span class="keyword">return</span> reporte;
+    }
+
+    <span class="comment">// Exporta el reporte a un archivo</span>
+    <span class="keyword">public void</span> <span class="method">exportar</span>(<span class="type">String</span> archivo) {
+        <span class="type">List</span>&lt;<span class="type">String</span>&gt; reporte = generar();
+        <span class="keyword">try</span> {
+            Files.write(Paths.get(archivo), reporte);
+            System.out.println(<span class="string">"Reporte exportado a: "</span> + archivo);
+        } <span class="keyword">catch</span> (<span class="type">IOException</span> e) {
+            System.out.println(<span class="string">"Error al exportar: "</span> + e.getMessage());
+        }
+    }
+
+    <span class="comment">// Muestra el reporte en consola</span>
+    <span class="keyword">public void</span> <span class="method">imprimir</span>() {
+        generar().forEach(System.out::println);
+    }
+}</code></pre>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 7: MAIN -->
+        <!-- ============================================ -->
+        <h2 id="main">21.7 Paso 5: Programa Principal</h2>
+
+        <div class="example-box">
+            <h4>&#9989; Main.java</h4>
+<pre><code><span class="keyword">import</span> modelo.Venta;
+<span class="keyword">import</span> servicio.LectorVentas;
+<span class="keyword">import</span> servicio.Analizador;
+<span class="keyword">import</span> servicio.GeneradorReporte;
+<span class="keyword">import</span> java.util.List;
+
+<span class="keyword">public class</span> <span class="type">Main</span> {
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) {
+        System.out.println(<span class="string">"=== SISTEMA DE REPORTES MICHI CAF&Eacute; ===\n"</span>);
+
+        <span class="comment">// 1. Leer ventas del archivo (U19 + U20)</span>
+        <span class="type">LectorVentas</span> lector = <span class="keyword">new</span> <span class="type">LectorVentas</span>();
+        <span class="type">List</span>&lt;<span class="type">Venta</span>&gt; ventas = lector.leer(<span class="string">"ventas.csv"</span>);
+
+        <span class="keyword">if</span> (ventas.isEmpty()) {
+            System.out.println(<span class="string">"No hay ventas para analizar."</span>);
+            <span class="keyword">return</span>;
+        }
+
+        <span class="comment">// 2. Analizar con streams (U16 + U17)</span>
+        <span class="type">Analizador</span> analizador = <span class="keyword">new</span> <span class="type">Analizador</span>(ventas);
+
+        <span class="comment">// 3. Generar reporte (U15 + U18 + U20)</span>
+        <span class="type">GeneradorReporte</span> generador = <span class="keyword">new</span> <span class="type">GeneradorReporte</span>(analizador);
+
+        <span class="comment">// 4. Mostrar en consola</span>
+        generador.imprimir();
+
+        <span class="comment">// 5. Exportar a archivo (U19)</span>
+        System.out.println();
+        generador.exportar(<span class="string">"reporte_ventas.txt"</span>);
+    }
+}</code></pre>
+            <p><strong>Salida en consola:</strong></p>
+<pre><code>=== SISTEMA DE REPORTES MICHI CAF&Eacute; ===
+
+Le&iacute;das 10 ventas desde ventas.csv
+============================================
+     REPORTE DE VENTAS - MICHI CAF&Eacute;
+     Generado: 19/08/2026 14:30
+============================================
+
+Total de ventas: $528.00
+Venta promedio:  $52.80
+
+--- Ventas por categor&iacute;a ---
+  caliente: 7 ventas
+  fria: 3 ventas
+
+--- Ingresos por bebida ---
+  Latte: $165.00
+  Espresso: $40.00
+  Frappe: $130.00
+  Mocha: $120.00
+  Te Helado: $35.00
+  Americano: $38.00
+
+Venta m&aacute;s alta: Frappe ($65.00)
+============================================
+
+Reporte exportado a: reporte_ventas.txt</code></pre>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 8: RESUMEN -->
+        <!-- ============================================ -->
+        <h2 id="resumen">21.8 Resumen: Qu&eacute; Practicaste</h2>
+
+        <div class="concept-box">
+            <h4>&#128196; Todo el Nivel 3 en un proyecto real</h4>
+            <table>
+                <thead><tr><th>Concepto</th><th>D&oacute;nde se us&oacute;</th></tr></thead>
+                <tbody>
+                    <tr><td><strong>Lambdas</strong> (U15)</td><td>En cada filter, map, comparador</td></tr>
+                    <tr><td><strong>Streams</strong> (U16)</td><td>totalVentas, promedios, groupingBy, max</td></tr>
+                    <tr><td><strong>Optional</strong> (U17)</td><td>ventaMasAlta() y su .map().orElse()</td></tr>
+                    <tr><td><strong>Generics</strong> (U18)</td><td>List&lt;Venta&gt;, Map&lt;String, Double&gt;</td></tr>
+                    <tr><td><strong>Archivos I/O</strong> (U19)</td><td>Leer ventas.csv, exportar reporte</td></tr>
+                    <tr><td><strong>Fechas</strong> (U20)</td><td>LocalDate de cada venta, timestamp del reporte</td></tr>
+                    <tr><td><strong>Paquetes</strong> (U11)</td><td>modelo/servicio separados</td></tr>
+                    <tr><td><strong>Referencias a m&eacute;todo</strong> (nuevo)</td><td>Venta::getMonto, System.out::println</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="info-box">
+            <h4>&#128161; Reto extra (opcional)</h4>
+            <ul>
+                <li>Agregar filtro por rango de fechas (ventas entre fecha1 y fecha2)</li>
+                <li>Calcular la bebida m&aacute;s vendida (mayor cantidad de ventas)</li>
+                <li>Generar el reporte en formato CSV adem&aacute;s de texto</li>
+                <li>Agregar el porcentaje que representa cada categor&iacute;a del total</li>
+            </ul>
+        </div>
+
+        <div class="analogy-box">
+            <h4>&#128049; &iquest;Completaste el Nivel 3?</h4>
+            <p>Si entiendes este proyecto, <strong>dominas Java moderno</strong>. Ya escribes c&oacute;digo como en la industria: con streams, lambdas, Optional y manejo de archivos. Est&aacute;s a un nivel del Nivel 4 (Maven, testing, anotaciones) y luego listo para Spring Boot. Presenta la evaluaci&oacute;n del nivel para confirmar tu dominio.</p>
+        </div>
+
+        <!-- Navegación -->
+        <div class="page-nav">
+            <a href="unidad20.html">&larr; Unidad 20: Fechas y Tiempo</a>
+            <a href="evaluacion3.html">Evaluaci&oacute;n Nivel 3 &rarr;</a>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <p>Unidad 21 &mdash; Proyecto Avanzado | <a href="index.html">Volver al &iacute;ndice</a></p>
+    </footer>
+
+    <script src="nav.js"></script>
+</body>
+</html>
